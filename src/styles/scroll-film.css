@@ -94,6 +94,7 @@
   max-width: 39em;
   margin: 12px auto 0;
   font-size: clamp(1rem, 1.36vw, 1.1875rem);
+  text-wrap: balance;
 }
 .showcase-actions {
   display: flex;

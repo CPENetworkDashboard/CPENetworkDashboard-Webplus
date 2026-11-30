@@ -63,10 +63,10 @@ function searchDevices() {
       <ul role="list">
         <li v-for="{ file, key, icon, detail } in packages" :key="key">
           <RouterLink :to="{ path: '/download', query: { file: file.id } }">
-            <div>
+            <div class="start-platform">
               <SiteIcon :name="icon" :size="20" /><strong>{{ file.platform }}</strong>
             </div>
-            <span>{{ detail }}</span>
+            <span class="start-detail">{{ detail }}</span>
             <span class="start-version"
               >v{{ file.version }} <SiteIcon name="arrow-right" :size="15"
             /></span>

@@ -102,7 +102,7 @@
   border-color: var(--accent);
   background: var(--soft);
 }
-.start-packages a div {
+.start-platform {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -181,7 +181,7 @@
     width: 17px;
     height: 17px;
   }
-  .start-packages a div {
+  .start-platform {
     flex-wrap: wrap;
     gap: 3px 5px;
   }
@@ -194,14 +194,21 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .start-packages a {
-    grid-template-columns: minmax(6rem, auto) minmax(0, 1fr) auto;
+    grid-template-areas: 'platform version' 'detail version';
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 6px;
+    gap: 3px 10px;
+    padding: 9px 11px;
   }
-  .start-packages a div {
-    flex-wrap: nowrap;
+  .start-platform {
+    grid-area: platform;
+  }
+  .start-detail {
+    grid-area: detail;
+    margin-inline-start: 22px;
   }
   .start-packages .start-version {
+    grid-area: version;
     margin: 0;
   }
 }
