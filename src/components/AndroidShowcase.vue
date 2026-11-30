@@ -4,18 +4,33 @@ import { RouterLink } from 'vue-router'
 import { useShowcaseMotion } from '@/composables/useShowcaseMotion'
 import { chapters, type SceneId } from './story/film'
 import FilmArtwork from './story/FilmArtwork.vue'
+import ShowcaseChapter from './story/ShowcaseChapter.vue'
 import SiteIcon from './SiteIcon.vue'
 import '@/styles/scroll-film.css'
 
 const props = defineProps<{ home?: boolean }>()
 const highlights = new Set<SceneId>(['neighbors', 'lock', 'speed', 'wifi', 'desktop-connect'])
-const features = chapters.filter(
-  ({ scene }) => scene !== 'connect' && (!props.home || highlights.has(scene))
-)
+const groups: { id: string; title: string; scenes: SceneId[] }[] = [
+  { id: 'observe', title: '看清当前连接', scenes: ['links', 'neighbors'] },
+  { id: 'tune', title: '调整接入方式', scenes: ['lock'] },
+  { id: 'verify', title: '测一测调整后的网络', scenes: ['tests', 'speed', 'wifi'] },
+  { id: 'appearance', title: '把看板设成习惯的样子', scenes: ['settings'] },
+  {
+    id: 'computer',
+    title: '在电脑上继续排查',
+    scenes: ['desktop-connect', 'desktop-lock', 'desktop-test'],
+  },
+]
+const acts = groups
+  .map((group) => ({
+    ...group,
+    items: chapters.filter(
+      ({ scene }) => group.scenes.includes(scene) && (!props.home || highlights.has(scene))
+    ),
+  }))
+  .filter(({ items }) => items.length)
 const root = ref<HTMLElement | null>(null)
 const { progress, reduced } = useShowcaseMotion(root)
-const opening = chapters[0]
-const wide = new Set<SceneId>(['links', 'speed', 'desktop-connect'])
 </script>
 
 <template>
@@ -24,38 +39,44 @@ const wide = new Set<SceneId>(['links', 'speed', 'desktop-connect'])
       <div id="mobile" class="showcase-hero-layout content-width">
         <div class="showcase-lead">
           <p class="showcase-kicker">
-            <span></span>{{ home ? '4G / 5G CPE 管理工具' : 'Android 版' }}
+            <span></span>{{ home ? '4G / 5G CPE 管理工具' : '产品介绍' }}
           </p>
-          <h1 v-if="home" id="home-title">看清信号，<br />再调频段</h1>
-          <h1 v-else id="product-title">从连接<br />到诊断</h1>
+          <h1 v-if="home" id="home-title">看清信号，调好网络</h1>
+          <h1 v-else id="product-title">从连接到诊断</h1>
           <p class="showcase-intro">
             {{
               home
-                ? '查看 CPE 的信号、小区和频段。调整后，直接用测速验证效果。'
-                : '从主辅载波、邻区和锁频，到双向测速与 Wi-Fi 信道分析。'
+                ? '查看 CPE 接入的小区、频段和信号，调整后用测速验证。'
+                : '先看当前小区和邻区，再调频段。用双向测速和 Wi-Fi 信道分析检查结果。'
             }}
           </p>
           <div class="showcase-actions">
             <RouterLink class="showcase-download" to="/download"
-              ><SiteIcon name="download" :size="17" />下载 CPE加加</RouterLink
+              ><SiteIcon name="download" :size="18" />下载 CPE加加</RouterLink
             >
-            <RouterLink v-if="home" class="showcase-text-link" to="/product">产品功能</RouterLink>
+            <RouterLink
+              class="showcase-text-link"
+              :to="
+                home ? { path: '/', hash: '#get-started' } : { path: '/product', hash: '#devices' }
+              "
+              >查适配机型 <SiteIcon name="arrow-right" :size="16"
+            /></RouterLink>
           </div>
-          <p v-if="home" class="showcase-platforms">Android <i></i> macOS <i></i> Windows</p>
         </div>
         <figure
           class="showcase-preview showcase-preview-hero"
           data-preview="connect"
           :data-held="progress('connect') === 1"
-          :aria-label="opening.caption + '，示例数据'"
         >
           <div class="showcase-hero-art" aria-hidden="true">
             <FilmArtwork scene="connect" :progress="progress('connect')" />
           </div>
-          <figcaption>Android 连接看板 <span>· 示例数据</span></figcaption>
+          <figcaption>Android 连接看板 <span>·</span> 示例数据</figcaption>
         </figure>
       </div>
     </header>
+
+    <slot name="after-hero" />
 
     <nav v-if="!home" class="showcase-index content-width" aria-label="产品目录">
       <RouterLink :to="{ path: '/product', hash: '#mobile' }">Android</RouterLink>
@@ -64,45 +85,24 @@ const wide = new Set<SceneId>(['links', 'speed', 'desktop-connect'])
     </nav>
 
     <div class="showcase-chapters content-width">
-      <article
-        v-for="item in features"
-        :id="'film-' + item.scene"
-        :key="item.scene"
-        v-memo="[progress(item.scene)]"
-        class="showcase-chapter"
-        :class="{
-          'showcase-chapter-wide': wide.has(item.scene),
-          'showcase-chapter-reverse': item.scene === 'wifi' || item.scene === 'desktop-test',
-        }"
-        :data-chapter="item.scene"
-        :aria-labelledby="'title-' + item.scene"
+      <section
+        v-for="(act, index) in acts"
+        :key="act.id"
+        class="showcase-act"
+        :data-act="act.id"
+        :aria-labelledby="'act-' + act.id"
       >
-        <div
-          :id="item.scene === 'desktop-connect' ? 'desktop' : undefined"
-          class="showcase-chapter-copy"
-        >
-          <p class="showcase-kicker">
-            <span></span>{{ item.platform === 'Android' ? item.label : item.platform }}
-          </p>
-          <h2 :id="'title-' + item.scene">{{ item.heading }}</h2>
-          <p class="showcase-chapter-description">{{ item.copy }}</p>
-        </div>
-        <figure
-          class="showcase-preview"
-          :data-preview="item.scene"
-          :data-held="progress(item.scene) === 1"
-          :aria-label="item.caption + '，示例数据'"
-        >
-          <div
-            class="showcase-art"
-            :class="{ 'showcase-art-content': item.platform === 'Android' }"
-            aria-hidden="true"
-          >
-            <FilmArtwork :scene="item.scene" :progress="progress(item.scene)" />
-          </div>
-          <figcaption>{{ item.caption }} <span>· 示例数据</span></figcaption>
-        </figure>
-      </article>
+        <header class="showcase-act-heading">
+          <span aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
+          <h2 :id="'act-' + act.id">{{ act.title }}</h2>
+        </header>
+        <ShowcaseChapter
+          v-for="item in act.items"
+          :key="item.scene"
+          :item="item"
+          :progress="progress(item.scene)"
+        />
+      </section>
     </div>
   </section>
 </template>

@@ -11,6 +11,8 @@
 }
 .hero-assembly {
   --camera: var(--camera-travel, 0);
+  --camera-drop: 51px;
+  --camera-turn: 15deg;
   --detail-ink: #233a59;
   --detail-muted: #506783;
   --detail-accent: #255d97;
@@ -31,23 +33,26 @@
 .hero-orbit {
   position: absolute;
   z-index: -1;
-  inset: 4% 0;
-  width: 100%;
+  inset: 4% 6%;
+  width: 88%;
   height: 92%;
   overflow: visible;
-  opacity: calc(0.42 + 0.22 * var(--orbit-opacity, 0));
+  opacity: calc(0.63 + 0.22 * var(--orbit-opacity, 0));
+  transform: translateY(calc(-18px * var(--camera))) scale(calc(1 + 0.045 * var(--camera)));
   pointer-events: none;
 }
 .hero-orbit path {
   fill: none;
-  stroke: color-mix(in srgb, var(--story-accent) 26%, transparent);
+  stroke: color-mix(in srgb, var(--story-accent) 28%, transparent);
   stroke-width: 1;
+  vector-effect: non-scaling-stroke;
 }
 .hero-orbit .hero-orbit-light {
+  --glide-light: min(calc(2.5 * var(--camera)), calc(2.5 * (1 - var(--camera))));
   stroke: color-mix(in srgb, var(--story-accent) 76%, transparent);
   stroke-dasharray: 0.16 0.84;
-  stroke-dashoffset: calc(-1 * var(--orbit, 0));
-  opacity: var(--orbit-opacity, 0);
+  stroke-dashoffset: calc(-1 * (var(--orbit, 0) + var(--camera)));
+  opacity: max(var(--orbit-opacity, 0), var(--glide-light));
 }
 .hero-assembly::before {
   position: absolute;
@@ -68,11 +73,16 @@
   position: absolute;
   inset: 3% 24% 3%;
   transform: perspective(1050px)
-    translate3d(0, calc(18px * (1 - var(--assembly)) + 43px * var(--camera)), 0)
-    rotateY(calc(-18deg * (1 - var(--assembly)) + 6deg * var(--hero-swing) + 10deg * var(--camera)))
-    rotateX(calc(4deg * var(--hero-swing)))
-    rotateZ(calc(-5deg * (1 - var(--assembly)) - 3deg * var(--camera)))
-    scale(calc(0.97 + 0.03 * var(--assembly)));
+    translate3d(0, calc(23px * (1 - var(--assembly)) + var(--camera-drop) * var(--camera)), 0)
+    rotateY(
+      calc(
+        -22deg * (1 - var(--assembly)) + 6deg * var(--hero-swing) + var(--camera-turn) *
+          var(--camera)
+      )
+    )
+    rotateX(calc(4deg * var(--hero-swing) - 5deg * var(--camera)))
+    rotateZ(calc(-6deg * (1 - var(--assembly)) - 3deg * var(--camera)))
+    scale(calc(0.955 + 0.045 * var(--assembly) + 0.035 * var(--camera)));
 }
 .hero-device .android-handset {
   border-color: #8496ab;
@@ -134,7 +144,7 @@
   --panel-width: clamp(138px, 29%, 216px);
   --panel-y: 16%;
   --drift: 19px;
-  inset-inline-end: 2%;
+  inset-inline-end: max(0px, calc(50% - 21cqh - var(--panel-width) - 5px));
   display: flex;
   align-items: center;
   gap: clamp(5px, 1.25cqw, 10px);
@@ -171,13 +181,13 @@
 }
 .hero-rf {
   --panel-width: clamp(156px, 34.5%, 232px);
-  --panel-y: 35%;
+  --panel-y: 38%;
   --lift: var(--second);
   --float-x: 56px;
   --float-y: -12px;
   --float-z: -70px;
   --drift: -26px;
-  inset-inline-start: 2%;
+  inset-inline-start: max(0px, calc(50% - 21cqh - var(--panel-width) + 17px));
   background: linear-gradient(
     145deg,
     var(--detail-face),
@@ -272,9 +282,13 @@
   --float-y: 7px;
   --float-z: -68px;
   --drift: -42px;
-  inset-inline-end: 1%;
+  inset-inline-end: max(0px, calc(50% - 21cqh - var(--panel-width) + 17px));
 }
 @container assembly (max-width: 515px) {
+  .hero-orbit {
+    inset-inline: 1%;
+    width: 98%;
+  }
   .hero-device {
     inset-inline: 19%;
   }
@@ -300,6 +314,12 @@
     white-space: nowrap;
   }
 }
+@media (max-width: 740px) {
+  .hero-assembly {
+    --camera-drop: 33px;
+    --camera-turn: 10deg;
+  }
+}
 @container assembly (max-width: 315px) {
   .hero-network {
     --panel-width: 134px;
@@ -320,7 +340,7 @@
     display: none;
   }
 }
-@container assembly (max-height: 335px) and (min-width: 360px) {
+@container assembly (max-height: 335px) and (min-width: 316px) {
   .hero-network {
     --panel-y: 8%;
   }

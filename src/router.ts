@@ -64,6 +64,7 @@ export const router = createRouter({
       const section = document.getElementById(target)
       if (section) {
         const header = document.querySelector('.topbar')?.getBoundingClientRect().height ?? 64
+        if (section.getAttribute('tabindex') === '-1') section.focus({ preventScroll: true })
         const top = header + 12
         return { el: section, top, behavior: 'instant' }
       }
