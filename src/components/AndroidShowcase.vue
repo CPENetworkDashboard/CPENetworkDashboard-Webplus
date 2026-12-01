@@ -70,6 +70,12 @@ function currentLocation(hash: string) {
               ><SiteIcon name="download" :size="18" />下载 CPE加加</RouterLink
             >
             <RouterLink v-if="home" class="showcase-text-link" to="/product">产品功能</RouterLink>
+            <RouterLink
+              v-if="home"
+              class="showcase-text-link"
+              :to="{ path: '/product', hash: '#desktop' }"
+              >桌面版</RouterLink
+            >
           </div>
         </div>
         <figure
@@ -84,7 +90,7 @@ function currentLocation(hash: string) {
           >
             <FilmArtwork scene="connect" :progress="progress('connect')" />
           </div>
-          <figcaption><span>Android 连接看板</span><span>示例数据</span></figcaption>
+          <figcaption><span>Android 连接看板</span><span>3.7.2 预览 · 示例数据</span></figcaption>
         </figure>
       </div>
     </header>

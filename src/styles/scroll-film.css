@@ -261,11 +261,9 @@
   --stage: color-mix(in srgb, var(--story-panel) 94%, #7ac9bd);
 }
 .showcase-chapter[data-chapter^='desktop-'] .showcase-art {
-  --art-height: clamp(278px, 37vw, 500px);
-}
-.showcase-chapter[data-chapter='desktop-connect'] .showcase-art {
   --stage: var(--story-inset);
-  padding-inline: clamp(14px, 8vw, 112px);
+  height: auto;
+  padding: clamp(10px, 2.6vw, 32px);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -338,5 +336,10 @@
 @media (max-width: 600px) {
   .showcase-app-icon {
     display: none;
+  }
+}
+@media (max-width: 480px) and (min-height: 501px) {
+  .showcase-hero-art {
+    height: clamp(368px, 115vw, 470px);
   }
 }

@@ -9,6 +9,7 @@
 - [Linear](https://linear.app/)：从实际界面展开叙事，用功能和场景解释价值。吸收信息层次，不复制品牌外观。
 - [Things](https://culturedcode.com/things/)：先让人认出产品，再用具体界面说明用途。
 - [DeepSeek Harness](https://www.deepseek.com/harness/)：把下载入口放在产品展示前面。
+- [Little Snitch](https://obdev.at/products/littlesnitch/index.html)：先呈现完整软件，再逐项说明窗口里的功能。
 - [GitHub Status](https://www.githubstatus.com/)：总体状态、服务分项、时间与观测范围分开表达。没有历史监控数据时不显示虚构可用率。
 
 ## 使用的 skills
@@ -28,6 +29,12 @@
 - 使用本地 MiSans 可变字体，数字开启等宽数字特性，避免读数变化时左右晃动。
 - 首屏使用按 Android 源码制作的界面，保持 9∶20 机身比例。「当前小区」「射频质量」两块近景与手机读数一起切换，并标明示例数据。
 - 首屏轻微跟随滚动，章节由进入视野触发，逐次演示锁频、测速等过程。演示播放一次后停在结果；开启减少动态效果时直接展示结果。
+
+## 展示的客户端版本
+
+- Android：对照 [3.7.2-R-Beta 源码](https://github.com/chazime/CPENetworkDashboard/tree/a5df4f7de266e4ded8f17e3ce0f7f8e0f1e6ae42)与从该版本编译的模拟器画面，还原悬浮底栏、连接卡片、锁频页与测速布局。3.7.2 是界面预览，下载区仍显示发布版。
+- 桌面端：对照 [Compose 桌面版 v3.5.3 源码](https://github.com/yuan-666/CPENetworkDashboard-Cross/tree/v3.5.3)和正式 macOS 安装包中的程序。连接、锁频和 Ping 保留原生导航与工作区；窄屏使用与客户端对应的顶部标签布局。
+- 两端都由网页组件绘制。示例数据和操作进度不来自访客设备。Wi-Fi 展示保留 2.4 GHz 与 5 GHz。
 
 ## 状态页面的数据边界
 

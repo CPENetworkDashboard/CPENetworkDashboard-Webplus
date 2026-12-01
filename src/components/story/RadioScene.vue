@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { deviceStats, radioNeighbors } from '@/data/androidPreview'
 import SiteIcon from '../SiteIcon.vue'
 import AndroidGlyph from './AndroidGlyph.vue'
+import AndroidCarrierTable from './AndroidCarrierTable.vue'
 import {
   cellFacts,
   finalPower,
@@ -19,20 +20,6 @@ const props = defineProps<{
   panels?: boolean
 }>()
 
-const aggregation = carriers.map((item, index) => ({
-  role: index ? '辅载波' : '主载波',
-  band: item.values[0],
-  fields: [
-    { label: 'ARFCN', value: item.values[1], quality: null },
-    { label: 'PCI', value: item.values[2], quality: null },
-    { label: '带宽', value: item.values[5], quality: null },
-    ...['RSRP', 'RSRQ', 'SINR'].map((label, i) => ({
-      label,
-      value: item.rf[i],
-      quality: level(label, item.rf[i]!),
-    })),
-  ],
-}))
 const carrier = computed(() => showcaseCarrier(props.progress))
 const currentCell = computed(() =>
   cellFacts
@@ -40,20 +27,19 @@ const currentCell = computed(() =>
     .filter(({ value }) => value)
 )
 const carrierMenu = computed(() => props.progress >= 0.38 && props.progress < 0.55)
-const units = ['dBm', 'dB', 'dB', 'dBm', '']
 const readings = computed(() =>
   finalRadio.map(({ label }, index) => {
     const value = carrier.value.rf[index]!
     const quality = level(label, value)!
-    return { label, value, quality, unit: units[index], fill: score[quality] }
+    return { label, value, quality, fill: score[quality] }
   })
 )
 const tests = [
-  ['Ping', '就绪', 'activity'],
+  ['Ping', '就绪', 'send'],
   ['测速', '就绪', 'timer'],
-  ['路由测试', '就绪', 'globe'],
-  ['会话数', '就绪', 'signal'],
-  ['Wi-Fi 信道', '周边扫描', 'wifi'],
+  ['路由测试', '就绪', 'link'],
+  ['会话数', '就绪', 'check'],
+  ['Wi-Fi 信道', '周边扫描', 'sliders'],
 ] as const
 const currentNeighbor = computed(() => Math.min(2, Math.floor(props.progress * 3)))
 const lockTabs = ['网络首选', '锁频段', '锁频点', '锁小区']
@@ -80,9 +66,11 @@ const readingFocus = computed(
     <template v-if="scene === 'connect'">
       <section class="android-card rs-overview" :data-menu="carrierMenu">
         <header class="rs-operator">
-          <b>中国移动 5G SA</b>
+          <b>中国移动 46000 - 5G SA</b>
           <SiteIcon name="chevron" :size="13" />
-          <div class="rs-signal"><AndroidGlyph name="signal" /><strong>5G</strong></div>
+          <div class="rs-signal">
+            <AndroidGlyph name="signal" /><strong>5G+</strong><SiteIcon name="plug" :size="17" />
+          </div>
         </header>
         <p>SIM卡AMBR 暂无数据 <span class="rs-ambr">获取</span></p>
         <span class="rs-online"><i></i>蜂窝已连接</span>
@@ -107,6 +95,16 @@ const readingFocus = computed(
           </div>
         </dl>
       </section>
+      <section class="android-card rs-connect-ca">
+        <header class="android-card-heading">
+          <div>
+            <h3>载波聚合</h3>
+            <span>{{ carriers.length }}CC</span>
+          </div>
+          <SiteIcon name="chevron" :size="16" />
+        </header>
+        <AndroidCarrierTable :selected="carrier.label" />
+      </section>
       <section
         class="android-card rs-rf"
         :style="{ '--reading-focus': readingFocus, '--reading-fill': readingFill }"
@@ -117,10 +115,19 @@ const readingFocus = computed(
         <dl class="rs-metrics rs-rf-readings">
           <div v-for="metric in readings" :key="metric.label" :data-quality="metric.quality">
             <dt>{{ metric.label }}</dt>
-            <dd :key="metric.value">
-              {{ metric.value }}<small v-if="metric.unit">{{ metric.unit }}</small>
-            </dd>
+            <dd :key="metric.value">{{ metric.value }}</dd>
             <i :style="{ '--strength': metric.fill }"></i>
+          </div>
+        </dl>
+      </section>
+      <section class="android-card rs-phone-power">
+        <header class="android-card-heading">
+          <h3>当前功率（{{ carrier.label }}）</h3>
+        </header>
+        <dl class="rs-metrics">
+          <div v-for="metric in finalPower" :key="metric.label">
+            <dt>{{ metric.label }}</dt>
+            <dd>{{ metric.value }}</dd>
           </div>
         </dl>
       </section>
@@ -134,24 +141,7 @@ const readingFocus = computed(
             <span>{{ carriers.length }}CC</span>
           </div>
         </header>
-        <div class="rs-carrier-overview">
-          <article
-            v-for="(item, index) in aggregation"
-            :key="item.role"
-            :data-current="index === (progress < 0.5 ? 0 : 1)"
-          >
-            <header>
-              <strong>{{ item.role }}</strong
-              ><span>{{ item.band }}</span>
-            </header>
-            <dl>
-              <div v-for="field in item.fields" :key="field.label" :data-quality="field.quality">
-                <dt>{{ field.label }}</dt>
-                <dd>{{ field.value }}</dd>
-              </div>
-            </dl>
-          </article>
-        </div>
+        <AndroidCarrierTable :selected="carrier.label" />
       </section>
       <section class="android-card rs-power">
         <header class="android-card-heading"><h3>当前功率（NR PCC）</h3></header>
@@ -273,7 +263,7 @@ const readingFocus = computed(
             :key="title"
             :data-current="title === '测速' && progress > 0.45"
           >
-            <SiteIcon :name="icon" :size="17" /><b>{{ title }}</b
+            <i><SiteIcon :name="icon" :size="17" /></i><b>{{ title }}</b
             ><span>{{ status }}</span
             ><SiteIcon class="rs-row-chevron" name="chevron" :size="12" />
           </li>

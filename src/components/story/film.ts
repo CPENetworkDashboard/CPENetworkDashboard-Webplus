@@ -68,15 +68,15 @@ export const chapters = [
     platform: 'macOS / Windows',
     label: '看板',
     heading: '桌面连接看板',
-    copy: '在同一个窗口看射频读数和上下行带宽，切到锁频和测试页继续排查。',
-    caption: '桌面端射频读数',
+    copy: '从左侧选择设备，右侧查看连接、当前小区和射频质量。日志与刷新在工具栏。',
+    caption: '桌面版 3.5.3',
   },
   {
     scene: 'desktop-lock',
     platform: 'macOS / Windows',
     label: '回读',
     heading: '锁频与设备回读',
-    copy: '选择 LTE B8，写入后读取设备返回的频段。目标和回读并列显示，方便核对这次调整。',
+    copy: '在频段列表选中 LTE B8，应用后从「当前状态」确认设备回读的配置。',
     caption: '桌面端频段管理',
   },
   {

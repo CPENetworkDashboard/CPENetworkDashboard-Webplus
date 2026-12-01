@@ -212,6 +212,34 @@
   }
 }
 
+@media (max-width: 480px) and (min-height: 501px) {
+  .hero-assembly {
+    --device-left: 2%;
+    --device-width: 60%;
+    --device-top: 4%;
+    --device-height: 91%;
+  }
+  .hero-assembly .hero-panels {
+    inset-inline: 62% 2%;
+    gap: 10px;
+  }
+  .hero-assembly .hero-panel {
+    --handset-edge: calc(32cqw + min(60cqw, 40.95cqh, 297px) * 0.5);
+    --leader-start: 62cqw;
+    padding: 9px 7px;
+  }
+  .hero-panel header {
+    flex-wrap: wrap;
+  }
+  .hero-panel .hero-reading {
+    flex-wrap: wrap;
+    justify-content: start;
+  }
+  .hero-panel .hero-metrics {
+    display: none;
+  }
+}
+
 /* The diagrams use the space the copy and data need, independently of window height. */
 .showcase-art-content .film-assembly {
   height: auto;
@@ -296,46 +324,25 @@
   color: var(--story-muted);
   font-size: var(--diagram-label);
 }
-.film-assembly .rs-carrier-overview {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--panel-gap);
+.film-assembly .rs-ca-table {
+  font-size: var(--diagram-label);
 }
-.film-assembly .rs-carrier-overview article {
-  min-width: 0;
-  padding: clamp(10px, 2cqw, 16px);
-  border: 1px solid var(--story-line);
-  border-radius: 10px;
-  background: var(--story-panel);
+.film-assembly .rs-ca-table :is(th, td) {
+  padding-block: 8px;
 }
-.film-assembly .rs-carrier-overview article[data-current='true'] {
-  border-color: color-mix(in srgb, var(--story-accent) 45%, var(--story-line));
-  background: color-mix(in srgb, var(--story-accent) 8%, var(--story-panel));
+.film-assembly .rs-ca-table [data-current='true'] {
+  background: color-mix(in srgb, var(--story-accent) 8%, var(--story-card));
 }
-.film-assembly .rs-carrier-overview header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--story-line);
-}
-.film-assembly .rs-carrier-overview header span {
-  color: var(--story-accent);
-  font-size: var(--diagram-value);
-  font-weight: 650;
-}
-.film-assembly :is(.rs-carrier-overview dl, .rs-neighbor-reading) {
+.film-assembly .rs-neighbor-reading {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 9px 8px;
 }
-.film-assembly :is(.rs-carrier-overview, .rs-neighbor-reading, .rs-device-stats, .rs-power) dt {
+.film-assembly :is(.rs-neighbor-reading, .rs-device-stats, .rs-power) dt {
   color: var(--story-muted);
   font-size: var(--diagram-label);
 }
-.film-assembly :is(.rs-carrier-overview, .rs-neighbor-reading, .rs-device-stats, .rs-power) dd {
+.film-assembly :is(.rs-neighbor-reading, .rs-device-stats, .rs-power) dd {
   color: var(--reading-color, var(--story-ink));
   font-size: var(--diagram-value);
   font-weight: 650;
@@ -649,9 +656,6 @@
   .film-assembly .radio-scene[data-radio-scene='neighbors'] {
     grid-template: 'cells' auto 'device' auto / minmax(0, 1fr);
   }
-  .film-assembly .rs-carrier-overview {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .film-assembly .rs-link {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -659,6 +663,12 @@
     border-inline-start: 0;
     border-block-start: 1px solid var(--story-line);
     padding: 7px 0 0;
+  }
+}
+@container assembly (width < 425px) {
+  /* The handset shows every CA field; the small magnifier highlights band, PCI and RSRP. */
+  .film-assembly .rs-ca-table :is(th, td):is(:nth-child(5), :nth-child(7), :nth-child(8)) {
+    display: none;
   }
 }
 @container assembly (width < 380px) {
@@ -694,7 +704,7 @@
       .pm-speed-card.down,
       .sp-spectrum
     ),
-  .showcase-art .film-desktop-assembly :is(.reel-signal, .reel-band-panel, .reel-ping-panel) {
+  .showcase-art .film-desktop-assembly :is(.reel-connection, .reel-band-panel, .reel-ping-panel) {
     --land: var(--first);
     --slide: -8px;
     --drift: 4px;
@@ -710,13 +720,13 @@
       .pm-speed-card.up,
       .sp-hotspots
     ),
-  .showcase-art .film-desktop-assembly :is(.reel-reading, .reel-lock-record) {
+  .showcase-art .film-desktop-assembly .reel-pair {
     --land: var(--second);
     --slide: 8px;
     --drift: 8px;
   }
   .showcase-art .film-assembly :is(.rs-link, .rs-lock-result, .rs-style-card, .sp-session),
-  .showcase-art .film-desktop-assembly .reel-strip {
+  .showcase-art .film-desktop-assembly .reel-power {
     --land: var(--third);
     --slide: 4px;
     --drift: 10px;
@@ -726,14 +736,7 @@
     :is(.android-card, .rs-lock-tabs, .rs-lock-result, .pm-speed-card, .sp-plate, .sp-session),
   .showcase-art
     .film-desktop-assembly
-    :is(
-      .reel-signal,
-      .reel-reading,
-      .reel-band-panel,
-      .reel-lock-record,
-      .reel-ping-panel,
-      .reel-strip
-    ) {
+    :is(.reel-connection, .reel-pair, .reel-band-panel, .reel-ping-panel, .reel-power) {
     opacity: calc(0.84 + 0.16 * var(--land, 1));
     transform: translate(
       calc(var(--slide, 0px) * (1 - var(--land, 1))),

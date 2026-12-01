@@ -27,6 +27,7 @@ const props = withDefaults(
     unit?: 'Mbps' | 'MB/s'
     reveal?: number
     traceProgress?: number | null
+    handset?: boolean
   }>(),
   { reveal: 1, unit: 'Mbps', traceProgress: null }
 )
@@ -79,7 +80,7 @@ const axis = (value: number) => {
       <i aria-hidden="true">{{ direction === 'down' ? '↓' : '↑' }}</i>
       <div>
         <b>{{ title }}</b
-        ><span v-if="!story">实时速率</span>
+        ><span v-if="handset || !story">实时速率</span>
       </div>
     </header>
     <p class="pm-speed-headline">
@@ -102,11 +103,20 @@ const axis = (value: number) => {
           </defs>
           <path class="grid" d="M0 8H300M0 50H300M0 92H300" />
           <g v-memo="[points, story]" :clip-path="story ? 'url(#' + clipId + ')' : undefined">
-            <path v-if="latest && !story" class="guide" :d="'M0 ' + latest.y + 'H300'" />
+            <path
+              v-if="latest && (!story || handset)"
+              class="guide"
+              :d="'M0 ' + latest.y + 'H300'"
+            />
             <line v-for="p in points" :key="p.x" :x1="p.x" :x2="p.x" :y1="p.y" y2="92" />
             <path v-if="points.length > 1" class="speed-curve" :d="curve" />
             <template v-for="(p, index) in points" :key="p.x">
-              <circle v-if="!story || index === points.length - 1" :cx="p.x" :cy="p.y" r="2.2" />
+              <circle
+                v-if="!story || handset || index === points.length - 1"
+                :cx="p.x"
+                :cy="p.y"
+                r="2.2"
+              />
             </template>
           </g>
         </svg>
@@ -114,7 +124,7 @@ const axis = (value: number) => {
       </div>
     </div>
     <div class="pm-speed-times" aria-hidden="true">
-      <span>−30 秒</span><span v-if="!story">−15 秒</span><span>现在</span>
+      <span>−30 秒</span><span v-if="handset || !story">−15 秒</span><span>现在</span>
     </div>
     <dl>
       <div>

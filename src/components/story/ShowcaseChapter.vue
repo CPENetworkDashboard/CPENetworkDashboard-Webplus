@@ -8,10 +8,18 @@ const props = defineProps<{
   progress: number
   standalone: boolean
 }>()
-const fullStage = new Set(['links', 'speed', 'desktop-connect'])
+const fullStage = new Set([
+  'links',
+  'neighbors',
+  'lock',
+  'speed',
+  'desktop-connect',
+  'desktop-lock',
+  'desktop-test',
+])
 const chapterLayout = computed(() => ({
   'showcase-chapter-wide': fullStage.has(props.item.scene),
-  'showcase-chapter-reverse': ['lock', 'wifi', 'desktop-test'].includes(props.item.scene),
+  'showcase-chapter-reverse': props.item.scene === 'wifi',
 }))
 </script>
 
@@ -43,7 +51,7 @@ const chapterLayout = computed(() => ({
       <div
         class="showcase-art"
         :class="{ 'showcase-art-content': item.platform === 'Android' }"
-        aria-hidden="true"
+        :aria-hidden="item.platform === 'Android' ? 'true' : undefined"
       >
         <FilmArtwork :scene="item.scene" :progress />
       </div>

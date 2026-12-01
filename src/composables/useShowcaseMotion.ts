@@ -95,7 +95,12 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
             if (entry.isIntersecting) inView.add(figure)
             else inView.delete(figure)
           }
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.24 && progress(scene) < 1) {
+          const viewport = entry.rootBounds?.height || window.innerHeight
+          const tall = (entry.boundingClientRect?.height ?? 0) > 1.5 * viewport
+          const enoughVisible =
+            entry.intersectionRatio >= 0.24 ||
+            (tall && (entry.intersectionRect?.height ?? 0) >= 0.36 * viewport)
+          if (entry.isIntersecting && enoughVisible && progress(scene) < 1) {
             playing.add(scene)
             schedule()
           } else {
@@ -105,7 +110,7 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
         if (!playing.size) previous = undefined
         onScroll()
       },
-      { threshold: [0, 0.24] }
+      { threshold: [0, 0.08, 0.12, 0.18, 0.24] }
     )
     observer = current
     if (hero) current.observe(hero)

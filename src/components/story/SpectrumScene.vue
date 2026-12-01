@@ -6,7 +6,7 @@ import SpeedRealtimeCard, { formatSpeedNumber, SPEED_CHART_SECONDS } from './Spe
 import { span } from './quality'
 import '@/styles/spectrum-scene.css'
 
-const props = defineProps<{ scene: 'speed' | 'wifi'; progress: number }>()
+const props = defineProps<{ scene: 'speed' | 'wifi'; progress: number; handset?: boolean }>()
 const position = computed(() =>
   Number.isFinite(props.progress) ? Math.max(0, Math.min(1, props.progress)) : 0
 )
@@ -44,13 +44,17 @@ const levels = [-40, -60, -80] as const
 </script>
 
 <template>
-  <div class="spectrum-scene" :data-scene="scene">
+  <div class="spectrum-scene" :data-scene="scene" :data-handset="handset || undefined">
     <div v-if="scene === 'speed'" class="sp-throughput" aria-label="最近 30 秒的双向测速示例">
+      <div v-if="handset" class="sp-status">
+        <span><i></i>双向中</span>
+      </div>
       <SpeedRealtimeCard
         v-for="card in cards"
         :key="card.direction"
         v-bind="card"
         :trace-progress="trace"
+        :handset="handset"
       />
       <dl class="sp-session">
         <div>

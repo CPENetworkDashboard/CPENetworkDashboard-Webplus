@@ -8,8 +8,29 @@ import SpectrumScene from './SpectrumScene.vue'
 import HeroPanels from './HeroPanels.vue'
 import { ease, span } from './quality'
 import '@/styles/film-assembly.css'
+import '@/styles/native-preview.css'
 
 const props = defineProps<{ scene: SceneId; progress: number }>()
+const handsetScene = computed(() => {
+  switch (props.scene) {
+    case 'neighbors':
+      return { section: 'connect', title: undefined, light: false } as const
+    case 'lock':
+      return { section: 'lock', title: undefined, light: false } as const
+    case 'tests':
+      return { section: 'test', title: undefined, light: false } as const
+    case 'speed':
+      return { section: 'test', title: '测速', light: true } as const
+    case 'settings':
+      return {
+        section: 'settings',
+        title: props.progress >= 0.24 ? '界面风格' : undefined,
+        light: props.progress >= 0.56,
+      } as const
+    default:
+      return null
+  }
+})
 const camera = computed(() => {
   const position = props.progress
   const layers = {
@@ -43,8 +64,33 @@ const camera = computed(() => {
     :scene
     :progress
   />
-  <div v-else class="film-assembly" :style="camera" :data-layout="scene">
-    <SpectrumScene v-if="scene === 'speed' || scene === 'wifi'" :scene :progress />
-    <RadioScene v-else :scene :progress panels />
+  <div
+    v-else
+    class="showcase-detail-stage"
+    :class="{ 'with-handset': handsetScene }"
+    :style="camera"
+    :data-layout="scene"
+  >
+    <div v-if="handsetScene" class="showcase-detail-handset" aria-hidden="true">
+      <AndroidHandset
+        :section="handsetScene.section"
+        :shot="scene"
+        :title="handsetScene.title"
+        :light="handsetScene.light"
+      >
+        <SpectrumScene v-if="scene === 'speed'" scene="speed" :progress handset />
+        <RadioScene
+          v-else-if="
+            scene === 'neighbors' || scene === 'lock' || scene === 'tests' || scene === 'settings'
+          "
+          :scene
+          :progress
+        />
+      </AndroidHandset>
+    </div>
+    <div class="film-assembly showcase-detail-panels" :data-layout="scene">
+      <SpectrumScene v-if="scene === 'speed' || scene === 'wifi'" :scene :progress />
+      <RadioScene v-else :scene :progress panels />
+    </div>
   </div>
 </template>

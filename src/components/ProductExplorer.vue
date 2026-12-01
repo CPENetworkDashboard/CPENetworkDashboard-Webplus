@@ -1,41 +1,66 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import SiteIcon from './SiteIcon.vue'
+import DesktopTiles from './story/DesktopTiles.vue'
 import { clamp, span } from './story/quality'
+import {
+  desktopCell,
+  desktopRadio,
+  desktopPower,
+  desktopTabs,
+  desktopSceneTitle,
+  desktopPings,
+  desktopPingTargets,
+  type DesktopScene,
+  type DesktopMetric,
+} from '@/data/desktopPreview'
+import '@/styles/desktop-reel.css'
 
-type DesktopScene = 'desktop-connect' | 'desktop-lock' | 'desktop-test'
 const props = defineProps<{ scene: DesktopScene; progress: number }>()
-const frame = computed(() => clamp(Number.isFinite(props.progress) ? props.progress : 0))
-
-// Every pose is sampled from the host's playhead, including reverse seeks.
-function cue(start: number, end: number) {
-  const t = span(frame.value, start, end)
-  return t * t * (3 - 2 * t)
+const frame = computed(() => clamp(props.progress))
+const selected = computed(() => frame.value >= 0.32)
+const readback = computed(() => frame.value >= 0.77)
+const pulse = computed(() => span(frame.value, 0.04, 0.29) * (1 - span(frame.value, 0.35, 0.85)))
+const lockStatus = computed<DesktopMetric[]>(() => [
+  ['锁Band', readback.value ? '已锁定' : '未锁定'],
+  ['LTE 频段', readback.value ? 'B8' : '不限'],
+  ['NR 频段', '不限'],
+])
+const capabilities = [
+  ['LTE', 'B1 / B3 / B5 / B7 / B8 / B20'],
+  ['NR', 'N1 / N3 / N28 / N41 / N77 / N78'],
+] as const satisfies readonly DesktopMetric[]
+const bandOptions = {
+  LTE: ['B1', 'B3', 'B5', 'B7', 'B8', 'B20', 'B28', 'B32', 'B38', 'B40', 'B41', 'B42', 'B43'],
+  NR: ['N1', 'N3', 'N5', 'N7', 'N8', 'N20', 'N28', 'N38', 'N40', 'N41', 'N77', 'N78'],
 }
-const radioProgress = computed(() => ({
-  '--signal-focus': cue(0.06, 0.38) * (1 - cue(0.55, 0.95)),
-  '--signal-fill': 0.34 + 0.66 * cue(0, 0.63),
-}))
-const bandSelected = computed(() => frame.value >= 0.32)
-const readback = computed(() => frame.value >= 0.72)
-const bands = ['B1', 'B3', 'B5', 'B7', 'B8', 'B20']
-const sections = [
-  { scene: 'desktop-connect', label: '连接', icon: 'signal' },
-  { scene: 'desktop-lock', label: '锁频', icon: 'lock' },
-  { scene: 'desktop-test', label: '测试', icon: 'activity' },
-] as const
+const pingSamples = computed(() =>
+  Math.min(desktopPings.length, Math.floor(span(frame.value, 0.07, 0.94) * desktopPings.length))
+)
+const pingPoints = desktopPings.map((ms, i) => ({ x: 10 + i * 53, y: 92 - (ms - 20) * 6.8 }))
+const visiblePing = computed(() => pingPoints.slice(0, pingSamples.value))
+const pingPath = computed(() =>
+  visiblePing.value.map(({ x, y }, i) => (i ? 'L' : 'M') + x + ',' + y).join(' ')
+)
+const pingResults = computed<DesktopMetric[]>(() => {
+  const samples = desktopPings.slice(0, pingSamples.value)
+  const display = (ms: number) => (samples.length ? ms.toFixed(1) + ' ms' : '—')
+  return [
+    ['最后延迟', display(samples[samples.length - 1] || 0)],
+    ['平均延迟', display(samples.reduce((a, b) => a + b, 0) / samples.length)],
+    ['最小延迟', display(Math.min(...samples))],
+    ['最大延迟', display(Math.max(...samples))],
+    ['丢包率', samples.length ? '0%' : '—'],
+    ['收/发', samples.length + '/' + samples.length],
+  ]
+})
 const descriptions: Record<DesktopScene, string> = {
-  'desktop-connect': '桌面连接看板示例。RSRP 为 −66 dBm，SINR 为 22 dB，RSRQ 为 −10 dB。',
-  'desktop-lock': '桌面锁频示例。选择 LTE B8 后，设备回读 B8，与目标一致。',
-  'desktop-test': '桌面 Ping 示例。10 次采样，平均 24.1 ms，最低 20.8 ms，最高 30.0 ms。',
+  'desktop-connect':
+    '桌面版连接页。左侧切换设备和页面，右侧显示连接情况、当前小区、射频质量及发射功率。',
+  'desktop-lock': '桌面版锁频页。锁定模式置于工作区，选中 LTE B8 后，当前状态显示设备回读结果。',
+  'desktop-test':
+    '桌面版的 Ping 测试页。填写目标地址和次数后，图表逐点绘制延迟，结果包含最小、最大、平均延迟和丢包率。',
 }
-
-// A ten-reply example matching the range and mean of the desktop Ping view.
-const pings = [30, 21.4, 28, 20.8, 24.2, 24.7, 22.1, 22.2, 24.1, 23.5]
-const trace = pings
-  .map((ms, i) => (i ? 'L' : 'M') + (4 + i * 32) + ',' + (56 - (ms - 20) * 4.5))
-  .join(' ')
-const traceRemaining = computed(() => 1 - cue(0.07, 0.93))
 </script>
 
 <template>
@@ -43,100 +68,189 @@ const traceRemaining = computed(() => 1 - cue(0.07, 0.93))
     class="desktop-reel"
     data-testid="desktop-board"
     :data-scene="scene"
-    :data-progress="frame"
     :data-held="frame === 1"
     role="img"
     :aria-label="descriptions[scene]"
   >
-    <div class="reel-window" data-part="window" aria-hidden="true">
+    <div class="reel-window" aria-hidden="true" :style="{ '--refresh-focus': pulse }">
       <div class="reel-titlebar">
-        <span class="reel-lights"><i></i><i></i><i></i></span>
-        <strong>CPE网络看板</strong><small>示例设备</small>
+        <div class="reel-lights"><i></i><i></i><i></i></div>
+        <strong>CPE加加</strong>
       </div>
-      <div class="reel-body">
-        <div class="reel-sidebar">
-          <span class="reel-connected"><i></i><span>已连接</span></span>
-          <div class="reel-side-items">
-            <span v-for="item in sections" :key="item.scene" :data-active="scene === item.scene">
-              <SiteIcon :name="item.icon" :size="16" /><span>{{ item.label }}</span>
-            </span>
+      <div class="reel-shell">
+        <aside class="reel-sidebar">
+          <div class="reel-brand">
+            <strong>CPE加加<small>CPE++</small></strong>
           </div>
-          <small>自动刷新</small>
-        </div>
-        <div v-if="scene === 'desktop-connect'" class="reel-work">
-          <div class="reel-panel-head"><strong>射频质量</strong><small>连接看板</small></div>
-          <div class="reel-radio-grid" :style="radioProgress">
-            <div class="reel-signal" data-layer="signal">
-              <div class="reel-label">RSRP <small>参考功率</small></div>
-              <div class="reel-number">−66 <small>dBm</small></div>
-              <i class="reel-meter"><i></i></i>
-            </div>
-            <div class="reel-reading" data-layer="quality">
-              <span>SINR</span><b>22 <small>dB</small></b>
-            </div>
-            <div class="reel-reading" data-layer="quality">
-              <span>RSRQ</span><b>−10 <small>dB</small></b>
-            </div>
+          <div class="reel-device">
+            <i></i><span>华为 V2 已登录</span><SiteIcon name="chevron" :size="14" />
           </div>
-          <div class="reel-strip">
-            <span>下行带宽 <b>100 MHz</b></span
-            ><span>上行带宽 <b>100 MHz</b></span>
+          <div class="reel-nav">
+            <span
+              v-for="tab in desktopTabs"
+              :key="tab.label"
+              :data-active="'scene' in tab && tab.scene === scene"
+              ><SiteIcon :name="tab.icon" :size="16" />{{ tab.label }}</span
+            >
           </div>
-        </div>
-        <div v-else-if="scene === 'desktop-lock'" class="reel-work">
-          <div class="reel-panel-head"><strong>锁频段</strong><small>LTE</small></div>
-          <div class="reel-band-panel">
-            <div class="reel-label">LTE 频段</div>
-            <div class="reel-bands">
-              <span
-                v-for="band in bands"
-                :key="band"
-                :data-band="band"
-                :data-selected="band === 'B8' && bandSelected"
-                >{{ band }}</span
-              >
+          <dl class="reel-status">
+            <div>
+              <dt>自动刷新</dt>
+              <dd>开</dd>
             </div>
+            <div>
+              <dt>自动保活</dt>
+              <dd>开</dd>
+            </div>
+            <div>
+              <dt>自动登录</dt>
+              <dd>关</dd>
+            </div>
+          </dl>
+        </aside>
+        <div class="reel-main">
+          <header class="reel-toolbar">
+            <strong>{{ desktopSceneTitle[scene] }}</strong
+            ><span class="reel-tools"
+              ><span><SiteIcon name="log" :size="14" />日志</span
+              ><span :class="{ 'reel-primary': scene === 'desktop-connect' }"
+                ><SiteIcon name="refresh" :size="14" />刷新</span
+              ></span
+            >
+          </header>
+          <div class="reel-top-tabs">
+            <span
+              v-for="tab in desktopTabs"
+              :key="tab.label"
+              :data-active="'scene' in tab && tab.scene === scene"
+              ><SiteIcon :name="tab.icon" :size="15" />{{ tab.label }}</span
+            >
           </div>
-          <div class="reel-lock-record">
-            <div class="reel-record" :data-ready="bandSelected">
-              <small>写入目标</small><b><span>B8</span></b>
+          <div v-if="scene === 'desktop-connect'" class="reel-work reel-connect">
+            <section class="reel-pane reel-connection">
+              <div>
+                <strong>连接情况</strong><span class="reel-mode">5G SA</span>
+                <p>中国移动 <span>RRC正常</span></p>
+                <span class="reel-connected"><i></i>已连接</span>
+              </div>
+              <div class="reel-tools reel-overview-actions">
+                <span>编辑布局</span
+                ><span class="reel-primary"><SiteIcon name="refresh" :size="14" />刷新</span>
+              </div>
+            </section>
+            <div class="reel-pair">
+              <DesktopTiles title="当前小区" :metrics="desktopCell" />
+              <DesktopTiles class="reel-rf" title="射频质量" :metrics="desktopRadio" />
             </div>
-            <div class="reel-record" data-part="readback" :data-ready="readback">
-              <small>设备回读</small
-              ><b
-                ><span>B8 <SiteIcon name="check" :size="16" /></span
-              ></b>
-            </div>
+            <DesktopTiles
+              class="reel-power"
+              title="当前功率"
+              :metrics="desktopPower"
+              :columns="6"
+            />
+            <section class="reel-pane reel-link">
+              <header class="reel-pane-heading"><strong>下行 / 上行链路</strong></header>
+              <div class="reel-pair">
+                <span>下行链路 <b>256QAM</b> <span>MCS 24</span></span>
+                <span>上行链路 <b>64QAM</b> <span>MCS 16</span></span>
+              </div>
+            </section>
           </div>
-        </div>
-        <div v-else class="reel-work">
-          <div class="reel-panel-head">
-            <strong>Ping 延迟走势</strong><small>{{ pings.length }} 点</small>
-          </div>
-          <div class="reel-ping-panel">
-            <div class="reel-label">
-              平均延迟 <b>24.1 <small>ms</small></b>
+          <div v-else-if="scene === 'desktop-lock'" class="reel-work reel-lock">
+            <div class="reel-pair">
+              <section class="reel-pane">
+                <header class="reel-pane-heading">
+                  <strong>网络首选</strong><span>自动</span>
+                </header>
+                <div class="reel-segments"><b>自动</b><span>仅5G</span><span>仅4G</span></div>
+                <div class="reel-segments"><b>SA+NSA</b><span>仅SA</span><span>仅NSA</span></div>
+                <div class="reel-actions">
+                  <span>读取</span><span class="reel-primary">应用</span>
+                </div>
+              </section>
+              <section class="reel-pane">
+                <header class="reel-pane-heading"><strong>锁定模式</strong></header>
+                <div class="reel-segments"><b>锁频段</b><span>锁ARFCN</span><span>锁PCI</span></div>
+                <div class="reel-actions">
+                  <span>读取</span><span class="reel-primary">应用</span
+                  ><span class="reel-destructive">解除</span>
+                </div>
+              </section>
             </div>
-            <svg class="reel-plot" viewBox="0 0 296 64" preserveAspectRatio="none">
-              <path class="reel-guides" d="M0 10H296 M0 33H296 M0 56H296" />
-              <path
-                class="reel-trace"
-                data-part="ping-trace"
-                :d="trace"
-                pathLength="1"
-                stroke-dasharray="1"
-                :stroke-dashoffset="traceRemaining"
+            <div class="reel-pair reel-state" :data-readback="readback">
+              <DesktopTiles title="当前状态" :metrics="lockStatus" /><DesktopTiles
+                title="频段能力"
+                :metrics="capabilities"
+                :columns="2"
               />
-            </svg>
+            </div>
+            <section class="reel-pane reel-band-panel">
+              <header class="reel-pane-heading">
+                <strong>锁频段</strong><span>{{ readback ? '已锁定' : '未锁定' }}</span>
+              </header>
+              <div v-for="(bands, rat) in bandOptions" :key="rat" class="reel-band-row">
+                <strong>{{ rat }}</strong>
+                <div>
+                  <span
+                    v-for="band in bands"
+                    :key="band"
+                    :data-band="band"
+                    :data-selected="band === 'B8' && selected"
+                    >{{ /^B[0-9]$/.test(band) ? 'B0' + band.slice(1) : band }}</span
+                  >
+                </div>
+              </div>
+            </section>
           </div>
-          <div class="reel-strip">
-            <span>最短 <b>20.8 ms</b></span
-            ><span>最长 <b>30.0 ms</b></span>
+          <div v-else class="reel-work reel-ping">
+            <section class="reel-pane reel-test-modes">
+              <header class="reel-pane-heading">
+                <strong>测试</strong><span>测速 / Ping / 路由</span>
+              </header>
+              <div class="reel-segments"><span>测速</span><b>Ping测试</b><span>路由测试</span></div>
+            </section>
+            <section class="reel-pane reel-ping-panel">
+              <header class="reel-pane-heading">
+                <strong>Ping测试</strong
+                ><span>{{ frame === 1 ? '测试完成' : pingSamples ? '测试中' : '就绪' }}</span>
+              </header>
+              <div class="reel-target"><span>目标地址</span><b>www.bilibili.com</b></div>
+              <div class="reel-presets">
+                <span
+                  v-for="target in desktopPingTargets"
+                  :key="target"
+                  :data-selected="target === 'B站'"
+                  >{{ target }}</span
+                >
+              </div>
+              <div class="reel-slider"><span>次数</span><b>10</b><i></i></div>
+              <div class="reel-actions">
+                <span class="reel-primary"
+                  ><SiteIcon :name="frame < 1 && pingSamples ? 'stop' : 'play'" :size="12" />{{
+                    frame < 1 && pingSamples ? '停止Ping' : '开始Ping'
+                  }}</span
+                ><span><SiteIcon name="play" :size="12" />一键Ping全部</span>
+              </div>
+              <div class="reel-chart">
+                <strong>Ping 延迟采样</strong><span>{{ pingSamples }} / 10</span
+                ><svg viewBox="0 0 500 100" preserveAspectRatio="none">
+                  <path class="reel-guides" d="M0 17H500 M0 51H500 M0 85H500" />
+                  <path class="reel-trace" :d="pingPath" />
+                  <circle
+                    v-for="{ x, y } in visiblePing"
+                    :key="x"
+                    class="reel-chart-point"
+                    :cx="x"
+                    :cy="y"
+                    r="2.8"
+                  />
+                </svg>
+              </div>
+              <DesktopTiles :metrics="pingResults" :columns="6" />
+            </section>
           </div>
         </div>
       </div>
     </div>
   </div>
 </template>
-
-<style scoped src="../styles/desktop-reel.css"></style>

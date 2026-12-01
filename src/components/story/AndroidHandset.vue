@@ -26,16 +26,15 @@ const selected = computed(() => tabs.findIndex(([section]) => section === props.
         <div class="android-status-line">
           <span class="android-time">09:41</span>
           <div class="android-status-icons">
-            <span class="android-network-type">5G</span>
             <AndroidGlyph name="signal" />
             <AndroidGlyph name="wifi" />
-            <AndroidGlyph name="battery" class="android-battery" />
+            <AndroidGlyph name="charging" class="android-battery" />
           </div>
         </div>
         <div v-if="title" class="android-detail-bar">
           <span class="android-back"><AndroidGlyph name="back" /></span><span>{{ title }}</span>
         </div>
-        <div :key="shot + (title ?? '')" class="android-screen"><slot /></div>
+        <div :key="shot + (title ?? '')" class="android-screen" :data-shot="shot"><slot /></div>
         <div v-if="!title" class="android-dock" :style="{ '--dock-index': selected }">
           <i class="android-dock-lens"></i>
           <span v-for="[key, label] in tabs" :key="key" :data-current="section === key">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-type Glyph = 'connect' | 'lock' | 'test' | 'settings' | 'back' | 'signal' | 'wifi' | 'battery'
+type Glyph = 'connect' | 'lock' | 'test' | 'settings' | 'back' | 'signal' | 'wifi' | 'charging'
 
 defineProps<{ name: Glyph; selected?: boolean }>()
 </script>
@@ -48,18 +48,9 @@ defineProps<{ name: Glyph; selected?: boolean }>()
       />
       <circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none" />
     </g>
-    <g v-else stroke-width="1.4">
-      <rect x="2" y="6.5" width="17.9" height="11" rx="2.7" />
-      <path d="M22 10.4v3.2" />
-      <rect
-        x="4.2"
-        y="8.7"
-        width="11.45"
-        height="6.6"
-        rx="1.05"
-        fill="currentColor"
-        stroke="none"
-      />
+    <g v-else stroke="none">
+      <rect x="1" y="7" width="18" height="10" rx="3" fill="#20bd55" />
+      <path d="M21 8l-5 5h3l-1 4 5-6h-3z" fill="currentColor" />
     </g>
   </svg>
 </template>

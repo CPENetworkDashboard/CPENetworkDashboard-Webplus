@@ -101,6 +101,14 @@ describe('product presentation', () => {
       'radio',
     ])
     expect(page.get('.android-dock').text()).toBe('连接锁频测试设置')
+    const connection = page.get('.showcase-hero .android-screen')
+    expect(connection.findAll('.android-card').map((card) => card.get('header').text())).toEqual([
+      expect.stringContaining('中国移动'),
+      '当前小区（NR PCC）',
+      expect.stringContaining('载波聚合'),
+      '射频质量（NR PCC）',
+      '当前功率（NR PCC）',
+    ])
     expect(
       page.find('.showcase-preview button, .showcase-preview input, .showcase-preview a').exists()
     ).toBe(false)
@@ -131,6 +139,7 @@ describe('product presentation', () => {
     expect(opening.get('.hero-cell').text()).toContain('636666')
     expect(opening.get('.hero-cell').text()).toContain('辅载波')
     expect(opening.get('.hero-rf').text()).toContain('-87')
+    expect(opening.get('.rs-ca-table [data-current=true]').text()).toContain('636666')
     const completed = opening.html()
     visibility(opening.element, 0)
     visibility(opening.element, 1)
@@ -185,29 +194,51 @@ describe('product presentation', () => {
     }
   })
 
-  it('draws both speed traces without shifting their axes or rebuilding their curves', async () => {
+  it('keeps the phone and enlarged speed traces in sync without shifting their axes', async () => {
     const speed = render().get('[data-preview=speed]')
     const scale = speed.findAll('.pm-speed-axis').map((axis) => axis.text())
     const curves = speed.findAll('.speed-curve').map((curve) => curve.attributes('d'))
     const paths = speed.findAll('clipPath').map((path) => path.attributes('id'))
     const widths = () => speed.findAll('defs rect').map((rect) => Number(rect.attributes('width')))
-    expect(new Set(paths).size).toBe(2)
-    expect(widths()).toEqual([0, 0])
+    expect(new Set(paths).size).toBe(4)
+    expect(widths()).toEqual([0, 0, 0, 0])
 
     visibility(speed.element, 0.8)
     await tick(28)
     const mid = widths()
-    expect(mid).toHaveLength(2)
+    expect(mid).toHaveLength(4)
     expect(mid.every((width) => width > 5 && width < 295)).toBe(true)
+    expect(mid.slice(0, 2)).toEqual(mid.slice(2))
     expect(speed.findAll('.pm-speed-axis').map((axis) => axis.text())).toEqual(scale)
     expect(speed.findAll('.speed-curve').map((curve) => curve.attributes('d'))).toEqual(curves)
 
     await tick(48)
-    expect(widths()).toEqual([300, 300])
+    expect(widths()).toEqual([300, 300, 300, 300])
     expect(speed.findAll('.pm-speed-headline strong').map((rate) => rate.text())).toEqual([
       '508',
       '84.2',
+      '508',
+      '84.2',
     ])
+  })
+
+  it('plays the desktop readback and Ping results in their original work areas', async () => {
+    const page = render()
+    const lock = page.get('[data-preview=desktop-lock]')
+    const ping = page.get('[data-preview=desktop-test]')
+    expect(lock.get('.reel-toolbar').text()).toContain('锁频')
+    expect(lock.get('.reel-state').text()).toContain('未锁定')
+    expect(ping.get('.reel-chart').text()).toContain('0 / 10')
+    visibility(lock.element, 0.8)
+    visibility(ping.element, 0.8)
+    await tick(18)
+    expect(lock.get('.reel-band-row [data-selected=true]').text()).toBe('B08')
+    expect(lock.get('.reel-state').text()).toContain('未锁定')
+    await tick(65)
+    expect(lock.get('.reel-state').text()).toContain('已锁定')
+    expect(lock.get('.reel-state').text()).toContain('B8')
+    expect(ping.get('.reel-chart').text()).toContain('10 / 10')
+    expect(ping.get('.reel-result-tiles').text()).toContain('24.1 ms')
   })
 
   it('keeps deep links and every finished example readable with reduced motion', async () => {
