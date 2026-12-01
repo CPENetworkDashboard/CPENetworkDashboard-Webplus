@@ -9,14 +9,9 @@ import StartHere from '@/components/StartHere.vue'
     <AndroidShowcase home>
       <template #after-hero><StartHere /></template>
     </AndroidShowcase>
-    <div class="home-next content-width">
-      <div class="home-next-inner">
-        <h2>用自己的设备试一试</h2>
-        <div>
-          <RouterLink class="action primary" to="/download">下载 CPE加加</RouterLink>
-          <RouterLink class="action" to="/product">查看完整功能</RouterLink>
-        </div>
-      </div>
-    </div>
+    <nav class="home-next content-width" aria-label="更多产品信息">
+      <RouterLink to="/product">查看完整功能</RouterLink>
+      <RouterLink class="action primary" to="/download">下载 CPE加加</RouterLink>
+    </nav>
   </div>
 </template>

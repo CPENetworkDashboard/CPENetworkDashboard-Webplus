@@ -6,9 +6,9 @@ import { platformAdviceMap } from '@/utils/platform'
 import '@/styles/product-start.css'
 
 const platforms = [
-  { key: 'android', icon: 'android', detail: 'APK · Android 8.0+' },
-  { key: 'macos', icon: 'apple', detail: 'DMG · Apple 芯片' },
-  { key: 'windows', icon: 'windows', detail: 'EXE · 64 位' },
+  { key: 'android', icon: 'android', detail: 'Android 8.0+' },
+  { key: 'macos', icon: 'apple', detail: 'Apple 芯片' },
+  { key: 'windows', icon: 'windows', detail: '64 位系统' },
 ] as const
 const packages = platforms.flatMap((platform) => {
   const file = downloads.find((item) => item.id === platformAdviceMap[platform.key].primaryId)

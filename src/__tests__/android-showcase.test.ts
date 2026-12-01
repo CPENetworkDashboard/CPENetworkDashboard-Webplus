@@ -1,5 +1,6 @@
 import { mount, flushPromises, RouterLinkStub, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { routeLocationKey } from 'vue-router'
 import AndroidShowcase from '@/components/AndroidShowcase.vue'
 import { chapters, linkedScene } from '@/components/story/film'
 
@@ -59,7 +60,10 @@ afterEach(() => {
 function render(home = false) {
   view = mount(AndroidShowcase, {
     props: { home },
-    global: { stubs: { RouterLink: RouterLinkStub } },
+    global: {
+      stubs: { RouterLink: RouterLinkStub },
+      provide: { [routeLocationKey]: { hash: '', query: {} } },
+    },
   })
   return view
 }
@@ -92,7 +96,10 @@ describe('product presentation', () => {
     expect(
       page.findAll('.showcase-preview').map((preview) => preview.attributes('data-preview'))
     ).toEqual(['connect', 'neighbors', 'lock', 'speed', 'wifi', 'desktop-connect'])
-    expect(page.findAll('.hero-panel')).toHaveLength(3)
+    expect(page.findAll('.hero-panel').map((panel) => panel.attributes('data-panel'))).toEqual([
+      'cell',
+      'radio',
+    ])
     expect(page.get('.android-dock').text()).toBe('连接锁频测试设置')
     expect(
       page.find('.showcase-preview button, .showcase-preview input, .showcase-preview a').exists()
@@ -103,6 +110,9 @@ describe('product presentation', () => {
     const page = render()
     const opening = page.get('[data-preview=connect]')
     const speed = page.get('[data-preview=speed]')
+    expect(opening.get('.rs-cell').attributes('data-carrier')).toBe('NR PCC')
+    expect(opening.get('.hero-cell').text()).toContain('N41')
+    expect(opening.get('.hero-rf').text()).toContain('-75')
     visibility(opening.element, 0.9)
     await tick(22)
     expect(opening.attributes('data-held')).toBe('false')
@@ -118,6 +128,8 @@ describe('product presentation', () => {
     await tick(70)
     expect(opening.attributes('data-held')).toBe('true')
     expect(opening.get('.rs-cell').attributes('data-carrier')).toBe('NR SCC1')
+    expect(opening.get('.hero-cell').text()).toContain('636666')
+    expect(opening.get('.hero-cell').text()).toContain('辅载波')
     expect(opening.get('.hero-rf').text()).toContain('-87')
     const completed = opening.html()
     visibility(opening.element, 0)

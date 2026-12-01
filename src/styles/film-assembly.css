@@ -1,4 +1,4 @@
-/* The device remains the product; the surrounding cards get space for the numbers. */
+/* Two enlarged readouts follow the same carrier as the handset. */
 .hero-assembly,
 .film-assembly {
   position: relative;
@@ -11,344 +11,204 @@
 }
 .hero-assembly {
   --camera: var(--camera-travel, 0);
-  --camera-drop: 51px;
-  --camera-turn: 15deg;
-  --detail-ink: #233a59;
-  --detail-muted: #506783;
-  --detail-accent: #255d97;
-  --detail-line: #d6e1ee;
-  --detail-face: #f8fbff;
-  --detail-edge: #d1ddef;
-  --detail-shadow: 0 18px 35px -22px #26486a82, 0 4px 12px -8px #26486a4d;
+  --device-left: 4%;
+  --device-width: 50%;
+  --device-top: 6%;
+  --device-height: 88%;
+  --rail-start: 54%;
+  --rail-end: 5.5%;
+  --panel-ink: #203042;
+  --panel-muted: #4a5d73;
+  --panel-face: #fbfcfe;
+  --panel-line: #d7e0eb;
+  --panel-accent: #25588d;
+  --panel-leader: #8da5bf;
+  --panel-shadow: 0 12px 28px -20px #243c5d5e, 0 2px 8px #243c5d0a;
 }
 :root[data-theme='dark'] .hero-assembly {
-  --detail-ink: #edf5ff;
-  --detail-muted: #b7c9df;
-  --detail-accent: #a6ceff;
-  --detail-line: #4b627c;
-  --detail-face: #23334a;
-  --detail-edge: #435b74;
-  --detail-shadow: 0 18px 35px -22px #02050cc2, 0 4px 12px -8px #02050c9e;
-}
-.hero-orbit {
-  position: absolute;
-  z-index: -1;
-  inset: 4% 6%;
-  width: 88%;
-  height: 92%;
-  overflow: visible;
-  opacity: calc(0.63 + 0.22 * var(--orbit-opacity, 0));
-  transform: translateY(calc(-18px * var(--camera))) scale(calc(1 + 0.045 * var(--camera)));
-  pointer-events: none;
-}
-.hero-orbit path {
-  fill: none;
-  stroke: color-mix(in srgb, var(--story-accent) 28%, transparent);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-.hero-orbit .hero-orbit-light {
-  --glide-light: min(calc(2.5 * var(--camera)), calc(2.5 * (1 - var(--camera))));
-  stroke: color-mix(in srgb, var(--story-accent) 76%, transparent);
-  stroke-dasharray: 0.16 0.84;
-  stroke-dashoffset: calc(-1 * (var(--orbit, 0) + var(--camera)));
-  opacity: max(var(--orbit-opacity, 0), var(--glide-light));
-}
-.hero-assembly::before {
-  position: absolute;
-  pointer-events: none;
-  content: '';
-  inset: 11% 7% 13%;
-  z-index: -1;
-  background:
-    linear-gradient(90deg, var(--story-line) 1px, transparent 1px),
-    linear-gradient(var(--story-line) 1px, transparent 1px);
-  background-size: 29px 29px;
-  background-position: center;
-  mask-image: radial-gradient(ellipse at center, #000 25%, transparent 72%);
-  opacity: 0.62;
-  transform: translateY(calc(var(--camera) * 23px));
+  --panel-ink: #ebf1f9;
+  --panel-muted: #b4c4d7;
+  --panel-face: #202b3b;
+  --panel-line: #394a60;
+  --panel-accent: #a8ccfa;
+  --panel-leader: #7794b5;
+  --panel-shadow: 0 12px 28px -18px #03070c9e;
 }
 .hero-device {
   position: absolute;
-  inset: 3% 24% 3%;
-  transform: perspective(1050px)
-    translate3d(0, calc(23px * (1 - var(--assembly)) + var(--camera-drop) * var(--camera)), 0)
-    rotateY(
-      calc(
-        -22deg * (1 - var(--assembly)) + 6deg * var(--hero-swing) + var(--camera-turn) *
-          var(--camera)
-      )
+  inset-block-start: var(--device-top);
+  inset-inline-start: var(--device-left);
+  width: var(--device-width);
+  height: var(--device-height);
+  transform: perspective(1000px)
+    translate3d(
+      0,
+      calc(min(16px, 3.5cqh) * (1 - var(--assembly)) + min(28px, 4.25cqh) * var(--camera)),
+      0
     )
-    rotateX(calc(4deg * var(--hero-swing) - 5deg * var(--camera)))
-    rotateZ(calc(-6deg * (1 - var(--assembly)) - 3deg * var(--camera)))
-    scale(calc(0.955 + 0.045 * var(--assembly) + 0.035 * var(--camera)));
+    rotateY(calc(-16deg * (1 - var(--assembly)) + 9deg * var(--camera)))
+    rotateZ(calc(-2.7deg * (1 - var(--assembly)) - 1.7deg * var(--camera)));
 }
 .hero-device .android-handset {
-  border-color: #8496ab;
+  border-color: #788a9f;
   box-shadow:
-    0 39px 57px -25px #132d5680,
-    0 12px 22px -10px #182f596d,
+    0 24px 36px -17px #172d4c78,
     inset 0 0 0 1px #e2edff27;
 }
 .hero-panels {
   position: absolute;
-  inset: 0;
-  z-index: 1;
+  inset: 0 var(--rail-end) 0 var(--rail-start);
+  display: grid;
+  align-content: center;
+  gap: clamp(8px, 2.45cqh, 17px);
+  max-width: 17rem;
 }
 .hero-panel {
   --lift: var(--first);
-  --float-x: -32px;
-  --float-y: 13px;
-  --float-z: -38px;
-  --drift: -8px;
-  position: absolute;
-  top: var(--panel-y);
-  width: var(--panel-width);
-  margin: 0;
+  --drift: -12px;
+  --handset-edge: calc(29cqw + min(50cqw, 39.6cqh, 297px) * 0.5);
+  --leader-start: 54cqw;
+  --leader: clamp(0px, calc(var(--leader-start) - var(--handset-edge) + 2px), 128px);
+  position: relative;
   min-width: 0;
-  padding: clamp(10px, 2.25cqw, 17px);
-  border: 1px solid var(--detail-edge);
-  border-radius: clamp(11px, 2.8cqw, 18px);
-  background: var(--detail-face);
-  color: var(--detail-ink);
-  box-shadow:
-    var(--detail-shadow),
-    inset 0 1px color-mix(in srgb, #fff 30%, transparent);
-  opacity: calc((0.5 + 0.5 * var(--lift)) * (1 - 0.19 * var(--camera)));
-  transform: perspective(740px)
-    translate3d(
-      calc(var(--float-x) * (1 - var(--lift))),
-      calc(var(--float-y) * (1 - var(--lift)) + var(--drift) * var(--camera)),
-      calc(var(--float-z) * (1 - var(--lift)))
-    )
-    rotateY(calc(-11deg * (1 - var(--lift))));
-}
-.hero-panel h3 {
-  margin: 0;
-  color: var(--detail-ink);
-  font-size: clamp(0.875rem, 2.55cqw, 1.125rem);
-  font-weight: 650;
-  line-height: 1.22;
-  white-space: nowrap;
-  text-wrap: nowrap;
-}
-.hero-panel header > span,
-.hero-reading-scale,
-.hero-metrics dt {
-  color: var(--detail-muted);
-  font-size: clamp(0.75rem, 1.95cqw, 0.875rem);
-  line-height: 1.25;
-}
-.hero-network {
-  --panel-width: clamp(138px, 29%, 216px);
-  --panel-y: 16%;
-  --drift: 19px;
-  inset-inline-end: max(0px, calc(50% - 21cqh - var(--panel-width) - 5px));
-  display: flex;
-  align-items: center;
-  gap: clamp(5px, 1.25cqw, 10px);
-}
-.hero-panel-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: clamp(23px, 5.2cqw, 35px);
-  aspect-ratio: 1;
-  border-radius: 8px;
-  color: var(--detail-accent);
-  background: color-mix(in srgb, var(--detail-accent) 13%, var(--detail-face));
-}
-.hero-panel-icon svg {
-  width: 57%;
-  height: 57%;
-}
-.hero-online {
-  flex: none;
-  width: 6px;
-  height: 6px;
-  margin-inline-start: auto;
-  border-radius: 50%;
-  background: #3a9d84;
-  box-shadow: 0 0 0 3px #47a48d1f;
-}
-.hero-network-mode {
-  margin: 3px 0 0;
-  color: var(--detail-accent);
-  font-size: clamp(0.75rem, 2.15cqw, 0.9375rem);
-  font-weight: 650;
-  line-height: 1;
-}
-.hero-rf {
-  --panel-width: clamp(156px, 34.5%, 232px);
-  --panel-y: 38%;
-  --lift: var(--second);
-  --float-x: 56px;
-  --float-y: -12px;
-  --float-z: -70px;
-  --drift: -26px;
-  inset-inline-start: max(0px, calc(50% - 21cqh - var(--panel-width) + 17px));
-  background: linear-gradient(
-    145deg,
-    var(--detail-face),
-    color-mix(in srgb, var(--detail-face) 90%, var(--detail-accent))
+  padding: clamp(9px, 2.3cqw, 17px);
+  border: 1px solid var(--panel-line);
+  border-radius: clamp(9px, 2.2cqw, 15px);
+  background: var(--panel-face);
+  color: var(--panel-ink);
+  box-shadow: var(--panel-shadow);
+  opacity: calc(0.76 + 0.24 * var(--lift));
+  transform: translate3d(
+    calc(min(16px, 2cqw) * (1 - var(--lift))),
+    calc(8px * (1 - var(--lift)) + var(--drift) * var(--camera)),
+    0
   );
 }
+.hero-panel::before {
+  position: absolute;
+  inset-inline-end: 100%;
+  top: 50%;
+  width: var(--leader);
+  height: 1px;
+  background: var(--panel-leader);
+  opacity: calc(0.32 + 0.5 * var(--switch));
+  transform: scaleX(var(--lift));
+  transform-origin: right;
+  content: '';
+}
+.hero-rf {
+  --lift: var(--second);
+  --drift: 10px;
+}
 .hero-panel header,
-.hero-reading-scale {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 3px;
-}
-.hero-panel header > span {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
 .hero-reading {
   display: flex;
   align-items: baseline;
-  gap: 5px;
-  margin-block: clamp(5px, 1.35cqh, 10px) 3px;
-  color: var(--detail-ink);
-  font-size: clamp(2rem, 8.6cqw, 3.75rem);
-  line-height: 0.95;
-  letter-spacing: -0.064em;
+  justify-content: space-between;
+  gap: 3px 6px;
+}
+.hero-panel h3 {
+  margin: 0;
+  font-size: clamp(0.875rem, 2.4cqw, 1.125rem);
+  font-weight: 645;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.hero-panel header > span,
+.hero-reading > span,
+.hero-metrics dt,
+.hero-reading-scale {
+  color: var(--panel-muted);
+  font-size: var(--site-meta-size);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.hero-reading {
+  margin-top: clamp(5px, 1.5cqh, 9px);
+  color: var(--panel-ink);
 }
 .hero-reading b {
-  font-weight: 650;
+  font-size: clamp(1.5rem, min(6.1cqw, 10cqh), 3.25rem);
+  font-weight: 640;
+  line-height: 1;
+  letter-spacing: -0.05em;
 }
-.hero-reading > span {
-  color: var(--detail-accent);
-  font-size: clamp(0.8125rem, 2.3cqw, 1.0625rem);
-  letter-spacing: normal;
+.hero-cell .hero-reading b {
+  color: var(--panel-accent);
+}
+.hero-rf .hero-reading {
+  justify-content: start;
 }
 .hero-reading-scale {
-  position: relative;
-  padding-bottom: 7px;
-  border-bottom: 2px solid var(--detail-line);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
 }
 .hero-reading-scale i {
-  position: absolute;
-  inset: auto 0 -2px;
+  position: relative;
+  flex: 1;
   height: 2px;
   border-radius: 2px;
-  background: linear-gradient(90deg, #4d90de, #4dbca8);
-  transform: scaleX(calc(var(--fill) * (0.25 + 0.75 * var(--second))));
+  background: var(--panel-line);
+}
+.hero-reading-scale i::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--panel-accent);
+  transform: scaleX(calc(var(--fill) * (0.45 + 0.55 * var(--second))));
   transform-origin: left;
+  content: '';
 }
 .hero-metrics {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 6px;
-  margin: clamp(7px, 1.55cqh, 12px) 0 0;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 6px;
+  margin: clamp(7px, 1.35cqh, 11px) 0 0;
+  padding-top: clamp(5px, 1.05cqh, 9px);
+  border-top: 1px solid var(--panel-line);
 }
 .hero-metrics dd {
-  margin: 1px 0 0;
-  color: var(--detail-ink);
-  font-size: clamp(0.875rem, 2.8cqw, 1.3125rem);
-  font-weight: 650;
-  line-height: 1.12;
+  margin: 2px 0 0;
+  color: var(--panel-ink);
+  font-size: clamp(0.875rem, 2.85cqw, 1.3125rem);
+  font-weight: 635;
+  line-height: 1.15;
   white-space: nowrap;
 }
 .hero-metrics dd span {
-  color: var(--detail-muted);
-  font-size: max(0.75rem, 0.7em);
+  color: var(--panel-muted);
+  font-size: 0.75rem;
 }
-.hero-cell-band {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: clamp(5px, 1cqh, 8px);
-  padding-bottom: clamp(5px, 1.2cqh, 9px);
-  border-bottom: 1px solid var(--detail-line);
-}
-.hero-cell-band b {
-  color: var(--detail-accent);
-  font-size: clamp(1.25rem, 3.8cqw, 2rem);
-  line-height: 1;
-}
-.hero-cell-band span {
-  color: var(--detail-muted);
-  font-size: clamp(0.75rem, 2cqw, 0.9375rem);
-  font-weight: 620;
-}
-.hero-cell {
-  --panel-width: clamp(133px, 28.5%, 218px);
-  --panel-y: 60%;
-  --lift: var(--third);
-  --float-x: -62px;
-  --float-y: 7px;
-  --float-z: -68px;
-  --drift: -42px;
-  inset-inline-end: max(0px, calc(50% - 21cqh - var(--panel-width) + 17px));
-}
-@container assembly (max-width: 515px) {
-  .hero-orbit {
-    inset-inline: 1%;
-    width: 98%;
-  }
-  .hero-device {
-    inset-inline: 19%;
-  }
-  .hero-network {
-    --panel-width: 150px;
-    --panel-y: 13%;
-    inset-inline-end: 0;
+@container assembly (max-width: 480px) {
+  .hero-panel {
+    --drift: -8px;
   }
   .hero-rf {
-    --panel-width: clamp(140px, 39%, 174px);
-    --panel-y: 38%;
-    inset-inline-start: 0;
+    --drift: 8px;
   }
-  .hero-cell {
-    --panel-width: clamp(142px, 38%, 164px);
-    --panel-y: 62%;
-    inset-inline-end: 0;
-  }
-  .hero-reading {
-    font-size: clamp(2rem, 11cqw, 2.9rem);
-  }
-  .hero-cell .hero-metrics dt {
-    white-space: nowrap;
+  .hero-panels {
+    inset-inline-end: 3%;
   }
 }
-@media (max-width: 740px) {
-  .hero-assembly {
-    --camera-drop: 33px;
-    --camera-turn: 10deg;
+@container assembly (max-width: 320px) {
+  .hero-panels {
+    inset-inline-start: 53%;
+    inset-inline-end: 2%;
+  }
+  .hero-panel {
+    --leader-start: 53cqw;
+    padding-inline: 7px;
   }
 }
-@container assembly (max-width: 315px) {
-  .hero-network {
-    --panel-width: 134px;
-    --panel-y: 10%;
-    gap: 5px;
-    padding-inline: 8px;
+@container assembly (max-height: 340px) {
+  .hero-panel {
+    padding-block: 7px;
   }
-  .hero-rf {
-    --panel-width: 133px;
-    --panel-y: 36%;
-  }
-  .hero-cell {
-    --panel-width: 134px;
-    top: auto;
-    bottom: 2%;
-  }
-  .hero-online {
-    display: none;
-  }
-}
-@container assembly (max-height: 335px) and (min-width: 316px) {
-  .hero-network {
-    --panel-y: 8%;
-  }
-  .hero-rf {
-    --panel-y: 33%;
-  }
-  .hero-cell {
-    --panel-y: 54%;
+  .hero-metrics {
+    margin-top: 5px;
+    padding-top: 4px;
   }
 }
 
@@ -821,7 +681,7 @@
   }
 }
 
-/* The same playhead eases each card into place before the data example completes. */
+/* Bring the panels into view without scaling the app's text. */
 @media (prefers-reduced-motion: no-preference) {
   .showcase-art
     .film-assembly
@@ -836,8 +696,8 @@
     ),
   .showcase-art .film-desktop-assembly :is(.reel-signal, .reel-band-panel, .reel-ping-panel) {
     --land: var(--first);
-    --slide: -12px;
-    --drift: 5px;
+    --slide: -8px;
+    --drift: 4px;
   }
   .showcase-art
     .film-assembly
@@ -852,14 +712,14 @@
     ),
   .showcase-art .film-desktop-assembly :is(.reel-reading, .reel-lock-record) {
     --land: var(--second);
-    --slide: 12px;
-    --drift: 11px;
+    --slide: 8px;
+    --drift: 8px;
   }
   .showcase-art .film-assembly :is(.rs-link, .rs-lock-result, .rs-style-card, .sp-session),
   .showcase-art .film-desktop-assembly .reel-strip {
     --land: var(--third);
-    --slide: 6px;
-    --drift: 15px;
+    --slide: 4px;
+    --drift: 10px;
   }
   .showcase-art
     .film-assembly
@@ -874,11 +734,10 @@
       .reel-ping-panel,
       .reel-strip
     ) {
-    opacity: calc(0.64 + 0.36 * var(--land, 1));
+    opacity: calc(0.84 + 0.16 * var(--land, 1));
     transform: translate(
-        calc(var(--slide, 0px) * (1 - var(--land, 1))),
-        calc(var(--drift, 18px) * (1 - var(--land, 1)))
-      )
-      scale(calc(0.985 + 0.015 * var(--land, 1)));
+      calc(var(--slide, 0px) * (1 - var(--land, 1))),
+      calc(var(--drift, 10px) * (1 - var(--land, 1)))
+    );
   }
 }

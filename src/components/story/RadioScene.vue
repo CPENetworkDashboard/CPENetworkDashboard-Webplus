@@ -3,7 +3,13 @@ import { computed } from 'vue'
 import { deviceStats, radioNeighbors } from '@/data/androidPreview'
 import SiteIcon from '../SiteIcon.vue'
 import AndroidGlyph from './AndroidGlyph.vue'
-import { cellFacts, finalPower, finalRadio, radioCarriers as carriers } from './data'
+import {
+  cellFacts,
+  finalPower,
+  finalRadio,
+  radioCarriers as carriers,
+  showcaseCarrier,
+} from './data'
 import { level, score, span } from './quality'
 import '@/styles/radio-scene.css'
 
@@ -27,7 +33,7 @@ const aggregation = carriers.map((item, index) => ({
     })),
   ],
 }))
-const carrier = computed(() => carriers[props.progress < 0.55 ? 0 : 1])
+const carrier = computed(() => showcaseCarrier(props.progress))
 const currentCell = computed(() =>
   cellFacts
     .map(([label], index) => ({ label, value: carrier.value.values[index] }))

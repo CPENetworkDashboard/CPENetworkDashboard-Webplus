@@ -69,3 +69,7 @@ export const radioCarriers = [
     rf: [-87, -12, 21, -66, 14],
   },
 ] as const
+
+export function showcaseCarrier(progress: number) {
+  return radioCarriers[progress < 0.55 ? 0 : 1]
+}

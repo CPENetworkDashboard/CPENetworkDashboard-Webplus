@@ -1,53 +1,21 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import SiteIcon from '../SiteIcon.vue'
-import { radioCarriers, words } from './data'
+import { showcaseCarrier, words } from './data'
 import { level, score } from './quality'
 
 const props = defineProps<{ progress: number }>()
-const carrier = computed(() => radioCarriers[props.progress < 0.55 ? 0 : 1])
+const carrier = computed(() => showcaseCarrier(props.progress))
 const strength = computed(() => level('RSRP', carrier.value.rf[0]!)!)
 </script>
 
 <template>
   <div class="hero-panels">
-    <section class="hero-panel hero-network" data-panel="operator">
-      <span class="hero-panel-icon"><SiteIcon name="signal" :size="18" /></span>
-      <div>
-        <h3>中国移动</h3>
-        <p class="hero-network-mode">5G SA</p>
-      </div>
-      <span class="hero-online"></span>
-    </section>
-    <section class="hero-panel hero-rf" data-panel="radio">
-      <header>
-        <h3>射频质量</h3>
-        <span>{{ words[strength] }}</span>
-      </header>
-      <div class="hero-reading">
-        <b>{{ carrier.rf[0] }}</b
-        ><span>dBm</span>
-      </div>
-      <div class="hero-reading-scale">
-        <span>RSRP</span>
-        <i :style="{ '--fill': score[strength] }"></i>
-      </div>
-      <dl class="hero-metrics">
-        <div>
-          <dt>RSRQ</dt>
-          <dd>{{ carrier.rf[1] }}<span> dB</span></dd>
-        </div>
-        <div>
-          <dt>SINR</dt>
-          <dd>{{ carrier.rf[2] }}<span> dB</span></dd>
-        </div>
-      </dl>
-    </section>
-    <section class="hero-panel hero-cell" data-panel="cell">
+    <div class="hero-panel hero-cell" data-panel="cell" :data-carrier="carrier.label">
       <header>
         <h3>当前小区</h3>
+        <span>{{ carrier.type === 'P' ? '主载波' : '辅载波' }}</span>
       </header>
-      <div class="hero-cell-band">
+      <div class="hero-reading">
         <b>{{ carrier.values[0] }}</b
         ><span>{{ carrier.values[5] }}</span>
       </div>
@@ -61,6 +29,29 @@ const strength = computed(() => level('RSRP', carrier.value.rf[0]!)!)
           <dd>{{ carrier.values[2] }}</dd>
         </div>
       </dl>
-    </section>
+    </div>
+    <div class="hero-panel hero-rf" data-panel="radio" :data-carrier="carrier.label">
+      <header>
+        <h3>射频质量</h3>
+        <span>{{ words[strength] }}</span>
+      </header>
+      <div class="hero-reading">
+        <b>{{ carrier.rf[0] }}</b
+        ><span>dBm</span>
+      </div>
+      <div class="hero-reading-scale" :style="{ '--fill': score[strength] }">
+        <span>RSRP</span><i></i>
+      </div>
+      <dl class="hero-metrics">
+        <div>
+          <dt>RSRQ</dt>
+          <dd>{{ carrier.rf[1] }}<span> dB</span></dd>
+        </div>
+        <div>
+          <dt>SINR</dt>
+          <dd>{{ carrier.rf[2] }}<span> dB</span></dd>
+        </div>
+      </dl>
+    </div>
   </div>
 </template>
