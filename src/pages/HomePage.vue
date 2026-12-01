@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import SiteIcon from '@/components/SiteIcon.vue'
 import AndroidShowcase from '@/components/AndroidShowcase.vue'
 import StartHere from '@/components/StartHere.vue'
 </script>
@@ -15,9 +14,7 @@ import StartHere from '@/components/StartHere.vue'
         <h2>用自己的设备试一试</h2>
         <div>
           <RouterLink class="action primary" to="/download">下载 CPE加加</RouterLink>
-          <RouterLink class="action" to="/product"
-            >查看完整功能 <SiteIcon name="arrow-right" :size="16"
-          /></RouterLink>
+          <RouterLink class="action" to="/product">查看完整功能</RouterLink>
         </div>
       </div>
     </div>

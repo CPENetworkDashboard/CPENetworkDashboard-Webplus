@@ -295,12 +295,6 @@
   .showcase-download:hover {
     translate: 0 -2px;
   }
-  .showcase-text-link svg {
-    transition: translate 170ms ease;
-  }
-  .showcase-text-link:hover svg {
-    translate: 3px 0;
-  }
 }
 
 @media (max-width: 930px) {

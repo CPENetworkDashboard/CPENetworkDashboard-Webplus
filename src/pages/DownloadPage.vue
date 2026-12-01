@@ -104,6 +104,7 @@ const versionRows = computed(() =>
         <p>{{ deviceNote }}</p>
       </div>
       <nav class="sp-links" aria-label="下载相关信息">
+        <RouterLink :to="{ path: '/product', hash: '#devices' }">支持的设备</RouterLink>
         <RouterLink to="/changelog">更新日志</RouterLink>
         <RouterLink to="/status">服务状态</RouterLink>
       </nav>

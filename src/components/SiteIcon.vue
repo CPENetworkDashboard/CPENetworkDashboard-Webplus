@@ -2,7 +2,6 @@
 defineProps<{ name: string; size?: number }>()
 
 const paths: Record<string, string> = {
-  'arrow-right': 'M4 12h15m-6-6 6 6-6 6',
   back: 'M20 12H4m7-7-7 7 7 7',
   wallpaper: 'M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 8h.01',
   home: 'M3 11 12 3l9 8v9h-6v-6H9v6H3z',

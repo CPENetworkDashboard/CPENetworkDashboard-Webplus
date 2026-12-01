@@ -192,8 +192,7 @@ body::before,
 }
 .plain-link,
 .vendor-strip a,
-.guide-index a,
-.device-no-results a {
+.guide-index a {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 0.37em;
@@ -204,14 +203,12 @@ body::before,
   margin: 0 0 9px;
 }
 .overview-section,
-.platform-shelf,
-.guide-section {
+.platform-shelf {
   margin-top: clamp(48px, 7vw, 96px);
 }
 .section-intro,
 .platform-shelf header,
-.guide-header,
-.guide-get {
+.guide-header {
   display: flex;
   justify-content: space-between;
   align-items: end;
@@ -351,39 +348,6 @@ body::before,
 }
 .guide-header {
   margin-bottom: 26px;
-}
-.guide-get {
-  border: 1px solid var(--line);
-  border-radius: var(--page-panel-radius);
-  background: var(--paper);
-  margin-top: 40px;
-  padding: clamp(16px, 3vw, 28px);
-  align-items: center;
-}
-.guide-get p {
-  margin: 0;
-}
-.product-guide .device-directory {
-  padding: 0;
-}
-.device-directory .device-search {
-  height: var(--site-control-size);
-  border-radius: 10px;
-}
-.device-directory .device-search input {
-  font-size: max(var(--site-body-size), 16px);
-}
-.device-directory-table > div > :is(strong, p) {
-  overflow-wrap: anywhere;
-}
-.device-directory-table p,
-.device-directory-table strong {
-  font-size: var(--site-body-size);
-  line-height: 1.6;
-}
-.device-directory .device-no-results {
-  margin: 0;
-  padding: 18px 0;
 }
 .site-footer-top > div > p,
 .site-footer-links a {
@@ -577,8 +541,7 @@ body::before,
     display: none;
   }
   .section-intro,
-  .guide-header,
-  .guide-get {
+  .guide-header {
     align-items: flex-start;
     flex-direction: column;
     gap: 8px;

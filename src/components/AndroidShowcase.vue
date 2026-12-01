@@ -54,13 +54,7 @@ const { progress, reduced } = useShowcaseMotion(root)
             <RouterLink class="showcase-download" to="/download"
               ><SiteIcon name="download" :size="18" />下载 CPE加加</RouterLink
             >
-            <RouterLink
-              class="showcase-text-link"
-              :to="
-                home ? { path: '/', hash: '#get-started' } : { path: '/product', hash: '#devices' }
-              "
-              >查适配机型 <SiteIcon name="arrow-right" :size="16"
-            /></RouterLink>
+            <RouterLink v-if="home" class="showcase-text-link" to="/product">了解产品</RouterLink>
           </div>
         </div>
         <figure
@@ -81,7 +75,7 @@ const { progress, reduced } = useShowcaseMotion(root)
     <nav v-if="!home" class="showcase-index content-width" aria-label="产品目录">
       <RouterLink :to="{ path: '/product', hash: '#mobile' }">Android</RouterLink>
       <RouterLink :to="{ path: '/product', hash: '#desktop' }">桌面端</RouterLink>
-      <RouterLink :to="{ path: '/product', hash: '#devices' }">设备兼容性</RouterLink>
+      <RouterLink :to="{ path: '/product', hash: '#devices' }">支持的设备</RouterLink>
     </nav>
 
     <div class="showcase-chapters content-width">
