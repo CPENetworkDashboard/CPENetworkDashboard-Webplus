@@ -110,17 +110,20 @@ const versionRows = computed(() =>
       </nav>
     </header>
 
-    <div class="sp-filters" role="group" aria-label="按设备系统筛选安装包">
-      <button
-        v-for="filter in filters"
-        :key="filter"
-        type="button"
-        :aria-pressed="activeFilter === filter"
-        aria-controls="package-list"
-        @click="filterBy(filter)"
-      >
-        {{ filter }}
-      </button>
+    <div class="sp-package-toolbar">
+      <h2>安装包</h2>
+      <div class="site-segments sp-filters" role="group" aria-label="按设备系统筛选安装包">
+        <button
+          v-for="filter in filters"
+          :key="filter"
+          type="button"
+          :aria-pressed="activeFilter === filter"
+          aria-controls="package-list"
+          @click="filterBy(filter)"
+        >
+          {{ filter }}
+        </button>
+      </div>
     </div>
     <p class="sr-only" role="status">{{ activeFilter }}，共 {{ visiblePackages.length }} 个文件</p>
     <ul id="package-list" class="sp-packages" aria-label="安装包">
@@ -132,7 +135,7 @@ const versionRows = computed(() =>
         <span class="sp-format">{{ format }}</span>
         <div class="sp-package-info">
           <div class="sp-package-title">
-            <h2>{{ title }}</h2>
+            <h3>{{ title }}</h3>
             <small v-if="file.beta">测试版</small>
             <small v-else-if="supportedDevice && file.id === platformAdvice.primaryId"
               >当前设备推荐</small

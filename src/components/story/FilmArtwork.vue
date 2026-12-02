@@ -6,10 +6,10 @@ import ProductExplorer from '../ProductExplorer.vue'
 import RadioScene from './RadioScene.vue'
 import SpectrumScene from './SpectrumScene.vue'
 import HeroPanels from './HeroPanels.vue'
-import { ease, span } from './quality'
-import { beats } from './tour'
+import { assemblyFrame } from './tour'
 import '@/styles/film-assembly.css'
 import '@/styles/native-preview.css'
+import '@/styles/interface-drawing.css'
 
 const props = defineProps<{ scene: SceneId; progress: number }>()
 const handsetScene = computed(() => {
@@ -32,27 +32,24 @@ const handsetScene = computed(() => {
       return null
   }
 })
-const camera = computed(() => {
-  const position = props.progress
-  const layers = {
-    '--first': ease(span(position, 0.04, 0.4)),
-    '--second': ease(span(position, 0.13, 0.63)),
-    '--third': ease(span(position, 0.23, 0.78)),
-  }
-  if (props.scene !== 'connect') return layers
-
-  return {
-    ...layers,
-    '--assembly': ease(span(position, 0, beats.carrierMenu + 0.13)),
-    '--switch':
-      span(position, beats.carrierChange - 0.06, beats.carrierChange + 0.035) *
-      (1 - span(position, beats.carrierChange + 0.035, 0.9)),
-  }
-})
+const camera = computed(() => assemblyFrame(props.scene, props.progress))
 </script>
 
 <template>
   <div v-if="scene === 'connect'" class="hero-assembly" :style="camera">
+    <svg
+      class="hero-field"
+      viewBox="0 0 800 600"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        class="hero-field-orbits"
+        d="M-44 474C143 525 490 428 836 162M-44 516C143 558 490 494 836 209M-44 548C145 596 510 545 836 266"
+      />
+      <path class="hero-field-axis" d="M0 444H800M270 0V600" />
+    </svg>
     <div class="hero-device">
       <AndroidHandset section="connect" shot="connect">
         <RadioScene scene="connect" :progress />

@@ -9,17 +9,20 @@
 - [Linear](https://linear.app/)：从实际界面展开叙事，用功能和场景解释价值。吸收信息层次，不复制品牌外观。
 - [Things](https://culturedcode.com/things/)：先让人认出产品，再用具体界面说明用途。
 - [DeepSeek Harness](https://www.deepseek.com/harness/)：把下载入口放在产品展示前面。
+- [南孚](https://www.nanfu.global/)：把动效集中在主角入场和章节交接，用短暂的停驻让访客看清画面。
 - [Little Snitch](https://obdev.at/products/littlesnitch/index.html)：先呈现完整软件，再逐项说明窗口里的功能。
 - [GitHub Status](https://www.githubstatus.com/)：总体状态、服务分项、时间与观测范围分开表达。没有历史监控数据时不显示虚构可用率。
 
 ## 使用的 skills
 
-两份外部 skill 下载到本地 `../cpe-web-design-skills/`，已在本次实现中读取使用；没有改写全局 Codex 设置。该目录的 SKILL.md 也可在后续任务中显式引用。
+前两份 skill 存放在工作区的 `../cpe-web-design-skills/`；apple-design 和 animation-performance 使用下列固定版本的原文。
 
 | Skill                 | 来源                                                                                         | 用途                                         |
 | --------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | frontend-design       | [Anthropic](https://github.com/anthropics/skills/tree/main/skills/frontend-design)           | 有产品依据的构图、排版、文案与去模板化检查   |
 | web-design-guidelines | [Vercel](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines) | 焦点、触控目标、语义控件、加载与失败状态审查 |
+| apple-design | [Emil Kowalski](https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/skills/apple-design/SKILL.md) | 导航材质、字号层级、可打断的动作和系统辅助设置 |
+| animation-performance | [Emil Kowalski](https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/skills/animation-performance/SKILL.md) | 保持舞台尺寸，优先使用变换和透明度，仅在绘制轮廓时更新描边 |
 
 同时参考 [Chrome Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance) 的动效与无障碍指导。项目沿用 Vue 3，未引入只适用于 React 的组件技能。
 
@@ -27,8 +30,10 @@
 
 - 页面使用雾白、石墨蓝和少量信号蓝。强调色留给下载链接、当前读数和应用中的选中状态。
 - 使用本地 MiSans 可变字体，数字开启等宽数字特性，避免读数变化时左右晃动。
+- 导航在滚过内容时使用一层薄的半透明背景，小屏菜单从入口处展开；下载、更新日志和状态面板保持实色。支持系统的减少动态效果、减少透明度和增强对比度设置。
 - 首屏使用按 Android 源码制作的界面，保持 9∶20 机身比例。「当前小区」「射频质量」两块近景与手机读数一起切换，并标明示例数据。
-- 首屏以 Android 为主，滚动时手机和两块近景分层移动。章节按实际画面的可见范围选取；离开即暂停，返回时接着播，结束后保留结果。载波、锁频、测速和 Ping 的步骤提示与界面同步。系统开启减少动态效果时直接展示结果。
+- 首屏沿手机轮廓和真实卡片描线，依次呈现连接、小区和射频信息。两块近景与手机共用载波数据；载波切换时，连线和读数同时变化。桌面窗口同样先绘制边框，再呈现导航和工作区。
+- 宽屏首屏短暂停驻，滚动时手机与近景各自移动；窄屏顺着页面正常滚动。章节按画面的可见范围播放，离开暂停，返回续播，结束后保留结果。系统开启减少动态效果时，取消描线和停驻并直接展示结果。
 
 ## 展示的客户端版本
 
@@ -38,7 +43,7 @@
 
 ## 状态页面的数据边界
 
-状态来源是独立定时任务的 HTTP 检查，结果持续写入现有 `cpeweb` EdgeKV。展示 30/90 天每日可用率、采集覆盖率、最近 24 小时检查记录与异常记录。关闭页面不影响保存与采集。缺失记录与服务故障分开表达。部署步骤见 [STATUS-OPERATIONS.md](STATUS-OPERATIONS.md)。
+状态来源是独立定时任务的 HTTP 检查，结果持续写入现有 `cpeweb` EdgeKV。页面展示最近一次结果、可切换的 30/90 天每日可用性和采集覆盖率。缺失记录与服务故障分开表达。关闭页面不影响保存与采集。部署步骤见 [STATUS-OPERATIONS.md](STATUS-OPERATIONS.md)。
 
 ## 页面结构
 
@@ -46,5 +51,5 @@
 首页：Android 连接看板 → 平台下载 → 连接、锁频与诊断示例 → 桌面看板
 产品：Android 看板 → 连接状态、频段设置与诊断 → 桌面功能 → 按品牌列出的支持设备
 下载：当前设备推荐 → 全平台选择 → 校验与下载进度
-状态：整体运行情况 → 30/90 天可用率 → 每日记录 → 最新检查记录 → 异常记录
+状态：最近一次检查 → 30/90 天可用率和覆盖率 → 各服务每日记录
 ```

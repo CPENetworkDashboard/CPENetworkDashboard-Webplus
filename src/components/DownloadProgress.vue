@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { DownloadState } from '@/types'
 
-defineProps<{
+const props = defineProps<{
   state: DownloadState
   text: string
   compact?: boolean
 }>()
+const fraction = computed(() => Math.min(100, Math.max(0, props.state.progress ?? 0)) / 100)
 </script>
 
 <template>
@@ -13,11 +15,20 @@ defineProps<{
     v-if="state.status"
     :class="[compact ? 'row-progress' : 'download-progress', `state-${state.status}`]"
   >
-    <div v-if="!compact">
-      <span :style="{ width: `${state.progress || 0}%` }"></span>
+    <div
+      class="download-track"
+      :style="{ '--transfer-progress': fraction }"
+      :role="state.status === 'downloading' ? 'progressbar' : undefined"
+      :aria-label="state.status === 'downloading' ? '安装包下载进度' : undefined"
+      :aria-valuenow="state.status === 'downloading' ? Math.round(fraction * 100) : undefined"
+    >
+      <span aria-hidden="true"></span>
     </div>
-    <span v-else :style="{ width: `${state.progress || 0}%` }"></span>
-    <p v-if="!compact">{{ text }}</p>
-    <small v-else>{{ text }}</small>
+    <component
+      :is="compact ? 'small' : 'p'"
+      :role="state.status === 'downloading' ? undefined : 'status'"
+    >
+      {{ text }}
+    </component>
   </div>
 </template>

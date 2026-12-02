@@ -4,6 +4,7 @@ import { deviceStats, radioNeighbors } from '@/data/androidPreview'
 import SiteIcon from '../SiteIcon.vue'
 import AndroidGlyph from './AndroidGlyph.vue'
 import AndroidCarrierTable from './AndroidCarrierTable.vue'
+import FilmTrace from './FilmTrace.vue'
 import {
   cellFacts,
   finalPower,
@@ -96,6 +97,7 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
         :data-carrier="carrier.label"
         :style="{ '--reading-focus': carrierFocus }"
       >
+        <FilmTrace />
         <header class="android-card-heading">
           <h3>当前小区（{{ carrier.label }}）</h3>
         </header>
@@ -120,6 +122,7 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
         class="android-card rs-rf"
         :style="{ '--reading-focus': carrierFocus, '--reading-fill': readingFill }"
       >
+        <FilmTrace />
         <header class="android-card-heading">
           <h3>射频质量（{{ carrier.label }}）</h3>
         </header>

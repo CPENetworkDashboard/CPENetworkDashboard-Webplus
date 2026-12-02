@@ -106,5 +106,34 @@ describe('status refresh reliability', () => {
     await status.setDays(90)
     expect(status.days.value).toBe(30)
     expect(status.summary.value?.windowDays).toBe(30)
+    expect(status.error.value).toBe('')
+    expect(status.rangeError.value).toContain('仍显示')
+  })
+  it('lets users return to the displayed period while a slower history request is still pending', async () => {
+    let complete!: (response: Response) => void
+    fetcher.mockResolvedValueOnce(snapshot(30)).mockReturnValueOnce(
+      new Promise((resolve) => {
+        complete = resolve
+      })
+    )
+    await setup()
+    const pending = status.setDays(90)
+    const signal = fetcher.mock.calls[1]?.[1]?.signal
+    expect(status.pendingDays.value).toBe(90)
+    expect(status.days.value).toBe(30)
+
+    await status.setDays(30)
+    expect(signal?.aborted).toBe(true)
+    expect(status.checking.value).toBe(false)
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    complete(snapshot(90))
+    await pending
+    expect(status.summary.value?.windowDays).toBe(30)
+    expect(status.pendingDays.value).toBeNull()
+
+    fetcher.mockResolvedValueOnce(snapshot(90))
+    await status.setDays(90)
+    expect(status.summary.value?.windowDays).toBe(90)
+    expect(status.days.value).toBe(90)
   })
 })

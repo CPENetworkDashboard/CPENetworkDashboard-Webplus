@@ -1,0 +1,156 @@
+/* The staging is separate from the client canvas: no drawing step changes layout. */
+.hero-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  pointer-events: none;
+}
+.hero-field path {
+  stroke: var(--panel-leader);
+  vector-effect: non-scaling-stroke;
+}
+.hero-field-orbits {
+  opacity: 0.31;
+}
+.hero-field-axis {
+  stroke-dasharray: 2 6;
+  opacity: 0.18;
+}
+.film-trace {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  color: var(--trace-color, var(--story-accent));
+  pointer-events: none;
+}
+.film-trace rect {
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  rx: var(--trace-radius, 12px);
+  stroke: currentColor;
+  stroke-width: var(--trace-stroke, 1.25px);
+}
+.film-trace-guide {
+  opacity: calc(0.38 * var(--trace-ink, 0));
+}
+.film-trace-draw {
+  opacity: var(--trace-ink, 0);
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: calc(1 - var(--trace-length, 1));
+  stroke-linecap: round;
+}
+.hero-device .android-handset,
+.showcase-detail-handset .android-handset {
+  --trace-color: #a9d4ff;
+  --trace-radius: var(--device-radius);
+  --trace-length: var(--shell-trace);
+  --trace-ink: var(--shell-ink);
+}
+.hero-panel {
+  --trace-color: var(--panel-accent);
+  --trace-radius: clamp(9px, 2.2cqw, 15px);
+  --trace-length: var(--cell-trace);
+  --trace-ink: var(--cell-ink);
+}
+.hero-rf {
+  --trace-length: var(--rf-trace);
+  --trace-ink: var(--rf-ink);
+}
+.hero-device :is(.rs-cell, .rs-rf) {
+  --trace-color: #a9d4ff;
+  --trace-radius: var(--android-radius);
+  --trace-stroke: 1.8px;
+}
+.hero-device .rs-cell {
+  --trace-length: var(--cell-trace);
+  --trace-ink: var(--cell-ink);
+}
+.hero-device .rs-rf {
+  --trace-length: var(--rf-trace);
+  --trace-ink: var(--rf-ink);
+}
+.film-desktop-assembly .reel-window {
+  --trace-color: var(--reel-blue);
+  --trace-radius: clamp(10px, 1.5cqw, 16px);
+  --trace-length: var(--window-trace);
+  --trace-ink: var(--window-ink);
+  position: relative;
+}
+.film-desktop-assembly :is(.reel-connection, .reel-band-panel, .reel-ping-panel) {
+  --trace-color: var(--reel-blue);
+  --trace-radius: 10px;
+  --trace-length: var(--work-trace);
+  --trace-ink: var(--work-ink);
+  position: relative;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .showcase[data-reduced='false'] .film-trace {
+    display: block;
+  }
+  .showcase[data-reduced='false'] .hero-field-orbits {
+    transform: translateY(calc(13px * (1 - var(--assembly)) - 21px * var(--camera)));
+    opacity: calc(0.24 + 0.12 * var(--assembly) - 0.08 * var(--camera));
+  }
+  .hero-device :is(.android-status-line, .rs-overview) {
+    --part: var(--overview-in);
+  }
+  .hero-device .rs-cell {
+    --part: var(--cell-in);
+  }
+  .hero-device .rs-connect-ca {
+    --part: var(--carrier-in);
+  }
+  .hero-device .rs-rf {
+    --part: var(--rf-in);
+  }
+  .hero-device :is(.rs-phone-power, .android-dock, .android-gesture) {
+    --part: var(--dock-in);
+  }
+  .showcase[data-reduced='false']
+    .hero-device
+    :is(.android-status-line, .android-card, .android-dock, .android-gesture) {
+    opacity: calc(0.16 + 0.84 * var(--part, 1));
+    transform: translateY(calc(13px * (1 - var(--part, 1))));
+  }
+  .showcase[data-reduced='false'] .hero-device :is(.rs-cell, .rs-rf) > :not(.film-trace) {
+    opacity: calc(0.28 + 0.72 * var(--part, 1));
+    transform: translateY(calc(5px * (1 - var(--part, 1))));
+  }
+  .showcase[data-reduced='false'] .hero-device .rs-carrier-menu {
+    opacity: var(--menu-in, 1);
+    transform: translateY(calc(-5px * (1 - var(--menu-in, 1))));
+  }
+  .showcase[data-reduced='false'] .hero-device :is(.rs-cell, .rs-rf) dd,
+  .showcase[data-reduced='false'] .hero-reading b {
+    opacity: calc(1 - 0.28 * var(--reading-ink, 0));
+    transform: translateY(calc(3px * var(--reading-ink, 0)));
+  }
+  .showcase[data-reduced='false'] .film-desktop-assembly .reel-titlebar {
+    opacity: calc(0.35 + 0.65 * var(--window-in, 1));
+  }
+  .showcase[data-reduced='false'] .film-desktop-assembly .reel-window {
+    transform-origin: center 0;
+    transform: perspective(1500px) rotateX(calc(4deg * (1 - var(--window-in, 1))))
+      translateY(calc(7px * (1 - var(--window-in, 1)) + 6px * var(--arrival, 0)));
+  }
+  .showcase[data-reduced='false'] .film-desktop-assembly .reel-sidebar {
+    opacity: calc(0.24 + 0.76 * var(--window-in, 1));
+    transform: translateX(calc(-9px * (1 - var(--window-in, 1))));
+  }
+  .showcase[data-reduced='false'] .film-desktop-assembly :is(.reel-toolbar, .reel-top-tabs) {
+    opacity: calc(0.32 + 0.68 * var(--first, 1));
+    transform: translateY(calc(-6px * (1 - var(--first, 1))));
+  }
+  .showcase[data-reduced='false'] .showcase-detail-handset .android-screen {
+    opacity: calc(0.46 + 0.54 * var(--first, 1));
+    transform: translateY(calc(10px * (1 - var(--first, 1))));
+  }
+}

@@ -1,4 +1,5 @@
 import type { SceneId } from './film'
+import { ease, span } from './quality'
 
 export const beats = {
   carrierMenu: 0.28,
@@ -29,6 +30,64 @@ const durations: Partial<Record<SceneId, number>> = {
 }
 
 export const sceneDuration = (scene: SceneId) => durations[scene] ?? 1750
+
+/** The outlines and the real interface advance on the same playhead as the demo. */
+export function assemblyFrame(scene: SceneId, progress: number) {
+  const trace = (start: number, end: number) => span(progress, start, end)
+  const arrive = (start: number, end: number) => ease(trace(start, end))
+  const ink = (start: number, end: number, fade: number) =>
+    (0.44 + 0.56 * trace(start, end)) * (1 - trace(end, fade))
+
+  const layers = {
+    '--first': arrive(0.04, 0.4),
+    '--second': arrive(0.13, 0.6),
+    '--third': arrive(0.23, 0.75),
+  }
+
+  if (scene === 'connect') {
+    return {
+      ...layers,
+      '--assembly': arrive(0, 0.34),
+      '--shell-trace': trace(0, 0.24),
+      '--shell-ink': ink(0, 0.24, 0.46),
+      '--overview-in': arrive(0.035, 0.19),
+      '--cell-in': arrive(0.075, 0.235),
+      '--carrier-in': arrive(0.11, 0.27),
+      '--rf-in': arrive(0.145, 0.3),
+      '--dock-in': arrive(0.19, 0.34),
+      '--menu-in': arrive(beats.carrierMenu, beats.carrierMenu + 0.075),
+      '--reading-ink':
+        progress < beats.carrierChange
+          ? 0
+          : 1 - arrive(beats.carrierChange, beats.carrierChange + 0.112),
+      '--cell-trace': trace(0.065, 0.27),
+      '--cell-ink': ink(0.065, 0.27, 0.425),
+      '--rf-trace': trace(0.16, 0.34),
+      '--rf-ink': ink(0.16, 0.34, 0.49),
+      '--signal-run': trace(beats.carrierChange - 0.065, beats.carrierChange + 0.11),
+      '--signal-ink':
+        trace(beats.carrierChange - 0.065, beats.carrierChange + 0.035) *
+        (1 - trace(beats.carrierChange + 0.07, 0.93)),
+    }
+  }
+
+  if (scene.startsWith('desktop-')) {
+    return {
+      ...layers,
+      '--window-in': arrive(0, 0.34),
+      '--window-trace': trace(0, 0.29),
+      '--window-ink': ink(0, 0.29, 0.52),
+      '--work-trace': trace(0.09, 0.38),
+      '--work-ink': ink(0.09, 0.38, 0.59),
+    }
+  }
+
+  return {
+    ...layers,
+    '--shell-trace': trace(0, 0.27),
+    '--shell-ink': ink(0, 0.27, 0.51),
+  }
+}
 
 export const tourCues: Partial<Record<SceneId, readonly { at: number; text: string }[]>> = {
   connect: [

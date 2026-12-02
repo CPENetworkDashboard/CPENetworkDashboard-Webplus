@@ -183,6 +183,37 @@ describe('product presentation', () => {
     expect(frames.size).toBe(0)
   })
 
+  it('draws the shell before the radio cards and leaves the original cards in the held frame', async () => {
+    const opening = render(true).get('[data-preview=connect]')
+    const assembly = opening.get('.hero-assembly').element
+    const cell = opening.get('.hero-device .rs-cell').element
+    const rf = opening.get('.hero-device .rs-rf').element
+    expect(cell.querySelector('.film-trace-draw')).not.toBeNull()
+    expect(rf.querySelector('.film-trace-draw')).not.toBeNull()
+
+    visibility(opening.element, 1)
+    await tick(5)
+    const shell = getStyle(assembly, '--shell-trace')
+    expect(shell).toBeGreaterThan(0)
+    expect(getStyle(assembly, '--cell-trace')).toBe(0)
+
+    await tick(14)
+    expect(getStyle(assembly, '--shell-trace')).toBeGreaterThan(shell)
+    expect(getStyle(assembly, '--cell-trace')).toBeGreaterThan(getStyle(assembly, '--rf-trace'))
+    expect(getStyle(assembly, '--rf-trace')).toBeGreaterThan(0)
+    expect(opening.get('.hero-cell').text()).toContain('N41')
+
+    await tick(69)
+    expect(opening.attributes('data-held')).toBe('true')
+    expect(getStyle(assembly, '--shell-ink')).toBe(0)
+    expect(getStyle(assembly, '--cell-ink')).toBe(0)
+    expect(getStyle(assembly, '--rf-ink')).toBe(0)
+    expect(opening.get('.hero-device .rs-cell').element).toBe(cell)
+    expect(opening.get('.hero-device .rs-rf').element).toBe(rf)
+    expect(cell.textContent).toContain('N78')
+    expect(rf.textContent).toContain('-87')
+  })
+
   it('follows native scroll in both directions without replacing or pinning the chapters', async () => {
     const page = render()
     const hero = page.get('.showcase-hero').element

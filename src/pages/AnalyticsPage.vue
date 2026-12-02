@@ -10,6 +10,7 @@ const { summary, analyticsState, loadProtectedSummary } = useAnalytics()
 const token = ref('')
 const authorized = ref(false)
 const errorMessage = ref('')
+const unlocking = ref(false)
 
 const mobileNavOpen = ref(false)
 
@@ -22,7 +23,10 @@ const mobileSections = [
 ]
 
 function goMobileSection(id: string): void {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  document
+    .getElementById(id)
+    ?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' })
   mobileNavOpen.value = false
 }
 
@@ -521,15 +525,22 @@ const cityStrip = computed(() =>
 /* ── Lifecycle ───────────────────────────────────────────── */
 
 async function unlockAnalytics(): Promise<void> {
+  if (unlocking.value) return
+  unlocking.value = true
   errorMessage.value = ''
-  const ok = await loadProtectedSummary(token.value.trim())
-  if (!ok) {
-    errorMessage.value = '密码不正确，或统计接口暂时不可用。'
-    return
+  try {
+    if (await loadProtectedSummary(token.value.trim())) {
+      authorized.value = true
+      await nextTick()
+      setupMapObserver()
+      return
+    }
+  } catch {
+    // Keep the password form available if the request fails.
+  } finally {
+    unlocking.value = false
   }
-  authorized.value = true
-  await nextTick()
-  setupMapObserver()
+  errorMessage.value = '密码不正确，或统计接口暂时不可用。'
 }
 
 onUnmounted(() => {
@@ -605,11 +616,14 @@ watch(cities, () => {
           type="password"
           autocomplete="current-password"
           placeholder="输入统计密码"
+          :aria-describedby="errorMessage ? 'analytics-error' : undefined"
           required
         />
-        <button type="submit">查看统计</button>
+        <button type="submit" :disabled="unlocking">
+          {{ unlocking ? '正在验证…' : '查看统计' }}
+        </button>
       </div>
-      <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
+      <p v-if="errorMessage" id="analytics-error" role="alert">{{ errorMessage }}</p>
     </form>
 
     <template v-else>
@@ -846,8 +860,7 @@ watch(cities, () => {
 .analytics-page {
   width: min(1460px, calc(100% - 72px));
   margin: 0 auto;
-  padding: 118px 0 74px;
-  animation: page-rise 480ms cubic-bezier(0.16, 1, 0.3, 1);
+  padding-block: calc(var(--site-header-height) + var(--site-page-inset)) var(--site-page-bottom);
 }
 
 :global(.mobile-section-toggle),
@@ -862,14 +875,11 @@ watch(cities, () => {
 
 .analytics-header h1 {
   margin: 0 0 8px;
-  font-size: clamp(36px, 4vw, 52px);
-  font-weight: 700;
-  line-height: 1.08;
+  font-size: var(--site-title-size);
+  font-weight: var(--site-title-weight);
+  line-height: var(--site-title-line);
+  letter-spacing: var(--site-title-spacing);
   color: var(--ink);
-  background: var(--gradient-primary);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
 }
 
 .analytics-header p {
@@ -882,10 +892,11 @@ watch(cities, () => {
   max-width: 620px;
   display: grid;
   gap: 12px;
-  padding: clamp(14px, 3vw, 22px);
+  padding: var(--site-panel-inset);
   border: 1px solid var(--line);
   border-radius: var(--page-panel-radius);
   background: var(--paper);
+  box-shadow: var(--site-surface-shadow);
 }
 
 .analytics-gate label {
@@ -906,9 +917,9 @@ watch(cities, () => {
 
 .analytics-gate input {
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--site-control-radius);
   padding: 0 12px;
-  background: var(--paper);
+  background: var(--paper-soft);
   color: var(--ink);
   outline: none;
 }
@@ -921,7 +932,7 @@ watch(cities, () => {
 
 .analytics-gate button {
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--site-control-radius);
   padding: 0 16px;
   background: var(--button-bg);
   color: var(--button-text);
@@ -930,6 +941,10 @@ watch(cities, () => {
 
 .analytics-gate button:hover {
   background: var(--button-hover);
+}
+.analytics-gate button:disabled {
+  opacity: 0.65;
+  cursor: wait;
 }
 
 .analytics-gate p {
@@ -2213,8 +2228,7 @@ watch(cities, () => {
 
 .analytics-page.analytics-locked {
   width: min(var(--page-width), calc(100% - 2 * var(--site-gutter)));
-  padding-block: calc(var(--site-header-height) + clamp(24px, 5vw, 60px)) clamp(36px, 6vw, 72px);
-  animation: none;
+  padding-block: calc(var(--site-header-height) + var(--site-page-inset)) var(--site-page-bottom);
 }
 
 .analytics-locked .analytics-header {
@@ -2223,27 +2237,11 @@ watch(cities, () => {
 
 .analytics-locked .analytics-header h1 {
   font-size: var(--site-title-size);
-  font-weight: var(--site-title-weight);
-  line-height: 1.16;
-  letter-spacing: -0.035em;
-  background: none;
-  -webkit-text-fill-color: currentColor;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .analytics-page {
     animation: none;
-  }
-}
-
-@keyframes page-rise {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 </style>

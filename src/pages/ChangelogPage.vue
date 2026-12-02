@@ -17,7 +17,10 @@ const releases = changelogEntries.map((entry) => {
 <template>
   <section class="content-width sp-page" aria-labelledby="changelog-title">
     <header class="sp-header">
-      <h1 id="changelog-title">更新日志</h1>
+      <div>
+        <h1 id="changelog-title">更新日志</h1>
+        <p>Android、macOS 和 Windows 的版本变更。</p>
+      </div>
       <RouterLink class="sp-link" to="/download">前往下载页</RouterLink>
     </header>
 
@@ -26,6 +29,7 @@ const releases = changelogEntries.map((entry) => {
         v-for="({ entry, files, currentPlatforms }, index) in releases"
         :key="entry.version"
         class="sp-release"
+        :data-latest="index === 0"
         :open="index === 0"
       >
         <summary>

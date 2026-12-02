@@ -9,14 +9,20 @@ type ThemeMode = 'light' | 'dark'
 const theme = ref<ThemeMode>('light')
 const isDark = computed(() => theme.value === 'dark')
 const menuOpen = ref(false)
+const compact = ref(false)
+const overlapsContent = ref(false)
 const route = useRoute()
 const header = ref<HTMLElement>()
 const menuToggle = ref<HTMLButtonElement>()
 const navigation = ref<HTMLElement>()
+let menuMedia: MediaQueryList | undefined
+let themeMedia: MediaQueryList | undefined
+let themeOverridden = false
+
 function closeMenu() {
   if (!menuOpen.value) return
   menuOpen.value = false
-  menuToggle.value?.focus()
+  menuToggle.value?.focus({ preventScroll: true })
 }
 async function toggleMenu() {
   if (menuOpen.value) {
@@ -43,21 +49,33 @@ function followMenuLink(event: MouseEvent) {
 function dismissOutside(event: PointerEvent) {
   if (event.target instanceof Node && !header.value?.contains(event.target)) menuOpen.value = false
 }
+function onFocusOut(event: FocusEvent) {
+  if (event.relatedTarget instanceof Node && !header.value?.contains(event.relatedTarget))
+    menuOpen.value = false
+}
+function updateOverlap() {
+  overlapsContent.value = window.scrollY > 12
+}
+function updateCompact() {
+  compact.value = menuMedia?.matches ?? false
+  if (!compact.value) menuOpen.value = false
+}
 watch(menuOpen, (open) => {
   if (open) document.addEventListener('pointerdown', dismissOutside)
   else document.removeEventListener('pointerdown', dismissOutside)
 })
-onUnmounted(() => document.removeEventListener('pointerdown', dismissOutside))
+onUnmounted(() => {
+  document.removeEventListener('pointerdown', dismissOutside)
+  window.removeEventListener('scroll', updateOverlap)
+  menuMedia?.removeEventListener('change', updateCompact)
+  themeMedia?.removeEventListener('change', updateSystemTheme)
+})
 watch(
   () => route.fullPath,
   () => {
     menuOpen.value = false
   }
 )
-
-function preferredTheme(): ThemeMode {
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-}
 
 function updateThemeColor() {
   const color = isDark.value ? '#101621' : '#f7f9fc'
@@ -68,37 +86,51 @@ function applyTheme(nextTheme: ThemeMode): void {
   theme.value = nextTheme
   document.documentElement.dataset.theme = nextTheme
   updateThemeColor()
+}
+
+function updateSystemTheme() {
+  if (!themeOverridden) applyTheme(themeMedia?.matches ? 'dark' : 'light')
+}
+
+function toggleTheme(): void {
+  themeOverridden = true
+  applyTheme(isDark.value ? 'light' : 'dark')
   try {
-    localStorage.setItem('cpe-theme', nextTheme)
+    localStorage.setItem('cpe-theme', theme.value)
   } catch {
     /* Theme still works without storage. */
   }
 }
 
-function toggleTheme(): void {
-  applyTheme(isDark.value ? 'light' : 'dark')
-}
-
 onMounted(() => {
-  const existing = document.documentElement.dataset.theme
+  menuMedia = window.matchMedia('(max-width: 720px)')
+  themeMedia = window.matchMedia('(prefers-color-scheme: dark)')
+  updateCompact()
+  updateOverlap()
+  window.addEventListener('scroll', updateOverlap, { passive: true })
+  menuMedia.addEventListener('change', updateCompact)
+  themeMedia.addEventListener('change', updateSystemTheme)
   let saved: string | null = null
   try {
     saved = localStorage.getItem('cpe-theme')
   } catch {
     /* Follow the initial theme. */
   }
-  const nextTheme =
-    existing === 'dark' || existing === 'light'
-      ? existing
-      : saved === 'dark' || saved === 'light'
-        ? saved
-        : preferredTheme()
-  applyTheme(nextTheme)
+  if (saved === 'dark' || saved === 'light') {
+    themeOverridden = true
+    applyTheme(saved)
+  } else updateSystemTheme()
 })
 </script>
 
 <template>
-  <header ref="header" class="topbar" @keydown.esc="closeMenu">
+  <header
+    ref="header"
+    class="topbar"
+    :data-overlap="overlapsContent"
+    @keydown.esc="closeMenu"
+    @focusout="onFocusOut"
+  >
     <RouterLink class="brand-lockup" to="/" aria-label="CPE加加首页">
       <img :src="appIcon" alt="" width="36" height="36" loading="eager" decoding="async" />
       <strong>CPE加加</strong>
@@ -109,6 +141,7 @@ onMounted(() => {
         ref="navigation"
         class="nav-links"
         :class="{ 'is-open': menuOpen }"
+        :inert="compact && !menuOpen"
         aria-label="主导航"
       >
         <RouterLink
@@ -149,7 +182,8 @@ onMounted(() => {
         :aria-label="menuOpen ? '关闭导航' : '打开导航'"
         @click="toggleMenu"
       >
-        <SiteIcon :name="menuOpen ? 'close' : 'menu'" />
+        <SiteIcon name="menu" class="menu-icon" />
+        <SiteIcon name="close" class="close-icon" />
       </button>
     </div>
   </header>

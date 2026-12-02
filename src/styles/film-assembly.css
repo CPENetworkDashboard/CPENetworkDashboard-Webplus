@@ -13,10 +13,12 @@
   --camera: var(--camera-travel, 0);
   --device-left: 4%;
   --device-width: 50%;
-  --device-top: 6%;
-  --device-height: 88%;
+  --device-top: 4.5%;
+  --device-height: 91%;
   --rail-start: 54%;
   --rail-end: 5.5%;
+  --opening-tilt: 23deg;
+  --scroll-tilt: 14deg;
   --panel-ink: #203042;
   --panel-muted: #4a5d73;
   --panel-face: #fbfcfe;
@@ -44,19 +46,17 @@
   content: '';
 }
 .hero-device {
+  --unfold: calc(1 - var(--assembly));
+  --pass: calc(var(--assembly) * var(--camera));
   position: absolute;
   inset-block-start: var(--device-top);
   inset-inline-start: var(--device-left);
   width: var(--device-width);
   height: var(--device-height);
   transform: perspective(1000px)
-    translate3d(
-      0,
-      calc(min(22px, 4.5cqh) * (1 - var(--assembly)) + min(28px, 4.4cqh) * var(--camera)),
-      0
-    )
-    rotateY(calc(-26deg * (1 - var(--assembly)) + 15deg * var(--camera)))
-    rotateZ(calc(-3.6deg * (1 - var(--assembly)) - 1.8deg * var(--camera)));
+    translate3d(0, calc(min(18px, 3cqh) * var(--unfold) + min(19px, 2.7cqh) * var(--pass)), 0)
+    rotateY(calc(-1 * var(--opening-tilt) * var(--unfold) + var(--scroll-tilt) * var(--pass)))
+    rotateZ(calc(-3.1deg * var(--unfold) - 1.5deg * var(--pass)));
 }
 .hero-device .android-handset {
   border-color: #788a9f;
@@ -74,8 +74,12 @@
 }
 .hero-panel {
   --lift: var(--first);
-  --drift: -12px;
-  --handset-edge: calc(29cqw + min(50cqw, 39.6cqh, 297px) * 0.5);
+  --drift: -26px;
+  --fly: -7px;
+  --leader-rake: -14deg;
+  --rail-slide: min(19px, 4cqw);
+  --rail-pass: min(11px, 1.8cqw);
+  --handset-edge: calc(29cqw + min(50cqw, 40.95cqh, 297px) * 0.5);
   --leader-start: 54cqw;
   --leader: clamp(0px, calc(var(--leader-start) - var(--handset-edge) + 2px), 128px);
   position: relative;
@@ -86,10 +90,10 @@
   background: var(--panel-face);
   color: var(--panel-ink);
   box-shadow: var(--panel-shadow);
-  opacity: calc(0.76 + 0.24 * var(--lift));
+  opacity: calc(0.54 + 0.46 * var(--lift));
   transform: translate3d(
-    calc(min(20px, 4cqw) * (1 - var(--lift))),
-    calc(8px * (1 - var(--lift)) + var(--drift) * var(--camera)),
+    calc(var(--rail-slide) * (1 - var(--lift)) + var(--rail-pass) * var(--lift) * var(--camera)),
+    calc(var(--fly) * (1 - var(--lift)) + var(--drift) * var(--camera)),
     0
   );
 }
@@ -104,19 +108,21 @@
 }
 .hero-panel::before {
   background: var(--panel-leader);
-  opacity: 0.5;
-  transform: scaleX(var(--lift));
+  opacity: 0.65;
+  transform: skewY(var(--leader-rake)) scaleX(var(--lift));
   transform-origin: right;
 }
 .hero-panel::after {
-  background: var(--panel-accent);
-  opacity: calc(0.92 * var(--switch));
-  transform: scaleX(var(--switch));
-  transform-origin: left;
+  background: linear-gradient(90deg, transparent, var(--panel-accent) 68%, transparent);
+  opacity: var(--signal-ink);
+  transform: skewY(var(--leader-rake)) scaleX(var(--signal-run));
+  transform-origin: right;
 }
 .hero-rf {
   --lift: var(--second);
-  --drift: 10px;
+  --drift: 17px;
+  --fly: 11px;
+  --leader-rake: 2deg;
 }
 .hero-panel header,
 .hero-reading {
@@ -201,10 +207,13 @@
 }
 @container assembly (max-width: 480px) {
   .hero-panel {
-    --drift: -8px;
+    --drift: -15px;
+    --leader-rake: 0deg;
+    --rail-slide: min(8px, 2.3cqw);
+    --rail-pass: min(5px, 1.7cqw);
   }
   .hero-rf {
-    --drift: 8px;
+    --drift: 11px;
   }
   .hero-panels {
     inset-inline-end: 3%;
@@ -217,6 +226,7 @@
   }
   .hero-panel {
     --leader-start: 53cqw;
+    --rail-slide: min(5px, 1.7cqw);
     padding-inline: 7px;
   }
 }
@@ -236,6 +246,8 @@
     --device-width: 60%;
     --device-top: 4%;
     --device-height: 91%;
+    --opening-tilt: 17deg;
+    --scroll-tilt: 9deg;
   }
   .hero-assembly .hero-panels {
     inset-inline: 62% 2%;
@@ -244,6 +256,7 @@
   .hero-assembly .hero-panel {
     --handset-edge: calc(32cqw + min(60cqw, 40.95cqh, 297px) * 0.5);
     --leader-start: 62cqw;
+    --rail-slide: min(5px, 1.7cqw);
     padding: 9px 7px;
   }
   .hero-panel header {
@@ -711,22 +724,6 @@
 
 /* Bring the panels into view without scaling the app's text. */
 @media (prefers-reduced-motion: no-preference) {
-  .hero-reading b {
-    animation: hero-reading-in 240ms cubic-bezier(0.18, 0.72, 0.3, 1) both;
-  }
-  .hero-reading-scale i::before {
-    transition: transform 150ms ease-out;
-  }
-  @keyframes hero-reading-in {
-    from {
-      opacity: 0.5;
-      transform: translateY(4px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
   .showcase-art
     .film-assembly
     :is(

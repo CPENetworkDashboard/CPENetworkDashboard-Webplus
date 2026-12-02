@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import SiteIcon from './SiteIcon.vue'
 import DesktopTiles from './story/DesktopTiles.vue'
+import FilmTrace from './story/FilmTrace.vue'
 import { clamp, span } from './story/quality'
 import { beats } from './story/tour'
 import {
@@ -80,6 +81,7 @@ const descriptions: Record<DesktopScene, string> = {
     :aria-label="descriptions[scene]"
   >
     <div class="reel-window" aria-hidden="true" :style="{ '--refresh-focus': pulse }">
+      <FilmTrace />
       <div class="reel-titlebar">
         <div class="reel-lights"><i></i><i></i><i></i></div>
         <strong>CPE加加</strong>
@@ -135,6 +137,7 @@ const descriptions: Record<DesktopScene, string> = {
           </div>
           <div v-if="scene === 'desktop-connect'" class="reel-work reel-connect">
             <section class="reel-pane reel-connection">
+              <FilmTrace />
               <div>
                 <strong>连接情况</strong><span class="reel-mode">5G SA</span>
                 <p>中国移动 <span>RRC正常</span></p>
@@ -195,6 +198,7 @@ const descriptions: Record<DesktopScene, string> = {
               />
             </div>
             <section class="reel-pane reel-band-panel">
+              <FilmTrace />
               <header class="reel-pane-heading">
                 <strong>锁频段</strong><span>{{ readback ? '已锁定' : '未锁定' }}</span>
               </header>
@@ -220,6 +224,7 @@ const descriptions: Record<DesktopScene, string> = {
               <div class="reel-segments"><span>测速</span><b>Ping测试</b><span>路由测试</span></div>
             </section>
             <section class="reel-pane reel-ping-panel">
+              <FilmTrace />
               <header class="reel-pane-heading">
                 <strong>Ping测试</strong
                 ><span>{{ frame === 1 ? '测试完成' : pingSamples ? '测试中' : '就绪' }}</span>

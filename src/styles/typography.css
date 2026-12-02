@@ -30,12 +30,18 @@
   --font-mono: var(--font-sans);
   --mono: var(--font-sans);
   font-family: var(--font-sans);
+  font-optical-sizing: auto;
   font-variant-numeric: tabular-nums;
-  --site-title-size: clamp(2rem, 4.25vw, 3.25rem);
-  --site-title-weight: 650;
+  --site-title-size: clamp(2.25rem, 2rem + 1.85vw, 3.625rem);
+  --site-title-weight: 645;
+  --site-title-line: 1.13;
+  --site-title-spacing: -0.036em;
   --site-body-size: 1rem;
   --site-meta-size: 0.875rem;
   --site-control-size: 2.75rem;
+  --site-page-inset: clamp(2rem, 5.3vw, 4.75rem);
+  --site-page-bottom: clamp(2.5rem, 6vw, 5.5rem);
+  --site-panel-inset: clamp(0.875rem, 2.65vw, 1.75rem);
 }
 
 /* Native controls and code elements can otherwise use a user-agent font. */

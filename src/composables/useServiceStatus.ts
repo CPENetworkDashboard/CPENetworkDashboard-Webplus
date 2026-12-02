@@ -6,8 +6,10 @@ export function useServiceStatus() {
   const definitions = serviceDefinitions(API_BASE)
   const summary = ref<StoredStatusSummary | null>(null)
   const days = ref<30 | 90>(30)
+  const pendingDays = ref<30 | 90 | null>(null)
   const checking = ref(false)
   const error = ref('')
+  const rangeError = ref('')
   const autoRefresh = ref(true)
   const countdown = ref(60)
   const now = ref(Date.now())
@@ -38,17 +40,21 @@ export function useServiceStatus() {
   )
   const build = computed(() => results.value.find((item) => item.id === 'health')?.build)
 
-  async function load(requestedDays: 30 | 90) {
-    if (checking.value || disposed) return
+  async function load(requestedDays: 30 | 90, changeRange = false) {
+    if (disposed || (!changeRange && checking.value)) return
+    controller?.abort()
+    const request = new AbortController()
+    controller = request
     checking.value = true
-    error.value = ''
-    controller = new AbortController()
-    const timeout = setTimeout(() => controller?.abort(), 15_000)
+    pendingDays.value = changeRange ? requestedDays : null
+    if (changeRange) rangeError.value = ''
+    else error.value = ''
+    const timeout = setTimeout(() => request.abort(), 15_000)
     try {
       const response = await fetch(API_BASE + '/status/summary?days=' + requestedDays, {
         headers: { Accept: 'application/json' },
         cache: 'no-store',
-        signal: controller.signal,
+        signal: request.signal,
       })
       if (!response.ok)
         throw new Error(
@@ -78,17 +84,23 @@ export function useServiceStatus() {
             )))
       )
         throw new Error('状态服务返回的数据格式不正确。')
-      if (!disposed) {
+      if (!disposed && controller === request) {
         summary.value = data
         days.value = requestedDays
+        error.value = ''
       }
     } catch (cause) {
-      if (!disposed) error.value = cause instanceof Error ? cause.message : '无法读取监测记录。'
+      if (!disposed && controller === request) {
+        if (changeRange && summary.value) rangeError.value = '读取失败，仍显示已加载的记录。'
+        else error.value = cause instanceof Error ? cause.message : '无法读取监测记录。'
+      }
     } finally {
       clearTimeout(timeout)
-      if (!disposed) {
+      if (!disposed && controller === request) {
+        controller = undefined
         countdown.value = 60
         now.value = Date.now()
+        pendingDays.value = null
         checking.value = false
       }
     }
@@ -97,7 +109,18 @@ export function useServiceStatus() {
     return load(days.value)
   }
   async function setDays(value: 30 | 90) {
-    if (days.value !== value) await load(value)
+    if (pendingDays.value === value) return
+    if (days.value === value && summary.value) {
+      if (pendingDays.value !== null) {
+        controller?.abort()
+        controller = undefined
+        pendingDays.value = null
+        checking.value = false
+      }
+      rangeError.value = ''
+      return
+    }
+    await load(value, true)
   }
   function toggleAutoRefresh() {
     autoRefresh.value = !autoRefresh.value
@@ -129,10 +152,12 @@ export function useServiceStatus() {
     history,
     daily,
     days,
+    pendingDays,
     checking,
     autoRefresh,
     countdown,
     error,
+    rangeError,
     state,
     latest,
     stale,

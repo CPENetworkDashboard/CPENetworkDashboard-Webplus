@@ -595,37 +595,6 @@
   background: var(--android-tile);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .rs-carrier-menu {
-    transform-origin: left top;
-    animation: carrier-menu-in 200ms cubic-bezier(0.18, 0.8, 0.25, 1) both;
-  }
-  .rs-rf-readings i {
-    transition: transform 210ms ease-out;
-  }
-  @keyframes carrier-menu-in {
-    from {
-      opacity: 0;
-      transform: translateY(-5px) scale(0.97);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-  .showcase-hero-art :is(.rs-cell, .rs-rf) dd {
-    animation: reading-change 200ms ease-out both;
-  }
-  @keyframes reading-change {
-    from {
-      opacity: 0.55;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-}
-
 @container android-screen (max-height: 290px) {
   .radio-scene[data-radio-scene='lock'] {
     grid-template-rows: auto minmax(0, 1fr) auto 11px;

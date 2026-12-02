@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import AndroidGlyph from './AndroidGlyph.vue'
+import FilmTrace from './FilmTrace.vue'
 import '@/styles/android-handset.css'
 
 type Section = 'connect' | 'lock' | 'test' | 'settings'
@@ -43,6 +44,7 @@ const selected = computed(() => tabs.findIndex(([section]) => section === props.
         </div>
         <i class="android-gesture"></i>
       </div>
+      <FilmTrace />
     </div>
   </div>
 </template>

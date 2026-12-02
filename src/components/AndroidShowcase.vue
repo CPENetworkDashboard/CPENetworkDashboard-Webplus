@@ -55,52 +55,62 @@ function currentLocation(hash: string) {
     <header id="film-connect" class="showcase-hero">
       <div
         id="mobile"
-        class="showcase-hero-layout content-width"
+        class="showcase-hero-track content-width"
         :data-tour-stop="!home || undefined"
         tabindex="-1"
       >
-        <div class="showcase-lead">
-          <img v-if="home" class="showcase-app-icon" :src="appIcon" width="54" height="54" alt="" />
-          <p v-else class="showcase-kicker">产品功能</p>
-          <h1 v-if="home" id="home-title">CPE加加</h1>
-          <h1 v-else id="product-title">连接与网络诊断</h1>
-          <p v-if="home" class="showcase-subtitle">4G / 5G CPE 管理工具</p>
-          <p class="showcase-intro">
-            {{
-              home
-                ? '查看小区和信号质量，锁频后用测速检查效果。'
-                : '分别查看主载波和辅载波的信号。锁频后可回读设备配置，再用测速和 Ping 检查链路。'
-            }}
-          </p>
-          <div class="showcase-actions">
-            <RouterLink class="showcase-download" to="/download"
-              ><SiteIcon name="download" :size="18" />下载 CPE加加</RouterLink
-            >
-            <RouterLink v-if="home" class="showcase-text-link" to="/product">产品功能</RouterLink>
-            <RouterLink
+        <div class="showcase-hero-layout">
+          <div class="showcase-lead">
+            <img
               v-if="home"
-              class="showcase-text-link"
-              :to="{ path: '/product', hash: '#desktop' }"
-              >桌面版</RouterLink
-            >
+              class="showcase-app-icon"
+              :src="appIcon"
+              width="54"
+              height="54"
+              alt=""
+            />
+            <p v-else class="showcase-kicker">产品功能</p>
+            <h1 v-if="home" id="home-title">CPE加加</h1>
+            <h1 v-else id="product-title">连接与网络诊断</h1>
+            <p v-if="home" class="showcase-subtitle">4G / 5G CPE 管理工具</p>
+            <p class="showcase-intro">
+              {{
+                home
+                  ? '查看小区和信号质量，锁频后用测速检查效果。'
+                  : '分别查看主载波和辅载波的信号。锁频后可回读设备配置，再用测速和 Ping 检查链路。'
+              }}
+            </p>
+            <div class="showcase-actions">
+              <RouterLink class="showcase-download" to="/download"
+                ><SiteIcon name="download" :size="18" />下载 CPE加加</RouterLink
+              >
+              <RouterLink v-if="home" class="showcase-text-link" to="/product">产品功能</RouterLink>
+              <RouterLink
+                v-if="home"
+                class="showcase-text-link"
+                :to="{ path: '/product', hash: '#desktop' }"
+                >桌面版</RouterLink
+              >
+            </div>
           </div>
-        </div>
-        <figure
-          class="showcase-preview showcase-preview-hero"
-          data-preview="connect"
-          :data-held="progress('connect') === 1"
-        >
-          <div
-            class="showcase-hero-art"
-            data-motion-surface
-            role="img"
-            aria-label="Android 连接页在主载波和辅载波之间切换。当前小区、频段和射频质量的读数随载波更新。"
+          <figure
+            v-memo="[progress('connect')]"
+            class="showcase-preview showcase-preview-hero"
+            data-preview="connect"
+            :data-held="progress('connect') === 1"
           >
-            <FilmArtwork scene="connect" :progress="progress('connect')" />
-          </div>
-          <ShowcaseCue scene="connect" :progress="progress('connect')" />
-          <figcaption><span>Android 连接看板</span><span>3.7.2 预览 · 示例数据</span></figcaption>
-        </figure>
+            <div
+              class="showcase-hero-art"
+              data-motion-surface
+              role="img"
+              aria-label="Android 连接页在主载波和辅载波之间切换。当前小区、频段和射频质量的读数随载波更新。"
+            >
+              <FilmArtwork scene="connect" :progress="progress('connect')" />
+            </div>
+            <ShowcaseCue scene="connect" :progress="progress('connect')" />
+            <figcaption><span>Android 连接看板</span><span>3.7.2 预览 · 示例数据</span></figcaption>
+          </figure>
+        </div>
       </div>
     </header>
 

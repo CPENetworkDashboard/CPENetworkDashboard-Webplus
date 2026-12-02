@@ -4,7 +4,7 @@
 .device-support {
   --support-gutter: clamp(16px, 3.65vw, 54px);
   border: 1px solid var(--line);
-  border-radius: clamp(16px, 2.1vw, 26px);
+  border-radius: var(--page-panel-radius);
   background: var(--paper);
   color: var(--ink);
 }
@@ -18,9 +18,9 @@
 .device-support h2 {
   margin: 0;
   font-size: clamp(1.75rem, 3.25vw, 2.9rem);
-  font-weight: 630;
-  letter-spacing: -0.041em;
-  line-height: 1.2;
+  font-weight: var(--site-title-weight);
+  letter-spacing: var(--site-title-spacing);
+  line-height: var(--site-title-line);
 }
 .device-support-heading p,
 .device-support-footer p {

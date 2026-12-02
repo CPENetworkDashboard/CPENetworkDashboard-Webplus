@@ -17,6 +17,8 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
   let resizeObserver: ResizeObserver | undefined
   let hero: HTMLElement | null = null
   let heroArt: HTMLElement | null = null
+  let heroTrack: HTMLElement | null = null
+  let heroLayout: HTMLElement | null = null
   let header: HTMLElement | null = null
   let index: HTMLElement | null = null
   let markers: HTMLElement[] = []
@@ -69,6 +71,8 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
           rect: surface.getBoundingClientRect(),
         }))
         const heroRect = heroVisible ? hero?.getBoundingClientRect() : undefined
+        const runway =
+          heroRect && heroTrack && heroLayout ? heroTrack.offsetHeight - heroLayout.offsetHeight : 0
         let next: SceneId | undefined
         let best = -Infinity
         for (const { surface, scene, rect } of visible) {
@@ -89,11 +93,8 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
           }
         }
         if (heroRect && heroArt) {
-          const travel = span(
-            (viewportTop - heroRect.top) / Math.min(heroRect.height, bottom - viewportTop),
-            0.035,
-            0.84
-          )
+          const distance = viewportTop - heroRect.top
+          const travel = span(distance, 8, runway > 0 ? runway + 22 : Math.max(160, usable * 0.51))
           setProgress(heroArt, '--camera-travel', travel * travel * (3 - 2 * travel))
         }
         if (next !== active) previous = undefined
@@ -172,6 +173,8 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
     if (!section) return
     hero = section.querySelector('.showcase-hero')
     heroArt = hero?.querySelector('.showcase-hero-art') ?? null
+    heroTrack = hero?.querySelector('.showcase-hero-track') ?? null
+    heroLayout = heroTrack?.querySelector('.showcase-hero-layout') ?? null
     header = document.querySelector('.topbar')
     index = section.querySelector('.showcase-index')
     markers = Array.from(section.querySelectorAll<HTMLElement>('[data-tour-stop]'))

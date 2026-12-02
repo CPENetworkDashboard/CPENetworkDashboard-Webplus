@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { showcaseCarrier, words } from './data'
 import { level, score } from './quality'
+import FilmTrace from './FilmTrace.vue'
 
 const props = defineProps<{ progress: number }>()
 const carrier = computed(() => showcaseCarrier(props.progress))
@@ -11,6 +12,7 @@ const strength = computed(() => level('RSRP', carrier.value.rf[0]!)!)
 <template>
   <div class="hero-panels">
     <div class="hero-panel hero-cell" data-panel="cell" :data-carrier="carrier.label">
+      <FilmTrace />
       <header>
         <h3>当前小区</h3>
         <span>{{ carrier.type === 'P' ? '主载波' : '辅载波' }}</span>
@@ -31,6 +33,7 @@ const strength = computed(() => level('RSRP', carrier.value.rf[0]!)!)
       </dl>
     </div>
     <div class="hero-panel hero-rf" data-panel="radio" :data-carrier="carrier.label">
+      <FilmTrace />
       <header>
         <h3>射频质量</h3>
         <span>{{ words[strength] }}</span>
