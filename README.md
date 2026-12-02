@@ -66,9 +66,9 @@ npm run build
 
 状态页展示独立定时任务保存在现有 cpeweb KV 中的监测记录，包含官网、边缘服务、版本列表及三平台更新检查。支持 30/90 天统计、每日可用性、采集覆盖率、最近 24 小时检查记录、异常记录和 JSON 导出。页面关闭不影响历史保存或采集。
 
-新增公开读取接口 GET /api/status/summary 和受独立令牌保护的写入接口 POST /api/status/ingest。采集工作流每 5 分钟运行，需部署新版边缘函数并配置 GitHub Actions secret CPE_STATUS_TOKEN。具体步骤及 KV 数据结构见 [STATUS-OPERATIONS.md](STATUS-OPERATIONS.md)。
+状态摘要由 `GET /api/status/summary` 提供。Cloudflare Worker 每 5 分钟检查一次，通过持独立令牌的 `POST /api/status/ingest` 写入 EdgeKV；GitHub Actions 保留手动和外部触发入口。具体步骤及 KV 数据结构见 [STATUS-OPERATIONS.md](STATUS-OPERATIONS.md)。
 
-新版设计参考、使用的外部 skills 和视觉取舍记录在 [DESIGN.md](DESIGN.md)。桌面与手机截图新增 WebP 展示版本，原始 PNG / JPG 仅在放大时加载。
+设计参考、使用的外部 skills 和视觉取舍记录在 [DESIGN.md](DESIGN.md)。首页和产品页用网页组件绘制 Android 与桌面版界面，并标明示例数据。
 
 ## ESA Edge Function
 

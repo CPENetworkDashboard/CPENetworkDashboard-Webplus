@@ -24,6 +24,7 @@
   --panel-accent: #25588d;
   --panel-leader: #8da5bf;
   --panel-shadow: 0 12px 28px -20px #243c5d5e, 0 2px 8px #243c5d0a;
+  --stage-light: #ffffffb0;
 }
 :root[data-theme='dark'] .hero-assembly {
   --panel-ink: #ebf1f9;
@@ -33,6 +34,14 @@
   --panel-accent: #a8ccfa;
   --panel-leader: #7794b5;
   --panel-shadow: 0 12px 28px -18px #03070c9e;
+  --stage-light: #789ac62e;
+}
+.hero-assembly::before {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 32% 63%, var(--stage-light), transparent 66%);
+  opacity: calc(0.62 + 0.38 * var(--assembly));
+  content: '';
 }
 .hero-device {
   position: absolute;
@@ -43,11 +52,11 @@
   transform: perspective(1000px)
     translate3d(
       0,
-      calc(min(21px, 4.5cqh) * (1 - var(--assembly)) + min(26px, 4.1cqh) * var(--camera)),
+      calc(min(22px, 4.5cqh) * (1 - var(--assembly)) + min(28px, 4.4cqh) * var(--camera)),
       0
     )
-    rotateY(calc(-22deg * (1 - var(--assembly)) + 12deg * var(--camera)))
-    rotateZ(calc(-2.7deg * (1 - var(--assembly)) - 1.7deg * var(--camera)));
+    rotateY(calc(-26deg * (1 - var(--assembly)) + 15deg * var(--camera)))
+    rotateZ(calc(-3.6deg * (1 - var(--assembly)) - 1.8deg * var(--camera)));
 }
 .hero-device .android-handset {
   border-color: #788a9f;
@@ -73,33 +82,37 @@
   min-width: 0;
   padding: clamp(9px, 2.3cqw, 17px);
   border: 1px solid var(--panel-line);
-  border-color: color-mix(
-    in srgb,
-    var(--panel-accent) calc(var(--switch) * 55%),
-    var(--panel-line)
-  );
   border-radius: clamp(9px, 2.2cqw, 15px);
   background: var(--panel-face);
   color: var(--panel-ink);
   box-shadow: var(--panel-shadow);
   opacity: calc(0.76 + 0.24 * var(--lift));
   transform: translate3d(
-    calc(min(16px, 2cqw) * (1 - var(--lift))),
+    calc(min(20px, 4cqw) * (1 - var(--lift))),
     calc(8px * (1 - var(--lift)) + var(--drift) * var(--camera)),
     0
   );
 }
-.hero-panel::before {
+.hero-panel::before,
+.hero-panel::after {
   position: absolute;
   inset-inline-end: 100%;
   top: 50%;
   width: var(--leader);
   height: 1px;
+  content: '';
+}
+.hero-panel::before {
   background: var(--panel-leader);
-  opacity: calc(0.36 + 0.54 * var(--switch));
+  opacity: 0.5;
   transform: scaleX(var(--lift));
   transform-origin: right;
-  content: '';
+}
+.hero-panel::after {
+  background: var(--panel-accent);
+  opacity: calc(0.92 * var(--switch));
+  transform: scaleX(var(--switch));
+  transform-origin: left;
 }
 .hero-rf {
   --lift: var(--second);
@@ -727,8 +740,9 @@
     ),
   .showcase-art .film-desktop-assembly :is(.reel-connection, .reel-band-panel, .reel-ping-panel) {
     --land: var(--first);
-    --slide: -8px;
-    --drift: 4px;
+    --slide: -9px;
+    --drift: 5px;
+    --scroll-lift: 4px;
   }
   .showcase-art
     .film-assembly
@@ -743,14 +757,16 @@
     ),
   .showcase-art .film-desktop-assembly .reel-pair {
     --land: var(--second);
-    --slide: 8px;
-    --drift: 8px;
+    --slide: 9px;
+    --drift: 12px;
+    --scroll-lift: 10px;
   }
   .showcase-art .film-assembly :is(.rs-link, .rs-lock-result, .rs-style-card, .sp-session),
   .showcase-art .film-desktop-assembly .reel-power {
     --land: var(--third);
     --slide: 4px;
-    --drift: 10px;
+    --drift: 14px;
+    --scroll-lift: 14px;
   }
   .showcase-art
     .film-assembly
@@ -761,7 +777,7 @@
     opacity: calc(0.84 + 0.16 * var(--land, 1));
     transform: translate(
       calc(var(--slide, 0px) * (1 - var(--land, 1))),
-      calc(var(--drift, 10px) * (1 - var(--land, 1)))
+      calc(var(--drift, 10px) * (1 - var(--land, 1)) + var(--arrival, 0) * var(--scroll-lift, 0px))
     );
   }
 }

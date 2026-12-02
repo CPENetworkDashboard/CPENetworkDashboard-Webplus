@@ -11,7 +11,8 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
   const reduced = ref(!supportsVisibility || (preference?.matches ?? true))
   const shots = reactive<Partial<Record<SceneId, number>>>({})
   const location = ref<string>()
-  const inView = new Map<HTMLElement, SceneId>()
+  const surfaces = new Map<HTMLElement, SceneId>()
+  const inView = new Set<HTMLElement>()
   let observer: IntersectionObserver | undefined
   let resizeObserver: ResizeObserver | undefined
   let hero: HTMLElement | null = null
@@ -43,11 +44,14 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
   function paint(timestamp: number) {
     frame = 0
     if (measure) {
-      const bottom = window.innerHeight
+      const viewport = window.visualViewport
+      const viewportTop = viewport?.offsetTop ?? 0
+      const bottom = viewportTop + (viewport?.height ?? window.innerHeight)
       const headerBottom = Math.max(0, header?.getBoundingClientRect().bottom ?? 0)
       const bar = index?.getBoundingClientRect()
-      const top =
+      const chromeBottom =
         bar && bar.top <= headerBottom + 1 ? Math.max(headerBottom, bar.bottom) : headerBottom
+      const top = Math.max(viewportTop, chromeBottom)
       const usable = Math.max(1, bottom - top)
       const focal = top + usable * 0.43
       const readingLine = top + Math.min(115, usable * 0.25)
@@ -59,15 +63,15 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
 
       if (!reduced.value) {
         // Read geometry before writing styles. The clock never measures layout between scrolls.
-        const visible = Array.from(inView, ([preview, scene]) => ({
-          preview,
-          scene,
-          rect: preview.getBoundingClientRect(),
+        const visible = Array.from(inView, (surface) => ({
+          surface,
+          scene: surfaces.get(surface)!,
+          rect: surface.getBoundingClientRect(),
         }))
         const heroRect = heroVisible ? hero?.getBoundingClientRect() : undefined
         let next: SceneId | undefined
         let best = -Infinity
-        for (const { preview, scene, rect } of visible) {
+        for (const { surface, scene, rect } of visible) {
           const visibleTop = Math.max(top, rect.top)
           const visibleBottom = Math.min(bottom, rect.bottom)
           const amount = visibleBottom - visibleTop
@@ -80,12 +84,16 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
             }
           }
           if (scene !== 'connect') {
-            const arrival = span(rect.top / bottom, 0.47, 0.97)
-            setProgress(preview, '--arrival', arrival * arrival * (3 - 2 * arrival))
+            const arrival = span((rect.top - top) / usable, 0.32, 1)
+            setProgress(surface, '--arrival', arrival * arrival * (3 - 2 * arrival))
           }
         }
         if (heroRect && heroArt) {
-          const travel = span(-heroRect.top / Math.min(heroRect.height, bottom), 0.035, 0.84)
+          const travel = span(
+            (viewportTop - heroRect.top) / Math.min(heroRect.height, bottom - viewportTop),
+            0.035,
+            0.84
+          )
           setProgress(heroArt, '--camera-travel', travel * travel * (3 - 2 * travel))
         }
         if (next !== active) previous = undefined
@@ -129,15 +137,15 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
           heroVisible = entry.isIntersecting
           continue
         }
-        const figure = entry.target as HTMLElement
-        if (entry.isIntersecting) inView.set(figure, figure.dataset.preview as SceneId)
-        else inView.delete(figure)
+        const surface = entry.target as HTMLElement
+        if (entry.isIntersecting) inView.add(surface)
+        else inView.delete(surface)
       }
       invalidate()
     })
     observer = current
     if (hero) current.observe(hero)
-    for (const figure of root.value.querySelectorAll('[data-preview]')) current.observe(figure)
+    for (const surface of surfaces.keys()) current.observe(surface)
   }
 
   function motionChanged() {
@@ -167,9 +175,15 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
     header = document.querySelector('.topbar')
     index = section.querySelector('.showcase-index')
     markers = Array.from(section.querySelectorAll<HTMLElement>('[data-tour-stop]'))
+    for (const figure of section.querySelectorAll<HTMLElement>('[data-preview]')) {
+      const surface = figure.querySelector<HTMLElement>('[data-motion-surface]')
+      if (surface) surfaces.set(surface, figure.dataset.preview as SceneId)
+    }
     preference?.addEventListener('change', motionChanged)
     window.addEventListener('scroll', scrollChanged, { passive: true })
     window.addEventListener('resize', invalidate, { passive: true })
+    window.visualViewport?.addEventListener('scroll', invalidate, { passive: true })
+    window.visualViewport?.addEventListener('resize', invalidate, { passive: true })
     document.addEventListener('visibilitychange', visibilityChanged)
     if (typeof ResizeObserver !== 'undefined') {
       resizeObserver = new ResizeObserver(invalidate)
@@ -189,6 +203,8 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
     preference?.removeEventListener('change', motionChanged)
     window.removeEventListener('scroll', scrollChanged)
     window.removeEventListener('resize', invalidate)
+    window.visualViewport?.removeEventListener('scroll', invalidate)
+    window.visualViewport?.removeEventListener('resize', invalidate)
     document.removeEventListener('visibilitychange', visibilityChanged)
   })
 

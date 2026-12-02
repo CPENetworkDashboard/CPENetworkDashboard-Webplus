@@ -57,6 +57,7 @@ const chapterLayout = computed(() => ({
       <ShowcaseCue :scene="item.scene" :progress />
       <div
         class="showcase-art"
+        data-motion-surface
         :class="{ 'showcase-art-content': item.platform === 'Android' }"
         :aria-hidden="item.platform === 'Android' ? 'true' : undefined"
       >

@@ -92,6 +92,7 @@ function currentLocation(hash: string) {
         >
           <div
             class="showcase-hero-art"
+            data-motion-surface
             role="img"
             aria-label="Android 连接页在主载波和辅载波之间切换。当前小区、频段和射频质量的读数随载波更新。"
           >

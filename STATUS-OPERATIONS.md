@@ -6,14 +6,14 @@
 
 1. 部署本仓库的 `edge/index.js`，保留现有 `/api/*` 路由和 `cpeweb` namespace。
 2. 在 `cpeweb` 的现有 `config` JSON 中增加 `CPE_STATUS_TOKEN`，值为单独生成的长随机令牌。其他字段保持原值。也支持独立 KV key `CPE_STATUS_TOKEN`。该令牌必须单独配置，不复用 `CPE_STATS_TOKEN`。
-3. 在 GitHub 仓库的 Actions secrets 中增加同名 `CPE_STATUS_TOKEN`，值与上一步一致。不要放入前端环境变量或提交到 Git。
-4. 在默认分支启用 `.github/workflows/status-collector.yml`。默认监测地址为 `https://cpe.plus`，可通过仓库变量 `CPE_STATUS_ORIGIN` 修改。
-5. 手动运行一次 **Service availability monitoring**，确认 `GET /api/status/summary?days=30&verify=1` 的 `monitor.runUrl` 对应本次运行。随后验证至少两次 GitHub `schedule` 运行成功，并确认线上摘要的 `monitor.event` 为 `schedule`、最后检查时间持续更新。
+3. 在 Cloudflare Worker 的运行时机密中添加同名 `CPE_STATUS_TOKEN`，值与上一步一致。不要放入前端环境变量或提交到 Git。
+4. 部署下文的 Cloudflare Worker 和 Cron 触发器。启用 GitHub Actions 备用入口时，再配置同名仓库 secret，以及所需的 `CPE_STATUS_ORIGIN`。
+5. 在连续两个采集周期读取 `GET /api/status/summary?days=30&verify=1`。确认 `monitor.source` 为 `external`，`stale` 为 `false`，最后检查时间与历史样本数均在增加。
 6. 构建并部署 `dist/`。用户即可查看已保存的 30/90 天统计，历史从启用采集时开始积累。
 
 ## 采集任务
 
-工作流每 5 分钟运行，使用 Node 24，无需安装 npm 依赖。检查官网 HTML、健康接口、版本列表，以及 Android、Windows、macOS 的实际 `POST /api/updates/check` 请求；响应结构、平台、渠道和下载方式均会校验。每轮把待补传记录合并为一个批次、一次写入 KV，避免边缘副本同步期间连续读改写丢失记录。
+默认由 Cloudflare Worker 每 5 分钟检查官网 HTML、健康接口、版本列表，以及 Android、Windows、macOS 的实际 `POST /api/updates/check` 请求；响应结构、平台、渠道和下载方式均会校验。每轮把待补传记录合并为一个批次、一次写入 KV，避免边缘副本同步期间连续读改写丢失记录。备用采集脚本使用 Node 24，无需安装 npm 依赖。
 
 本地执行 `node scripts/collect-status.mjs --dry-run` 仅检查、不上传。已在环境中设置 `CPE_STATUS_TOKEN` 时，运行 `node scripts/collect-status.mjs` 会上传。只判断服务可用或不可用，不按响应耗时划分等级。单项检查保留 20 秒连接与读取超时，以便在连接异常时结束请求。
 

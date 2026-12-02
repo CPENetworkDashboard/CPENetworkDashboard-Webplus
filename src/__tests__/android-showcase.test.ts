@@ -72,17 +72,28 @@ function rect(top: number, height: number) {
   return { top, height, bottom: top + height } as DOMRect
 }
 
+function motionSurface(preview: Element) {
+  return preview.querySelector<HTMLElement>('[data-motion-surface]')!
+}
+
 function visibility(
   target: Element,
   ratio: number,
   bounds = () => rect(innerHeight - 400 * ratio, 400)
 ) {
-  expect(observed.has(target)).toBe(true)
+  const isPreview = target.matches('[data-preview]')
+  const surface = isPreview ? motionSurface(target) : target
+  expect(observed.has(surface)).toBe(true)
   // jsdom has no layout; supply the preview's current screen position.
-  if ((target as HTMLElement).dataset.preview)
-    vi.spyOn(target, 'getBoundingClientRect').mockImplementation(bounds)
+  if (isPreview) vi.spyOn(surface, 'getBoundingClientRect').mockImplementation(bounds)
   emitEntries(
-    [{ target, isIntersecting: ratio > 0, intersectionRatio: ratio } as IntersectionObserverEntry],
+    [
+      {
+        target: surface,
+        isIntersecting: ratio > 0,
+        intersectionRatio: ratio,
+      } as IntersectionObserverEntry,
+    ],
     {} as IntersectionObserver
   )
 }
@@ -177,6 +188,7 @@ describe('product presentation', () => {
     const hero = page.get('.showcase-hero').element
     const artwork = page.get('.showcase-hero-art').element
     const neighbor = page.get('[data-preview=neighbors]').element
+    const neighborArt = motionSurface(neighbor)
     let heroTop = 0
     let neighborTop = innerHeight * 0.94
     vi.spyOn(hero, 'getBoundingClientRect').mockImplementation(() => rect(heroTop, 640))
@@ -186,14 +198,14 @@ describe('product presentation', () => {
       visibility(neighbor, 0.1, () => rect(neighborTop, 350))
       await tick()
       expect(getStyle(artwork, '--camera-travel')).toBe(0)
-      expect(getStyle(neighbor, '--arrival')).toBeGreaterThan(0.7)
+      expect(getStyle(neighborArt, '--arrival')).toBeGreaterThan(0.7)
 
       heroTop = -320
-      neighborTop = innerHeight * 0.4
+      neighborTop = innerHeight * 0.3
       window.dispatchEvent(new Event('scroll'))
       await tick()
       expect(getStyle(artwork, '--camera-travel')).toBeGreaterThan(0.4)
-      expect(getStyle(neighbor, '--arrival')).toBe(0)
+      expect(getStyle(neighborArt, '--arrival')).toBe(0)
       expect(page.get('[data-preview=neighbors]').element).toBe(neighbor)
 
       heroTop = 0
@@ -206,6 +218,25 @@ describe('product presentation', () => {
     } finally {
       scrollTo.mockRestore()
     }
+  })
+
+  it('waits for the artwork to enter the usable mobile viewport before playing', async () => {
+    const viewport = Object.assign(new EventTarget(), { height: 400, offsetTop: 80 })
+    vi.stubGlobal('visualViewport', viewport)
+    const speed = render().get('[data-preview=speed]')
+    let artTop = 465
+    visibility(speed.element, 0.6, () => rect(artTop, 590))
+    await tick(88)
+    expect(speed.get('.showcase-cue [data-current=true]').text()).toBe('测速记录')
+    expect(speed.attributes('data-held')).toBe('false')
+    expect(frames.size).toBe(0)
+
+    artTop = 190
+    viewport.dispatchEvent(new Event('scroll'))
+    await tick(88)
+    expect(speed.get('.showcase-cue [data-current=true]').text()).toBe('速率与用量')
+    expect(speed.attributes('data-held')).toBe('true')
+    expect(frames.size).toBe(0)
   })
 
   it('keeps the phone and enlarged speed traces in sync without shifting their axes', async () => {

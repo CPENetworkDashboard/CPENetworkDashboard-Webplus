@@ -361,6 +361,6 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .showcase[data-reduced='false'] .showcase-detail-handset .android-shot {
-    transform: translateY(calc((1 - var(--first, 1)) * 12px));
+    transform: translateY(calc((1 - var(--first, 1)) * 9px + var(--arrival, 0) * 5px));
   }
 }
