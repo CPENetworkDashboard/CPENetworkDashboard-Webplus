@@ -5,7 +5,8 @@ import DeviceSupport from '@/components/DeviceSupport.vue'
 
 <template>
   <div class="guide-backdrop">
-    <AndroidShowcase />
-    <DeviceSupport />
+    <AndroidShowcase>
+      <template #after-chapters><DeviceSupport /></template>
+    </AndroidShowcase>
   </div>
 </template>

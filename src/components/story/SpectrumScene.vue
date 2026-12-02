@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { sessionTraffic, speedDuration, speedFrame } from '@/data/speedTrace'
+import { sessionTraffic, speedDuration, speedFrame, speedReading } from '@/data/speedTrace'
 import { bands, plotWidth, signalY, wifiPlot } from '@/data/wifiSpectrum'
 import SpeedRealtimeCard, { formatSpeedNumber, SPEED_CHART_SECONDS } from './SpeedRealtimeCard.vue'
 import { span } from './quality'
+import { beats } from './tour'
 import '@/styles/spectrum-scene.css'
 
 const props = defineProps<{ scene: 'speed' | 'wifi'; progress: number; handset?: boolean }>()
@@ -14,21 +15,31 @@ const position = computed(() =>
 // Reveal the final 30-second window in place; neither time nor amplitude axes jump during playback.
 const frame = speedFrame(speedDuration, SPEED_CHART_SECONDS)
 const trace = computed(() => {
-  const t = span(position.value, 0.12, 0.96)
+  const t = span(position.value, beats.speedStart, beats.speedFinish)
   return t * t * (3 - 2 * t)
 })
-const sample = computed(() => Math.floor(trace.value * (SPEED_CHART_SECONDS - 1)))
-const cards = computed(() =>
-  frame.map((card) => ({
-    ...card,
-    rate: formatSpeedNumber(card.samples[sample.value] ?? card.rate),
-    average: formatSpeedNumber(card.average) + ' Mbps',
-    peak: formatSpeedNumber(card.peak) + ' Mbps',
-  }))
+const second = computed(
+  () =>
+    speedDuration - SPEED_CHART_SECONDS + 1 + Math.floor(trace.value * (SPEED_CHART_SECONDS - 1))
 )
-const elapsed = [Math.floor(speedDuration / 60), speedDuration % 60]
-  .map((value) => String(value).padStart(2, '0'))
-  .join(':')
+const cards = computed(() =>
+  frame.map(({ direction, samples }) => {
+    const { rate, average, peak, traffic } = speedReading(direction, second.value)
+    return {
+      direction,
+      samples,
+      traffic,
+      rate: formatSpeedNumber(rate),
+      average: formatSpeedNumber(average) + ' Mbps',
+      peak: formatSpeedNumber(peak) + ' Mbps',
+    }
+  })
+)
+const elapsed = computed(() =>
+  [Math.floor(second.value / 60), second.value % 60]
+    .map((value) => String(value).padStart(2, '0'))
+    .join(':')
+)
 
 const bandIndex = computed(() =>
   Math.min(bands.length - 1, Math.floor(position.value * bands.length))
@@ -59,7 +70,7 @@ const levels = [-40, -60, -80] as const
       <dl class="sp-session">
         <div>
           <dt>总流量</dt>
-          <dd>{{ sessionTraffic(speedDuration) }}</dd>
+          <dd>{{ sessionTraffic(second) }}</dd>
         </div>
         <div>
           <dt>用时</dt>

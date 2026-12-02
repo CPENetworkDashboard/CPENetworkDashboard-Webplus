@@ -68,8 +68,19 @@ function render(home = false) {
   return view
 }
 
-function visibility(target: Element, ratio: number) {
+function rect(top: number, height: number) {
+  return { top, height, bottom: top + height } as DOMRect
+}
+
+function visibility(
+  target: Element,
+  ratio: number,
+  bounds = () => rect(innerHeight - 400 * ratio, 400)
+) {
   expect(observed.has(target)).toBe(true)
+  // jsdom has no layout; supply the preview's current screen position.
+  if ((target as HTMLElement).dataset.preview)
+    vi.spyOn(target, 'getBoundingClientRect').mockImplementation(bounds)
   emitEntries(
     [{ target, isIntersecting: ratio > 0, intersectionRatio: ratio } as IntersectionObserverEntry],
     {} as IntersectionObserver
@@ -122,9 +133,11 @@ describe('product presentation', () => {
     expect(opening.get('.hero-cell').text()).toContain('N41')
     expect(opening.get('.hero-rf').text()).toContain('-75')
     visibility(opening.element, 0.9)
-    await tick(22)
+    await tick(29)
     expect(opening.attributes('data-held')).toBe('false')
     expect(speed.attributes('data-held')).toBe('false')
+    expect(opening.get('.showcase-cue [data-current=true]').text()).toBe('选择载波')
+    expect(opening.find('.rs-carrier-menu').exists()).toBe(true)
     visibility(opening.element, 0)
     await tick()
     const paused = opening.html()
@@ -133,24 +146,26 @@ describe('product presentation', () => {
     expect(frames.size).toBe(0)
 
     visibility(opening.element, 1)
-    await tick(70)
+    await tick(90)
     expect(opening.attributes('data-held')).toBe('true')
     expect(opening.get('.rs-cell').attributes('data-carrier')).toBe('NR SCC1')
     expect(opening.get('.hero-cell').text()).toContain('636666')
     expect(opening.get('.hero-cell').text()).toContain('辅载波')
     expect(opening.get('.hero-rf').text()).toContain('-87')
     expect(opening.get('.rs-ca-table [data-current=true]').text()).toContain('636666')
+    expect(opening.get('.showcase-cue [data-current=true]').text()).toBe('辅载波 N78')
     const completed = opening.html()
     visibility(opening.element, 0)
     visibility(opening.element, 1)
     await tick(80)
     expect(opening.html()).toBe(completed)
 
+    visibility(opening.element, 0)
     visibility(speed.element, 0.12)
     await tick(80)
     expect(speed.attributes('data-held')).toBe('false')
     visibility(speed.element, 0.8)
-    await tick(70)
+    await tick(90)
     expect(speed.get('.pm-speed-card.down .pm-speed-headline strong').text()).toBe('508')
     expect(speed.get('.pm-speed-card.up .pm-speed-headline strong').text()).toBe('84.2')
     expect(speed.attributes('data-held')).toBe('true')
@@ -164,13 +179,11 @@ describe('product presentation', () => {
     const neighbor = page.get('[data-preview=neighbors]').element
     let heroTop = 0
     let neighborTop = innerHeight * 0.94
-    const rect = (top: number, height: number) => ({ top, height }) as DOMRect
     vi.spyOn(hero, 'getBoundingClientRect').mockImplementation(() => rect(heroTop, 640))
-    vi.spyOn(neighbor, 'getBoundingClientRect').mockImplementation(() => rect(neighborTop, 350))
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     try {
       visibility(hero, 0.6)
-      visibility(neighbor, 0.1)
+      visibility(neighbor, 0.1, () => rect(neighborTop, 350))
       await tick()
       expect(getStyle(artwork, '--camera-travel')).toBe(0)
       expect(getStyle(neighbor, '--arrival')).toBeGreaterThan(0.7)
@@ -184,6 +197,7 @@ describe('product presentation', () => {
       expect(page.get('[data-preview=neighbors]').element).toBe(neighbor)
 
       heroTop = 0
+      neighborTop = innerHeight * 0.94
       window.dispatchEvent(new Event('scroll'))
       await tick()
       expect(getStyle(artwork, '--camera-travel')).toBe(0)
@@ -209,10 +223,13 @@ describe('product presentation', () => {
     expect(mid).toHaveLength(4)
     expect(mid.every((width) => width > 5 && width < 295)).toBe(true)
     expect(mid.slice(0, 2)).toEqual(mid.slice(2))
+    expect(
+      speed.findAll('.speed-trace-head').map((point) => Number(point.attributes('cx')))
+    ).toEqual(mid.map((width) => expect.closeTo(width, 4)))
     expect(speed.findAll('.pm-speed-axis').map((axis) => axis.text())).toEqual(scale)
     expect(speed.findAll('.speed-curve').map((curve) => curve.attributes('d'))).toEqual(curves)
 
-    await tick(48)
+    await tick(65)
     expect(widths()).toEqual([300, 300, 300, 300])
     expect(speed.findAll('.pm-speed-headline strong').map((rate) => rate.text())).toEqual([
       '508',
@@ -222,23 +239,35 @@ describe('product presentation', () => {
     ])
   })
 
-  it('plays the desktop readback and Ping results in their original work areas', async () => {
+  it('plays one desktop work area at a time and lets an interrupted shot finish later', async () => {
     const page = render()
     const lock = page.get('[data-preview=desktop-lock]')
     const ping = page.get('[data-preview=desktop-test]')
     expect(lock.get('.reel-toolbar').text()).toContain('锁频')
     expect(lock.get('.reel-state').text()).toContain('未锁定')
     expect(ping.get('.reel-chart').text()).toContain('0 / 10')
-    visibility(lock.element, 0.8)
-    visibility(ping.element, 0.8)
-    await tick(18)
+    visibility(lock.element, 1)
+    visibility(ping.element, 0.4)
+    await tick(31)
     expect(lock.get('.reel-band-row [data-selected=true]').text()).toBe('B08')
     expect(lock.get('.reel-state').text()).toContain('未锁定')
-    await tick(65)
-    expect(lock.get('.reel-state').text()).toContain('已锁定')
-    expect(lock.get('.reel-state').text()).toContain('B8')
+    expect(ping.get('.reel-chart').text()).toContain('0 / 10')
+
+    visibility(lock.element, 0)
+    visibility(ping.element, 1)
+    await tick(82)
+    expect(lock.get('.reel-state').text()).toContain('未锁定')
     expect(ping.get('.reel-chart').text()).toContain('10 / 10')
     expect(ping.get('.reel-result-tiles').text()).toContain('24.1 ms')
+
+    visibility(ping.element, 0)
+    visibility(lock.element, 1)
+    await tick(22)
+    expect(lock.get('.reel-state').text()).toContain('回读中')
+    await tick(50)
+    expect(lock.get('.reel-state').text()).toContain('已锁定')
+    expect(lock.get('.reel-state').text()).toContain('B8')
+    expect(frames.size).toBe(0)
   })
 
   it('keeps deep links and every finished example readable with reduced motion', async () => {
@@ -247,7 +276,7 @@ describe('product presentation', () => {
     expect(frames.size).toBe(1)
     prefersReducedMotion = true
     changePreference()
-    await flushPromises()
+    await tick()
     expect(disconnect).toHaveBeenCalledOnce()
     expect(frames.size).toBe(0)
     expect(page.attributes('data-reduced')).toBe('true')

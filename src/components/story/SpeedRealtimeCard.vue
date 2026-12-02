@@ -68,6 +68,16 @@ const curve = computed(() => {
   return path
 })
 const latest = computed(() => points.value[points.value.length - 1])
+const traceHead = computed(() => {
+  if (props.traceProgress === null || props.traceProgress === 0 || points.value.length < 2)
+    return null
+  const cursor = clamp(props.traceProgress) * (points.value.length - 1)
+  const start = points.value[Math.floor(cursor)]!
+  const end = points.value[Math.ceil(cursor)]!
+  const t = cursor - Math.floor(cursor)
+  const eased = t * t * (3 - 2 * t)
+  return { x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * eased }
+})
 const axis = (value: number) => {
   if (props.unit === 'MB/s') return formatSpeedNumber(value)
   return value < 1 ? Math.round(value * 1000) + 'K' : formatSpeedNumber(value) + 'M'
@@ -112,13 +122,20 @@ const axis = (value: number) => {
             <path v-if="points.length > 1" class="speed-curve" :d="curve" />
             <template v-for="(p, index) in points" :key="p.x">
               <circle
-                v-if="!story || handset || index === points.length - 1"
+                v-if="!story || (handset && index < points.length - 1)"
                 :cx="p.x"
                 :cy="p.y"
                 r="2.2"
               />
             </template>
           </g>
+          <circle
+            v-if="traceHead"
+            class="speed-trace-head"
+            :cx="traceHead.x"
+            :cy="traceHead.y"
+            r="2.7"
+          />
         </svg>
         <span v-if="!latest">等待速率数据</span>
       </div>

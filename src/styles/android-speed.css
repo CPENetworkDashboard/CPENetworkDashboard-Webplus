@@ -206,6 +206,11 @@
   fill: var(--speed-surface);
   stroke-width: 1.2;
 }
+.pm-speed-plot .speed-trace-head {
+  fill: var(--speed-accent);
+  stroke: var(--speed-surface);
+  stroke-width: 1.5;
+}
 .pm-speed-plot > span {
   position: absolute;
   inset: 0;

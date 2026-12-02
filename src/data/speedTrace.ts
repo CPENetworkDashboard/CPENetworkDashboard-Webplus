@@ -56,16 +56,22 @@ function traffic(mb: number) {
 }
 
 /** One snapshot of the session. Averages and totals include samples before the plot. */
+export function speedReading(direction: (typeof directions)[number], second: number, divisor = 1) {
+  const { rate, peak, megabytes } = trace[direction][second]!
+  return {
+    rate: rate / divisor,
+    average: second ? (megabytes * 8) / second / divisor : 0,
+    peak: peak / divisor,
+    traffic: traffic(megabytes),
+  }
+}
+
 export function speedFrame(second: number, windowSize: number, divisor = 1) {
   return directions.map((direction) => {
     const readings = trace[direction]
-    const { rate, peak, megabytes } = readings[second]!
     return {
       direction,
-      rate: rate / divisor,
-      average: second ? (megabytes * 8) / second / divisor : 0,
-      peak: peak / divisor,
-      traffic: traffic(megabytes),
+      ...speedReading(direction, second, divisor),
       samples: readings
         .slice(Math.max(1, second - windowSize + 1), second + 1)
         .map((p) => p.rate / divisor),

@@ -64,9 +64,20 @@ export const router = createRouter({
       const section = document.getElementById(target)
       if (section) {
         const header = document.querySelector('.topbar')?.getBoundingClientRect().height ?? 64
+        const index = to.path === '/product' ? document.querySelector('.showcase-index') : null
+        const gap =
+          index &&
+          getComputedStyle(index).position === 'sticky' &&
+          index.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING
+            ? index.getBoundingClientRect().height
+            : 0
         if (section.getAttribute('tabindex') === '-1') section.focus({ preventScroll: true })
-        const top = header + 12
-        return { el: section, top, behavior: 'instant' }
+        const distance = Math.abs(section.getBoundingClientRect().top - header - gap - 12)
+        const animate =
+          to.path === from.path &&
+          distance < 2 * window.innerHeight &&
+          !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        return { el: section, top: header + gap + 12, behavior: animate ? 'smooth' : 'instant' }
       }
     }
     const leavingFilmLink = to.path === '/product' && Boolean(linkedScene(from.query.view))

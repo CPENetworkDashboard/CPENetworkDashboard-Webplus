@@ -1,4 +1,5 @@
 import { level, mix, type Level } from './quality'
+import { beats } from './tour'
 
 // Tile widths inside the 410px phone frame: 336px of card content.
 export const W = { c2: 164, c3: 106.67, c4: 78 }
@@ -71,5 +72,5 @@ export const radioCarriers = [
 ] as const
 
 export function showcaseCarrier(progress: number) {
-  return radioCarriers[progress < 0.55 ? 0 : 1]
+  return radioCarriers[progress < beats.carrierChange ? 0 : 1]
 }

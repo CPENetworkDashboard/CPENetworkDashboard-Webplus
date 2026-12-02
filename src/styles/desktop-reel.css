@@ -416,6 +416,14 @@
 .reel-state[data-readback='true'] .reel-pane:first-child {
   border-color: #4d805f;
 }
+.reel-state[data-writing='true'] .reel-pane:first-child {
+  border-color: var(--reel-blue);
+}
+.reel-tools [data-writing='true'],
+.reel-actions [data-writing='true'] {
+  background: var(--reel-blue-fill);
+  color: var(--reel-blue);
+}
 .reel-target {
   display: grid;
   gap: 5px;
@@ -479,6 +487,20 @@
 }
 .reel-chart-point {
   fill: var(--reel-blue);
+}
+.reel-chart-point[data-latest='true'] {
+  stroke: var(--reel-ink);
+  stroke-width: 1.2px;
+  vector-effect: non-scaling-stroke;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reel-state .reel-pane:first-child,
+  .reel-band-row span {
+    transition:
+      border-color 220ms ease,
+      background-color 220ms ease,
+      color 220ms ease;
+  }
 }
 .reel-result-tiles {
   margin-top: 7px;

@@ -6,7 +6,13 @@ import { deviceSupport } from '@/data/device-support'
 
 <template>
   <div class="product-guide content-width showcase-compat">
-    <section id="devices" class="device-support" aria-labelledby="devices-title" tabindex="-1">
+    <section
+      id="devices"
+      class="device-support"
+      data-tour-stop
+      aria-labelledby="devices-title"
+      tabindex="-1"
+    >
       <header class="device-support-heading">
         <h2 id="devices-title">支持的设备</h2>
         <p>以下是 Android 版的适配范围。锁频段、锁小区等功能以具体型号和固件为准。</p>

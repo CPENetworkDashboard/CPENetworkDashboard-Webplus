@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import SiteIcon from './SiteIcon.vue'
 import DesktopTiles from './story/DesktopTiles.vue'
 import { clamp, span } from './story/quality'
+import { beats } from './story/tour'
 import {
   desktopCell,
   desktopRadio,
@@ -18,11 +19,14 @@ import '@/styles/desktop-reel.css'
 
 const props = defineProps<{ scene: DesktopScene; progress: number }>()
 const frame = computed(() => clamp(props.progress))
-const selected = computed(() => frame.value >= 0.32)
-const readback = computed(() => frame.value >= 0.77)
+const selected = computed(() => frame.value >= beats.desktopBand)
+const writing = computed(
+  () => frame.value >= beats.desktopApply && frame.value < beats.desktopReadback
+)
+const readback = computed(() => frame.value >= beats.desktopReadback)
 const pulse = computed(() => span(frame.value, 0.04, 0.29) * (1 - span(frame.value, 0.35, 0.85)))
 const lockStatus = computed<DesktopMetric[]>(() => [
-  ['锁Band', readback.value ? '已锁定' : '未锁定'],
+  ['锁Band', readback.value ? '已锁定' : writing.value ? '回读中' : '未锁定'],
   ['LTE 频段', readback.value ? 'B8' : '不限'],
   ['NR 频段', '不限'],
 ])
@@ -35,7 +39,10 @@ const bandOptions = {
   NR: ['N1', 'N3', 'N5', 'N7', 'N8', 'N20', 'N28', 'N38', 'N40', 'N41', 'N77', 'N78'],
 }
 const pingSamples = computed(() =>
-  Math.min(desktopPings.length, Math.floor(span(frame.value, 0.07, 0.94) * desktopPings.length))
+  Math.min(
+    desktopPings.length,
+    Math.floor(span(frame.value, 0.07, beats.pingLast) * desktopPings.length)
+  )
 )
 const pingPoints = desktopPings.map((ms, i) => ({ x: 10 + i * 53, y: 92 - (ms - 20) * 6.8 }))
 const visiblePing = computed(() => pingPoints.slice(0, pingSamples.value))
@@ -172,12 +179,15 @@ const descriptions: Record<DesktopScene, string> = {
                 <header class="reel-pane-heading"><strong>锁定模式</strong></header>
                 <div class="reel-segments"><b>锁频段</b><span>锁ARFCN</span><span>锁PCI</span></div>
                 <div class="reel-actions">
-                  <span>读取</span><span class="reel-primary">应用</span
+                  <span>读取</span
+                  ><span class="reel-primary" :data-writing="writing">{{
+                    writing ? '应用中' : '应用'
+                  }}</span
                   ><span class="reel-destructive">解除</span>
                 </div>
               </section>
             </div>
-            <div class="reel-pair reel-state" :data-readback="readback">
+            <div class="reel-pair reel-state" :data-readback="readback" :data-writing="writing">
               <DesktopTiles title="当前状态" :metrics="lockStatus" /><DesktopTiles
                 title="频段能力"
                 :metrics="capabilities"
@@ -237,9 +247,10 @@ const descriptions: Record<DesktopScene, string> = {
                   <path class="reel-guides" d="M0 17H500 M0 51H500 M0 85H500" />
                   <path class="reel-trace" :d="pingPath" />
                   <circle
-                    v-for="{ x, y } in visiblePing"
+                    v-for="({ x, y }, index) in visiblePing"
                     :key="x"
                     class="reel-chart-point"
+                    :data-latest="index === visiblePing.length - 1"
                     :cx="x"
                     :cy="y"
                     r="2.8"

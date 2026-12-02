@@ -1,30 +1,37 @@
 import { onMounted, onUnmounted, reactive, ref, type Ref } from 'vue'
 import type { SceneId } from '@/components/story/film'
+import { sceneDuration } from '@/components/story/tour'
 import { span } from '@/components/story/quality'
 
-/** Play each example once as it enters the page. The page itself always scrolls normally. */
+/** One viewport, one playhead. Completed shots stay where they ended. */
 export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
   const preference =
     typeof window === 'undefined' ? null : window.matchMedia('(prefers-reduced-motion: reduce)')
   const supportsVisibility = typeof IntersectionObserver !== 'undefined'
   const reduced = ref(!supportsVisibility || (preference?.matches ?? true))
   const shots = reactive<Partial<Record<SceneId, number>>>({})
-  const playing = new Set<SceneId>()
-  const inView = new Set<HTMLElement>()
+  const location = ref<string>()
+  const inView = new Map<HTMLElement, SceneId>()
   let observer: IntersectionObserver | undefined
+  let resizeObserver: ResizeObserver | undefined
   let hero: HTMLElement | null = null
   let heroArt: HTMLElement | null = null
+  let header: HTMLElement | null = null
+  let index: HTMLElement | null = null
+  let markers: HTMLElement[] = []
   let heroVisible = false
   let measure = true
+  let active: SceneId | undefined
   let previous: number | undefined
   let frame = 0
+  let mounted = false
 
   function progress(scene: SceneId) {
     return reduced.value ? 1 : (shots[scene] ?? 0)
   }
 
   function schedule() {
-    if (!frame && !reduced.value && !document.hidden) frame = requestAnimationFrame(paint)
+    if (mounted && !frame && !document.hidden) frame = requestAnimationFrame(paint)
   }
 
   function setProgress(element: HTMLElement, property: string, amount: number) {
@@ -36,33 +43,66 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
   function paint(timestamp: number) {
     frame = 0
     if (measure) {
-      const height = window.innerHeight
-      const arrivals = Array.from(inView, (preview) => ({
-        preview,
-        arrival: span(preview.getBoundingClientRect().top / height, 0.47, 0.97),
-      }))
-      if (heroVisible && hero && heroArt) {
-        const rect = hero.getBoundingClientRect()
-        setProgress(
-          heroArt,
-          '--camera-travel',
-          span(-rect.top / Math.min(rect.height, height), 0.06, 0.88)
-        )
+      const bottom = window.innerHeight
+      const headerBottom = Math.max(0, header?.getBoundingClientRect().bottom ?? 0)
+      const bar = index?.getBoundingClientRect()
+      const top =
+        bar && bar.top <= headerBottom + 1 ? Math.max(headerBottom, bar.bottom) : headerBottom
+      const usable = Math.max(1, bottom - top)
+      const focal = top + usable * 0.43
+      const readingLine = top + Math.min(115, usable * 0.25)
+      let current = markers[0]?.id
+      for (const target of markers) {
+        if (target.getBoundingClientRect().top <= readingLine) current = target.id
       }
-      for (const { preview, arrival } of arrivals) {
-        setProgress(preview, '--arrival', arrival * arrival * (3 - 2 * arrival))
+      location.value = current
+
+      if (!reduced.value) {
+        // Read geometry before writing styles. The clock never measures layout between scrolls.
+        const visible = Array.from(inView, ([preview, scene]) => ({
+          preview,
+          scene,
+          rect: preview.getBoundingClientRect(),
+        }))
+        const heroRect = heroVisible ? hero?.getBoundingClientRect() : undefined
+        let next: SceneId | undefined
+        let best = -Infinity
+        for (const { preview, scene, rect } of visible) {
+          const visibleTop = Math.max(top, rect.top)
+          const visibleBottom = Math.min(bottom, rect.bottom)
+          const amount = visibleBottom - visibleTop
+          if (rect.height > 0 && amount >= Math.min(rect.height * 0.34, usable * 0.44)) {
+            const distance = Math.abs((visibleTop + visibleBottom) * 0.5 - focal)
+            const weight = amount / usable - distance / usable + (scene === active ? 0.08 : 0)
+            if (weight > best) {
+              next = scene
+              best = weight
+            }
+          }
+          if (scene !== 'connect') {
+            const arrival = span(rect.top / bottom, 0.47, 0.97)
+            setProgress(preview, '--arrival', arrival * arrival * (3 - 2 * arrival))
+          }
+        }
+        if (heroRect && heroArt) {
+          const travel = span(-heroRect.top / Math.min(heroRect.height, bottom), 0.035, 0.84)
+          setProgress(heroArt, '--camera-travel', travel * travel * (3 - 2 * travel))
+        }
+        if (next !== active) previous = undefined
+        active = next
       }
     }
     measure = false
-    const elapsed = previous === undefined ? 0 : Math.min(timestamp - previous, 48)
-    for (const scene of playing) {
-      const duration = scene === 'connect' ? 2350 : scene === 'speed' ? 2300 : 1420
-      const next = Math.min(1, progress(scene) + elapsed / duration)
-      shots[scene] = next
-      if (next === 1) playing.delete(scene)
+
+    if (reduced.value || !active || progress(active) === 1) {
+      previous = undefined
+      return
     }
-    previous = playing.size ? timestamp : undefined
-    if (playing.size) schedule()
+    const elapsed = previous === undefined ? 0 : Math.max(0, Math.min(timestamp - previous, 48))
+    const next = Math.min(1, progress(active) + elapsed / sceneDuration(active))
+    if (elapsed) shots[active] = next
+    previous = next < 1 ? timestamp : undefined
+    if (next < 1) schedule()
   }
 
   function suspend() {
@@ -71,47 +111,30 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
     previous = undefined
   }
 
-  function onScroll() {
-    if ((!heroVisible && !inView.size) || reduced.value) return
+  function invalidate() {
     measure = true
     schedule()
   }
 
+  function scrollChanged() {
+    if (markers.length || (!reduced.value && (inView.size || heroVisible))) invalidate()
+  }
+
   function observe() {
     if (!root.value || reduced.value) return
-    const current = new IntersectionObserver(
-      (entries) => {
-        if (observer !== current || reduced.value) return
-        for (const entry of entries) {
-          if (entry.target === hero) {
-            heroVisible = entry.isIntersecting
-            measure = true
-            if (heroVisible) schedule()
-            continue
-          }
-          const figure = entry.target as HTMLElement
-          const scene = figure.dataset.preview as SceneId
-          if (scene !== 'connect') {
-            if (entry.isIntersecting) inView.add(figure)
-            else inView.delete(figure)
-          }
-          const viewport = entry.rootBounds?.height || window.innerHeight
-          const tall = (entry.boundingClientRect?.height ?? 0) > 1.5 * viewport
-          const enoughVisible =
-            entry.intersectionRatio >= 0.24 ||
-            (tall && (entry.intersectionRect?.height ?? 0) >= 0.36 * viewport)
-          if (entry.isIntersecting && enoughVisible && progress(scene) < 1) {
-            playing.add(scene)
-            schedule()
-          } else {
-            playing.delete(scene)
-          }
+    const current = new IntersectionObserver((entries) => {
+      if (observer !== current || reduced.value) return
+      for (const entry of entries) {
+        if (entry.target === hero) {
+          heroVisible = entry.isIntersecting
+          continue
         }
-        if (!playing.size) previous = undefined
-        onScroll()
-      },
-      { threshold: [0, 0.08, 0.12, 0.18, 0.24] }
-    )
+        const figure = entry.target as HTMLElement
+        if (entry.isIntersecting) inView.set(figure, figure.dataset.preview as SceneId)
+        else inView.delete(figure)
+      }
+      invalidate()
+    })
     observer = current
     if (hero) current.observe(hero)
     for (const figure of root.value.querySelectorAll('[data-preview]')) current.observe(figure)
@@ -122,40 +145,52 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
     suspend()
     observer?.disconnect()
     observer = undefined
-    playing.clear()
     inView.clear()
+    active = undefined
     heroVisible = false
     heroArt?.style.removeProperty('--camera-travel')
     if (!reduced.value) observe()
+    invalidate()
   }
 
   function visibilityChanged() {
     if (document.hidden) suspend()
-    else if (heroVisible || inView.size || playing.size) {
-      measure = true
-      schedule()
-    }
+    else invalidate()
   }
 
   onMounted(() => {
-    hero = root.value?.querySelector('.showcase-hero') ?? null
+    mounted = true
+    const section = root.value
+    if (!section) return
+    hero = section.querySelector('.showcase-hero')
     heroArt = hero?.querySelector('.showcase-hero-art') ?? null
+    header = document.querySelector('.topbar')
+    index = section.querySelector('.showcase-index')
+    markers = Array.from(section.querySelectorAll<HTMLElement>('[data-tour-stop]'))
     preference?.addEventListener('change', motionChanged)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll, { passive: true })
+    window.addEventListener('scroll', scrollChanged, { passive: true })
+    window.addEventListener('resize', invalidate, { passive: true })
     document.addEventListener('visibilitychange', visibilityChanged)
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(invalidate)
+      resizeObserver.observe(section)
+      if (index) resizeObserver.observe(index)
+    }
     observe()
+    invalidate()
   })
 
   onUnmounted(() => {
+    mounted = false
     suspend()
     observer?.disconnect()
     observer = undefined
+    resizeObserver?.disconnect()
     preference?.removeEventListener('change', motionChanged)
-    window.removeEventListener('scroll', onScroll)
-    window.removeEventListener('resize', onScroll)
+    window.removeEventListener('scroll', scrollChanged)
+    window.removeEventListener('resize', invalidate)
     document.removeEventListener('visibilitychange', visibilityChanged)
   })
 
-  return { progress, reduced }
+  return { progress, reduced, location }
 }

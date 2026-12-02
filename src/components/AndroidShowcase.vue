@@ -6,17 +6,18 @@ import { appIcon } from '@/content'
 import { chapters, linkedScene, type SceneId } from './story/film'
 import FilmArtwork from './story/FilmArtwork.vue'
 import ShowcaseChapter from './story/ShowcaseChapter.vue'
+import ShowcaseCue from './story/ShowcaseCue.vue'
 import SiteIcon from './SiteIcon.vue'
 import '@/styles/scroll-film.css'
 
 const props = defineProps<{ home?: boolean }>()
 const route = useRoute()
 const productLinks = [
-  { hash: '#mobile', text: 'Android 看板' },
+  { hash: '#mobile', text: 'Android' },
   { hash: '#film-lock', text: '锁频' },
   { hash: '#film-speed', text: '测速' },
   { hash: '#desktop', text: '桌面端' },
-  { hash: '#devices', text: '支持的设备' },
+  { hash: '#devices', text: '支持的设备', short: '设备' },
 ] as const
 type Group = { id: string; title: string; scenes: SceneId[] }
 const homeGroups: Group[] = [
@@ -36,9 +37,10 @@ const acts = (props.home ? homeGroups : productGroups).map((group) => ({
   items: chapters.filter(({ scene }) => group.scenes.includes(scene)),
 }))
 const root = ref<HTMLElement | null>(null)
-const { progress, reduced } = useShowcaseMotion(root)
+const { progress, reduced, location } = useShowcaseMotion(root)
 
 function currentLocation(hash: string) {
+  if (location.value) return '#' + location.value === hash
   if (route.hash) return route.hash === hash
   const scene = linkedScene(route.query.view)
   if (!scene) return false
@@ -51,7 +53,12 @@ function currentLocation(hash: string) {
 <template>
   <section ref="root" class="showcase" :data-reduced="reduced" aria-label="CPE加加产品展示">
     <header id="film-connect" class="showcase-hero">
-      <div id="mobile" class="showcase-hero-layout content-width" tabindex="-1">
+      <div
+        id="mobile"
+        class="showcase-hero-layout content-width"
+        :data-tour-stop="!home || undefined"
+        tabindex="-1"
+      >
         <div class="showcase-lead">
           <img v-if="home" class="showcase-app-icon" :src="appIcon" width="54" height="54" alt="" />
           <p v-else class="showcase-kicker">产品功能</p>
@@ -90,6 +97,7 @@ function currentLocation(hash: string) {
           >
             <FilmArtwork scene="connect" :progress="progress('connect')" />
           </div>
+          <ShowcaseCue scene="connect" :progress="progress('connect')" />
           <figcaption><span>Android 连接看板</span><span>3.7.2 预览 · 示例数据</span></figcaption>
         </figure>
       </div>
@@ -97,14 +105,32 @@ function currentLocation(hash: string) {
 
     <slot name="after-hero" />
 
-    <nav v-if="!home" class="showcase-index content-width" aria-label="产品目录">
-      <RouterLink
-        v-for="{ hash, text } in productLinks"
-        :key="hash"
-        :to="{ path: '/product', hash }"
-        :aria-current-value="currentLocation(hash) ? 'location' : 'false'"
-        >{{ text }}</RouterLink
-      >
+    <nav v-if="!home" class="showcase-index" aria-label="产品目录">
+      <div class="showcase-index-inner content-width">
+        <RouterLink
+          v-for="link in productLinks"
+          :key="link.hash"
+          v-slot="{ href, navigate }"
+          :to="{ path: '/product', hash: link.hash }"
+          custom
+        >
+          <a
+            :href="href"
+            :aria-label="link.text"
+            :aria-current="currentLocation(link.hash) ? 'location' : undefined"
+            @click="navigate"
+          >
+            <template v-if="'short' in link">
+              <span class="showcase-index-long">{{ link.text }}</span
+              ><span class="showcase-index-short">{{ link.short }}</span>
+            </template>
+            <template v-else>{{ link.text }}</template>
+          </a>
+        </RouterLink>
+        <RouterLink class="showcase-index-download" to="/download"
+          ><SiteIcon name="download" :size="17" />下载</RouterLink
+        >
+      </div>
     </nav>
 
     <div class="showcase-chapters content-width">
@@ -124,8 +150,10 @@ function currentLocation(hash: string) {
           :item="item"
           :progress="progress(item.scene)"
           :standalone="act.items.length === 1"
+          :indexed="!home"
         />
       </section>
     </div>
+    <slot name="after-chapters" />
   </section>
 </template>

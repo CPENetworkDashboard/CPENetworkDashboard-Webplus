@@ -7,6 +7,7 @@ import RadioScene from './RadioScene.vue'
 import SpectrumScene from './SpectrumScene.vue'
 import HeroPanels from './HeroPanels.vue'
 import { ease, span } from './quality'
+import { beats } from './tour'
 import '@/styles/film-assembly.css'
 import '@/styles/native-preview.css'
 
@@ -42,8 +43,10 @@ const camera = computed(() => {
 
   return {
     ...layers,
-    '--assembly': ease(span(position, 0, 0.57)),
-    '--switch': span(position, 0.52, 0.6) * (1 - span(position, 0.6, 0.83)),
+    '--assembly': ease(span(position, 0, beats.carrierMenu + 0.13)),
+    '--switch':
+      span(position, beats.carrierChange - 0.06, beats.carrierChange + 0.035) *
+      (1 - span(position, beats.carrierChange + 0.035, 0.9)),
   }
 })
 </script>

@@ -12,6 +12,7 @@ import {
   showcaseCarrier,
 } from './data'
 import { level, score, span } from './quality'
+import { beats } from './tour'
 import '@/styles/radio-scene.css'
 
 const props = defineProps<{
@@ -26,7 +27,14 @@ const currentCell = computed(() =>
     .map(([label], index) => ({ label, value: carrier.value.values[index] }))
     .filter(({ value }) => value)
 )
-const carrierMenu = computed(() => props.progress >= 0.38 && props.progress < 0.55)
+const carrierMenu = computed(
+  () => props.progress >= beats.carrierMenu && props.progress < beats.carrierChange
+)
+const carrierFocus = computed(
+  () =>
+    span(props.progress, beats.carrierChange - 0.035, beats.carrierChange + 0.035) *
+    (1 - span(props.progress, beats.carrierChange + 0.035, 0.9))
+)
 const readings = computed(() =>
   finalRadio.map(({ label }, index) => {
     const value = carrier.value.rf[index]!
@@ -47,18 +55,17 @@ const bandGroups = {
   LTE: ['B1', 'B3', 'B5', 'B7', 'B8', 'B20', 'B28', 'B38', 'B40', 'B41', 'B42', 'B43'],
   NR: ['N1', 'N3', 'N5', 'N7', 'N8', 'N20', 'N28', 'N38', 'N40', 'N41', 'N77', 'N78'],
 }
-const secondaryRole = computed(() => props.progress > 0.43)
+const secondaryRole = computed(() => props.progress >= beats.androidRole)
 const selectedBand = computed(() =>
-  secondaryRole.value ? (props.progress > 0.56 ? 'N78' : '') : 'B8'
+  secondaryRole.value ? (props.progress >= beats.androidBand ? 'N78' : '') : 'B8'
 )
-const applying = computed(() => props.progress >= 0.7 && props.progress < 0.87)
-const applied = computed(() => props.progress >= 0.87)
+const applying = computed(
+  () => props.progress >= beats.androidApply && props.progress < beats.androidReadback
+)
+const applied = computed(() => props.progress >= beats.androidReadback)
 const settingsDetail = computed(() => props.panels || props.progress >= 0.24)
 const styleLight = computed(() => props.progress >= 0.56)
 const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38))
-const readingFocus = computed(
-  () => span(props.progress, 0.08, 0.26) * (1 - span(props.progress, 0.44, 0.8))
-)
 </script>
 
 <template>
@@ -84,7 +91,11 @@ const readingFocus = computed(
           </li>
         </ul>
       </section>
-      <section class="android-card rs-cell" :data-carrier="carrier.label">
+      <section
+        class="android-card rs-cell"
+        :data-carrier="carrier.label"
+        :style="{ '--reading-focus': carrierFocus }"
+      >
         <header class="android-card-heading">
           <h3>当前小区（{{ carrier.label }}）</h3>
         </header>
@@ -95,7 +106,7 @@ const readingFocus = computed(
           </div>
         </dl>
       </section>
-      <section class="android-card rs-connect-ca">
+      <section class="android-card rs-connect-ca" :style="{ '--reading-focus': carrierFocus }">
         <header class="android-card-heading">
           <div>
             <h3>载波聚合</h3>
@@ -107,7 +118,7 @@ const readingFocus = computed(
       </section>
       <section
         class="android-card rs-rf"
-        :style="{ '--reading-focus': readingFocus, '--reading-fill': readingFill }"
+        :style="{ '--reading-focus': carrierFocus, '--reading-fill': readingFill }"
       >
         <header class="android-card-heading">
           <h3>射频质量（{{ carrier.label }}）</h3>

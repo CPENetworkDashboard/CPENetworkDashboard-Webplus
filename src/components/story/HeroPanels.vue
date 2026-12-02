@@ -16,7 +16,7 @@ const strength = computed(() => level('RSRP', carrier.value.rf[0]!)!)
         <span>{{ carrier.type === 'P' ? '主载波' : '辅载波' }}</span>
       </header>
       <div class="hero-reading">
-        <b>{{ carrier.values[0] }}</b
+        <b :key="carrier.values[0]">{{ carrier.values[0] }}</b
         ><span>{{ carrier.values[5] }}</span>
       </div>
       <dl class="hero-metrics">
@@ -36,7 +36,7 @@ const strength = computed(() => level('RSRP', carrier.value.rf[0]!)!)
         <span>{{ words[strength] }}</span>
       </header>
       <div class="hero-reading">
-        <b>{{ carrier.rf[0] }}</b
+        <b :key="carrier.rf[0]">{{ carrier.rf[0] }}</b
         ><span>dBm</span>
       </div>
       <div class="hero-reading-scale" :style="{ '--fill': score[strength] }">

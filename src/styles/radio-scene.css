@@ -112,13 +112,14 @@
   font-size: clamp(8px, min(4.1cqw, 4.5cqh), 15px);
 }
 .rs-rf,
-.rs-cell {
+.rs-cell,
+.rs-connect-ca {
   position: relative;
 }
 .rs-current-cell > div:last-child:nth-child(4) {
   grid-column: 1 / -1;
 }
-.rs-rf::after {
+:is(.rs-rf, .rs-cell, .rs-connect-ca)::after {
   position: absolute;
   inset: 0;
   border: 1px solid #9cc8ff80;
@@ -595,6 +596,23 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .rs-carrier-menu {
+    transform-origin: left top;
+    animation: carrier-menu-in 200ms cubic-bezier(0.18, 0.8, 0.25, 1) both;
+  }
+  .rs-rf-readings i {
+    transition: transform 210ms ease-out;
+  }
+  @keyframes carrier-menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-5px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
   .showcase-hero-art :is(.rs-cell, .rs-rf) dd {
     animation: reading-change 200ms ease-out both;
   }

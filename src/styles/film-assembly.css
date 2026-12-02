@@ -43,10 +43,10 @@
   transform: perspective(1000px)
     translate3d(
       0,
-      calc(min(16px, 3.5cqh) * (1 - var(--assembly)) + min(28px, 4.25cqh) * var(--camera)),
+      calc(min(21px, 4.5cqh) * (1 - var(--assembly)) + min(26px, 4.1cqh) * var(--camera)),
       0
     )
-    rotateY(calc(-16deg * (1 - var(--assembly)) + 9deg * var(--camera)))
+    rotateY(calc(-22deg * (1 - var(--assembly)) + 12deg * var(--camera)))
     rotateZ(calc(-2.7deg * (1 - var(--assembly)) - 1.7deg * var(--camera)));
 }
 .hero-device .android-handset {
@@ -73,6 +73,11 @@
   min-width: 0;
   padding: clamp(9px, 2.3cqw, 17px);
   border: 1px solid var(--panel-line);
+  border-color: color-mix(
+    in srgb,
+    var(--panel-accent) calc(var(--switch) * 55%),
+    var(--panel-line)
+  );
   border-radius: clamp(9px, 2.2cqw, 15px);
   background: var(--panel-face);
   color: var(--panel-ink);
@@ -91,7 +96,7 @@
   width: var(--leader);
   height: 1px;
   background: var(--panel-leader);
-  opacity: calc(0.32 + 0.5 * var(--switch));
+  opacity: calc(0.36 + 0.54 * var(--switch));
   transform: scaleX(var(--lift));
   transform-origin: right;
   content: '';
@@ -693,6 +698,22 @@
 
 /* Bring the panels into view without scaling the app's text. */
 @media (prefers-reduced-motion: no-preference) {
+  .hero-reading b {
+    animation: hero-reading-in 240ms cubic-bezier(0.18, 0.72, 0.3, 1) both;
+  }
+  .hero-reading-scale i::before {
+    transition: transform 150ms ease-out;
+  }
+  @keyframes hero-reading-in {
+    from {
+      opacity: 0.5;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
   .showcase-art
     .film-assembly
     :is(
