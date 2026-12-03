@@ -6,12 +6,15 @@ import ProductExplorer from '../ProductExplorer.vue'
 import RadioScene from './RadioScene.vue'
 import SpectrumScene from './SpectrumScene.vue'
 import HeroPanels from './HeroPanels.vue'
+import HeroSignalWires from './HeroSignalWires.vue'
+import { showcaseCarrier } from './data'
 import { assemblyFrame } from './tour'
 import '@/styles/film-assembly.css'
 import '@/styles/native-preview.css'
 import '@/styles/interface-drawing.css'
 
 const props = defineProps<{ scene: SceneId; progress: number }>()
+const carrier = computed(() => showcaseCarrier(props.progress))
 const handsetScene = computed(() => {
   switch (props.scene) {
     case 'neighbors':
@@ -46,16 +49,16 @@ const camera = computed(() => assemblyFrame(props.scene, props.progress))
     >
       <path
         class="hero-field-orbits"
-        d="M-44 474C143 525 490 428 836 162M-44 516C143 558 490 494 836 209M-44 548C145 596 510 545 836 266"
+        d="M-40 444C137 504 443 455 831 200M-40 485C146 550 451 508 831 257M-40 526C158 595 476 560 831 322"
       />
-      <path class="hero-field-axis" d="M0 444H800M270 0V600" />
     </svg>
+    <HeroSignalWires />
     <div class="hero-device">
       <AndroidHandset section="connect" shot="connect">
         <RadioScene scene="connect" :progress />
       </AndroidHandset>
     </div>
-    <HeroPanels :progress />
+    <HeroPanels :carrier />
   </div>
   <ProductExplorer
     v-else-if="scene === 'desktop-connect' || scene === 'desktop-lock' || scene === 'desktop-test'"

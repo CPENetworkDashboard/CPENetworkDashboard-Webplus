@@ -1,26 +1,21 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, type Ref } from 'vue'
 import type { chapters } from './film'
-import FilmArtwork from './FilmArtwork.vue'
-import ShowcaseCue from './ShowcaseCue.vue'
+import ShowcaseFrame from './ShowcaseFrame.vue'
 
 const props = defineProps<{
   item: (typeof chapters)[number]
-  progress: number
+  playhead: Readonly<Ref<number>>
   standalone: boolean
   indexed: boolean
 }>()
-const fullStage = new Set([
-  'links',
-  'neighbors',
-  'lock',
-  'speed',
-  'desktop-connect',
-  'desktop-lock',
-  'desktop-test',
-])
+const sideNotes = new Set(['neighbors', 'lock', 'speed'])
 const chapterLayout = computed(() => ({
-  'showcase-chapter-wide': fullStage.has(props.item.scene),
+  'showcase-chapter-wide':
+    sideNotes.has(props.item.scene) ||
+    props.item.scene === 'links' ||
+    props.item.scene.startsWith('desktop-'),
+  'showcase-chapter-side': sideNotes.has(props.item.scene),
   'showcase-chapter-reverse': props.item.scene === 'wifi',
 }))
 </script>
@@ -53,20 +48,6 @@ const chapterLayout = computed(() => ({
       </component>
       <p class="showcase-chapter-description">{{ item.copy }}</p>
     </div>
-    <figure class="showcase-preview" :data-preview="item.scene" :data-held="progress === 1">
-      <ShowcaseCue :scene="item.scene" :progress />
-      <div
-        class="showcase-art"
-        data-motion-surface
-        :class="{ 'showcase-art-content': item.platform === 'Android' }"
-        :aria-hidden="item.platform === 'Android' ? 'true' : undefined"
-      >
-        <FilmArtwork :scene="item.scene" :progress />
-      </div>
-      <figcaption>
-        <span>{{ item.caption }}</span
-        ><span>示例数据</span>
-      </figcaption>
-    </figure>
+    <ShowcaseFrame :scene="item.scene" :caption="item.caption" :playhead />
   </article>
 </template>

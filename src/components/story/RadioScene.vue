@@ -97,6 +97,7 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
         :data-carrier="carrier.label"
         :style="{ '--reading-focus': carrierFocus }"
       >
+        <i class="hero-wire-pin" data-wire-source="cell" aria-hidden="true"></i>
         <FilmTrace />
         <header class="android-card-heading">
           <h3>当前小区（{{ carrier.label }}）</h3>
@@ -122,6 +123,7 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
         class="android-card rs-rf"
         :style="{ '--reading-focus': carrierFocus, '--reading-fill': readingFill }"
       >
+        <i class="hero-wire-pin" data-wire-source="radio" aria-hidden="true"></i>
         <FilmTrace />
         <header class="android-card-heading">
           <h3>射频质量（{{ carrier.label }}）</h3>

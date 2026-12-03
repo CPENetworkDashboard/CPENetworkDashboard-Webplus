@@ -71,6 +71,8 @@ export const radioCarriers = [
   },
 ] as const
 
+export type ShowcaseCarrier = (typeof radioCarriers)[number]
+
 export function showcaseCarrier(progress: number) {
   return radioCarriers[progress < beats.carrierChange ? 0 : 1]
 }

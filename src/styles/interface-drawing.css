@@ -1,5 +1,6 @@
 /* The staging is separate from the client canvas: no drawing step changes layout. */
-.hero-field {
+.hero-field,
+.hero-wires {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -12,11 +13,69 @@
   vector-effect: non-scaling-stroke;
 }
 .hero-field-orbits {
-  opacity: 0.31;
+  opacity: 0.24;
 }
-.hero-field-axis {
-  stroke-dasharray: 2 6;
-  opacity: 0.18;
+.hero-wires {
+  z-index: 2;
+  overflow: visible;
+}
+.hero-wires [data-wire='cell'] {
+  --wire-in: var(--first, 1);
+}
+.hero-wires [data-wire='radio'] {
+  --wire-in: var(--second, 1);
+}
+.hero-wire-base,
+.hero-wire-pulse {
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+}
+.hero-wire-base {
+  stroke: var(--panel-leader);
+  stroke-width: 1;
+  opacity: calc(var(--wire-in) * 0.63);
+}
+.hero-wire-pulse {
+  stroke: var(--panel-accent);
+  stroke-width: 1.65;
+  stroke-dasharray: 0.23 1;
+  stroke-dashoffset: calc(0.25 - 1.25 * var(--signal-run));
+  opacity: var(--signal-ink);
+}
+.hero-wire-pin {
+  position: absolute;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.hero-wire-pin[data-wire-source] {
+  inset-inline-end: 0;
+}
+.hero-wire-pin[data-wire-target] {
+  inset-inline-start: 0;
+}
+.hero-wire-pin[data-wire-target]::after {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--panel-leader);
+  opacity: calc(0.64 * var(--lift));
+  content: '';
+}
+.hero-wire-pin[data-wire-target]::before {
+  position: absolute;
+  inset: -5px auto auto -5px;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--panel-accent);
+  border-radius: 50%;
+  opacity: var(--signal-land-ink, 0);
+  transform: scale(calc(0.42 + 0.88 * var(--signal-land, 0)));
+  content: '';
 }
 .film-trace {
   position: absolute;
@@ -97,7 +156,7 @@
   }
   .showcase[data-reduced='false'] .hero-field-orbits {
     transform: translateY(calc(13px * (1 - var(--assembly)) - 21px * var(--camera)));
-    opacity: calc(0.24 + 0.12 * var(--assembly) - 0.08 * var(--camera));
+    opacity: calc(0.18 + 0.1 * var(--assembly) - 0.06 * var(--camera));
   }
   .hero-device :is(.android-status-line, .rs-overview) {
     --part: var(--overview-in);
@@ -120,7 +179,7 @@
     opacity: calc(0.16 + 0.84 * var(--part, 1));
     transform: translateY(calc(13px * (1 - var(--part, 1))));
   }
-  .showcase[data-reduced='false'] .hero-device :is(.rs-cell, .rs-rf) > :not(.film-trace) {
+  .showcase[data-reduced='false'] .hero-device :is(.rs-cell, .rs-rf) > :is(header, dl) {
     opacity: calc(0.28 + 0.72 * var(--part, 1));
     transform: translateY(calc(5px * (1 - var(--part, 1))));
   }

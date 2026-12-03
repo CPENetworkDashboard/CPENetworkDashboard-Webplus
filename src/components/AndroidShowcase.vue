@@ -4,9 +4,8 @@ import { RouterLink, useRoute } from 'vue-router'
 import { useShowcaseMotion } from '@/composables/useShowcaseMotion'
 import { appIcon } from '@/content'
 import { chapters, linkedScene, type SceneId } from './story/film'
-import FilmArtwork from './story/FilmArtwork.vue'
 import ShowcaseChapter from './story/ShowcaseChapter.vue'
-import ShowcaseCue from './story/ShowcaseCue.vue'
+import ShowcaseFrame from './story/ShowcaseFrame.vue'
 import SiteIcon from './SiteIcon.vue'
 import '@/styles/scroll-film.css'
 
@@ -37,7 +36,8 @@ const acts = (props.home ? homeGroups : productGroups).map((group) => ({
   items: chapters.filter(({ scene }) => group.scenes.includes(scene)),
 }))
 const root = ref<HTMLElement | null>(null)
-const { progress, reduced, location } = useShowcaseMotion(root)
+const { playheadFor, reduced, location } = useShowcaseMotion(root)
+const opening = { playhead: playheadFor('connect') }
 
 function currentLocation(hash: string) {
   if (location.value) return '#' + location.value === hash
@@ -51,7 +51,13 @@ function currentLocation(hash: string) {
 </script>
 
 <template>
-  <section ref="root" class="showcase" :data-reduced="reduced" aria-label="CPE加加产品展示">
+  <section
+    ref="root"
+    class="showcase"
+    :data-home="Boolean(home)"
+    :data-reduced="reduced"
+    aria-label="CPE加加产品展示"
+  >
     <header id="film-connect" class="showcase-hero">
       <div
         id="mobile"
@@ -76,7 +82,7 @@ function currentLocation(hash: string) {
             <p class="showcase-intro">
               {{
                 home
-                  ? '查看小区和信号质量，锁频后用测速检查效果。'
+                  ? '查看小区和信号质量，锁频后测速验证。'
                   : '分别查看主载波和辅载波的信号。锁频后可回读设备配置，再用测速和 Ping 检查链路。'
               }}
             </p>
@@ -93,23 +99,7 @@ function currentLocation(hash: string) {
               >
             </div>
           </div>
-          <figure
-            v-memo="[progress('connect')]"
-            class="showcase-preview showcase-preview-hero"
-            data-preview="connect"
-            :data-held="progress('connect') === 1"
-          >
-            <div
-              class="showcase-hero-art"
-              data-motion-surface
-              role="img"
-              aria-label="Android 连接页在主载波和辅载波之间切换。当前小区、频段和射频质量的读数随载波更新。"
-            >
-              <FilmArtwork scene="connect" :progress="progress('connect')" />
-            </div>
-            <ShowcaseCue scene="connect" :progress="progress('connect')" />
-            <figcaption><span>Android 连接看板</span><span>3.7.2 预览 · 示例数据</span></figcaption>
-          </figure>
+          <ShowcaseFrame scene="connect" caption="Android 连接看板" :playhead="opening.playhead" />
         </div>
       </div>
     </header>
@@ -159,7 +149,7 @@ function currentLocation(hash: string) {
           v-for="item in act.items"
           :key="item.scene"
           :item="item"
-          :progress="progress(item.scene)"
+          :playhead="playheadFor(item.scene)"
           :standalone="act.items.length === 1"
           :indexed="!home"
         />

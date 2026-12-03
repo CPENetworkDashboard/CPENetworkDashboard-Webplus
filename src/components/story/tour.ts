@@ -35,6 +35,10 @@ export const sceneDuration = (scene: SceneId) => durations[scene] ?? 1750
 export function assemblyFrame(scene: SceneId, progress: number) {
   const trace = (start: number, end: number) => span(progress, start, end)
   const arrive = (start: number, end: number) => ease(trace(start, end))
+  const easeBoth = (start: number, end: number) => {
+    const t = trace(start, end)
+    return t * t * (3 - 2 * t)
+  }
   const ink = (start: number, end: number, fade: number) =>
     (0.44 + 0.56 * trace(start, end)) * (1 - trace(end, fade))
 
@@ -57,17 +61,21 @@ export function assemblyFrame(scene: SceneId, progress: number) {
       '--dock-in': arrive(0.19, 0.34),
       '--menu-in': arrive(beats.carrierMenu, beats.carrierMenu + 0.075),
       '--reading-ink':
-        progress < beats.carrierChange
-          ? 0
-          : 1 - arrive(beats.carrierChange, beats.carrierChange + 0.112),
+        easeBoth(beats.carrierChange - 0.038, beats.carrierChange) *
+        (1 - easeBoth(beats.carrierChange, beats.carrierChange + 0.104)),
+      '--carrier-mix': easeBoth(beats.carrierChange, beats.carrierChange + 0.15),
       '--cell-trace': trace(0.065, 0.27),
       '--cell-ink': ink(0.065, 0.27, 0.425),
       '--rf-trace': trace(0.16, 0.34),
       '--rf-ink': ink(0.16, 0.34, 0.49),
-      '--signal-run': trace(beats.carrierChange - 0.065, beats.carrierChange + 0.11),
+      '--signal-run': trace(beats.carrierChange - 0.025, beats.carrierChange + 0.155),
       '--signal-ink':
-        trace(beats.carrierChange - 0.065, beats.carrierChange + 0.035) *
-        (1 - trace(beats.carrierChange + 0.07, 0.93)),
+        trace(beats.carrierChange - 0.025, beats.carrierChange + 0.018) *
+        (1 - trace(beats.carrierChange + 0.115, beats.carrierChange + 0.155)),
+      '--signal-land': arrive(beats.carrierChange + 0.095, beats.carrierChange + 0.23),
+      '--signal-land-ink':
+        trace(beats.carrierChange + 0.095, beats.carrierChange + 0.135) *
+        (1 - trace(beats.carrierChange + 0.135, beats.carrierChange + 0.23)),
     }
   }
 

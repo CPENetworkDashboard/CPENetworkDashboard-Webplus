@@ -270,6 +270,26 @@ describe('product presentation', () => {
     expect(frames.size).toBe(0)
   })
 
+  it('leaves a briefly glimpsed chapter at the opening and plays it when the visitor stops', async () => {
+    const lock = render().get('[data-preview=lock]')
+    const cue = () => lock.get('.showcase-cue [aria-current=step]')
+    const opening = cue().attributes('style')
+
+    visibility(lock.element, 0.95)
+    await tick(3) // 80 ms in the reading area, as during a fast swipe.
+    visibility(lock.element, 0)
+    await tick(40)
+    expect(cue().attributes('style')).toBe(opening)
+    expect(frames.size).toBe(0)
+
+    visibility(lock.element, 0.95)
+    await tick(40)
+    expect(cue().text()).toBe('选择辅小区')
+    await tick(60)
+    expect(lock.attributes('data-held')).toBe('true')
+    expect(cue().text()).toBe('应用与回读')
+  })
+
   it('keeps the phone and enlarged speed traces in sync without shifting their axes', async () => {
     const speed = render().get('[data-preview=speed]')
     const scale = speed.findAll('.pm-speed-axis').map((axis) => axis.text())

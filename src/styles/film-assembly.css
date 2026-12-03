@@ -21,21 +21,21 @@
   --scroll-tilt: 14deg;
   --panel-ink: #203042;
   --panel-muted: #4a5d73;
-  --panel-face: #fbfcfe;
-  --panel-line: #d7e0eb;
+  --panel-face: #fafcff;
+  --panel-line: #d3deeb;
   --panel-accent: #25588d;
   --panel-leader: #8da5bf;
-  --panel-shadow: 0 12px 28px -20px #243c5d5e, 0 2px 8px #243c5d0a;
+  --panel-shadow: 0 16px 32px -23px #243c5d66, 0 3px 9px -5px #243c5d22;
   --stage-light: #ffffffb0;
 }
 :root[data-theme='dark'] .hero-assembly {
   --panel-ink: #ebf1f9;
   --panel-muted: #b4c4d7;
-  --panel-face: #202b3b;
-  --panel-line: #394a60;
+  --panel-face: #202e40;
+  --panel-line: #40536a;
   --panel-accent: #a8ccfa;
   --panel-leader: #7794b5;
-  --panel-shadow: 0 12px 28px -18px #03070c9e;
+  --panel-shadow: 0 17px 31px -21px #03070cd9;
   --stage-light: #789ac62e;
 }
 .hero-assembly::before {
@@ -49,12 +49,17 @@
   --unfold: calc(1 - var(--assembly));
   --pass: calc(var(--assembly) * var(--camera));
   position: absolute;
+  z-index: 1;
   inset-block-start: var(--device-top);
   inset-inline-start: var(--device-left);
   width: var(--device-width);
   height: var(--device-height);
   transform: perspective(1000px)
-    translate3d(0, calc(min(18px, 3cqh) * var(--unfold) + min(19px, 2.7cqh) * var(--pass)), 0)
+    translate3d(
+      calc(-5px * var(--pass)),
+      calc(min(18px, 3cqh) * var(--unfold) + min(19px, 2.7cqh) * var(--pass)),
+      0
+    )
     rotateY(calc(-1 * var(--opening-tilt) * var(--unfold) + var(--scroll-tilt) * var(--pass)))
     rotateZ(calc(-3.1deg * var(--unfold) - 1.5deg * var(--pass)));
 }
@@ -66,6 +71,7 @@
 }
 .hero-panels {
   position: absolute;
+  z-index: 3;
   inset: 0 var(--rail-end) 0 var(--rail-start);
   display: grid;
   align-content: center;
@@ -76,12 +82,8 @@
   --lift: var(--first);
   --drift: -26px;
   --fly: -7px;
-  --leader-rake: -14deg;
   --rail-slide: min(19px, 4cqw);
   --rail-pass: min(11px, 1.8cqw);
-  --handset-edge: calc(29cqw + min(50cqw, 40.95cqh, 297px) * 0.5);
-  --leader-start: 54cqw;
-  --leader: clamp(0px, calc(var(--leader-start) - var(--handset-edge) + 2px), 128px);
   position: relative;
   min-width: 0;
   padding: clamp(9px, 2.3cqw, 17px);
@@ -97,32 +99,10 @@
     0
   );
 }
-.hero-panel::before,
-.hero-panel::after {
-  position: absolute;
-  inset-inline-end: 100%;
-  top: 50%;
-  width: var(--leader);
-  height: 1px;
-  content: '';
-}
-.hero-panel::before {
-  background: var(--panel-leader);
-  opacity: 0.65;
-  transform: skewY(var(--leader-rake)) scaleX(var(--lift));
-  transform-origin: right;
-}
-.hero-panel::after {
-  background: linear-gradient(90deg, transparent, var(--panel-accent) 68%, transparent);
-  opacity: var(--signal-ink);
-  transform: skewY(var(--leader-rake)) scaleX(var(--signal-run));
-  transform-origin: right;
-}
 .hero-rf {
   --lift: var(--second);
   --drift: 17px;
   --fly: 11px;
-  --leader-rake: 2deg;
 }
 .hero-panel header,
 .hero-reading {
@@ -181,7 +161,12 @@
   inset: 0;
   border-radius: inherit;
   background: var(--panel-accent);
-  transform: scaleX(calc(var(--fill) * (0.45 + 0.55 * var(--second))));
+  transform: scaleX(
+    calc(
+      (var(--gauge-from) + (var(--gauge-to) - var(--gauge-from)) * var(--carrier-mix, 1)) *
+        (0.45 + 0.55 * var(--second))
+    )
+  );
   transform-origin: left;
   content: '';
 }
@@ -208,7 +193,6 @@
 @container assembly (max-width: 480px) {
   .hero-panel {
     --drift: -15px;
-    --leader-rake: 0deg;
     --rail-slide: min(8px, 2.3cqw);
     --rail-pass: min(5px, 1.7cqw);
   }
@@ -225,7 +209,6 @@
     inset-inline-end: 2%;
   }
   .hero-panel {
-    --leader-start: 53cqw;
     --rail-slide: min(5px, 1.7cqw);
     padding-inline: 7px;
   }
@@ -254,8 +237,6 @@
     gap: 10px;
   }
   .hero-assembly .hero-panel {
-    --handset-edge: calc(32cqw + min(60cqw, 40.95cqh, 297px) * 0.5);
-    --leader-start: 62cqw;
     --rail-slide: min(5px, 1.7cqw);
     padding: 9px 7px;
   }
@@ -268,6 +249,12 @@
   }
   .hero-panel .hero-metrics {
     display: none;
+  }
+}
+@container assembly (max-width: 338px) {
+  .hero-cell .hero-reading {
+    display: grid;
+    row-gap: 1px;
   }
 }
 

@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { showcaseCarrier, words } from './data'
+import { radioCarriers, type ShowcaseCarrier, words } from './data'
 import { level, score } from './quality'
 import FilmTrace from './FilmTrace.vue'
 
-const props = defineProps<{ progress: number }>()
-const carrier = computed(() => showcaseCarrier(props.progress))
-const strength = computed(() => level('RSRP', carrier.value.rf[0]!)!)
+const props = defineProps<{ carrier: ShowcaseCarrier }>()
+const strength = computed(() => level('RSRP', props.carrier.rf[0]!)!)
+const [start, end] = radioCarriers.map(({ rf }) => score[level('RSRP', rf[0]!)!])
+const gauge = { '--gauge-from': start, '--gauge-to': end }
 </script>
 
 <template>
   <div class="hero-panels">
     <div class="hero-panel hero-cell" data-panel="cell" :data-carrier="carrier.label">
+      <i class="hero-wire-pin" data-wire-target="cell" aria-hidden="true"></i>
       <FilmTrace />
       <header>
         <h3>当前小区</h3>
@@ -33,6 +35,7 @@ const strength = computed(() => level('RSRP', carrier.value.rf[0]!)!)
       </dl>
     </div>
     <div class="hero-panel hero-rf" data-panel="radio" :data-carrier="carrier.label">
+      <i class="hero-wire-pin" data-wire-target="radio" aria-hidden="true"></i>
       <FilmTrace />
       <header>
         <h3>射频质量</h3>
@@ -42,9 +45,7 @@ const strength = computed(() => level('RSRP', carrier.value.rf[0]!)!)
         <b :key="carrier.rf[0]">{{ carrier.rf[0] }}</b
         ><span>dBm</span>
       </div>
-      <div class="hero-reading-scale" :style="{ '--fill': score[strength] }">
-        <span>RSRP</span><i></i>
-      </div>
+      <div class="hero-reading-scale" :style="gauge"><span>RSRP</span><i></i></div>
       <dl class="hero-metrics">
         <div>
           <dt>RSRQ</dt>

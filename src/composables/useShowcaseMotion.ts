@@ -1,7 +1,11 @@
-import { onMounted, onUnmounted, reactive, ref, type Ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, type ComputedRef, type Ref } from 'vue'
 import type { SceneId } from '@/components/story/film'
 import { sceneDuration } from '@/components/story/tour'
 import { span } from '@/components/story/quality'
+import { bindSignalWires } from '@/components/story/signalWires'
+
+const entryHoldMs = 100
+const lastMovingAnchor = 0.62
 
 /** One viewport, one playhead. Completed shots stay where they ended. */
 export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
@@ -9,7 +13,7 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
     typeof window === 'undefined' ? null : window.matchMedia('(prefers-reduced-motion: reduce)')
   const supportsVisibility = typeof IntersectionObserver !== 'undefined'
   const reduced = ref(!supportsVisibility || (preference?.matches ?? true))
-  const shots = reactive<Partial<Record<SceneId, number>>>({})
+  const shots = new Map<SceneId, { position: Ref<number>; display: ComputedRef<number> }>()
   const location = ref<string>()
   const surfaces = new Map<HTMLElement, SceneId>()
   const inView = new Set<HTMLElement>()
@@ -19,6 +23,9 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
   let heroArt: HTMLElement | null = null
   let heroTrack: HTMLElement | null = null
   let heroLayout: HTMLElement | null = null
+  let heroRunway: number | undefined
+  let alignSignalWires: ReturnType<typeof bindSignalWires>
+  let wiresDirty = true
   let header: HTMLElement | null = null
   let index: HTMLElement | null = null
   let markers: HTMLElement[] = []
@@ -26,11 +33,22 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
   let measure = true
   let active: SceneId | undefined
   let previous: number | undefined
+  let timeInView = 0
   let frame = 0
   let mounted = false
 
-  function progress(scene: SceneId) {
-    return reduced.value ? 1 : (shots[scene] ?? 0)
+  function shotFor(scene: SceneId) {
+    const existing = shots.get(scene)
+    if (existing) return existing
+    const position = ref(0)
+    const shot = { position, display: computed(() => (reduced.value ? 1 : position.value)) }
+    shots.set(scene, shot)
+    return shot
+  }
+
+  // Reading the returned ref inside a figure keeps chapter copy and navigation off the playhead.
+  function playheadFor(scene: SceneId) {
+    return shotFor(scene).display
   }
 
   function schedule() {
@@ -39,8 +57,19 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
 
   function setProgress(element: HTMLElement, property: string, amount: number) {
     const value = amount.toFixed(3)
-    if (element.style.getPropertyValue(property) !== value)
-      element.style.setProperty(property, value)
+    if (element.style.getPropertyValue(property) === value) return false
+    element.style.setProperty(property, value)
+    return true
+  }
+
+  function syncWires() {
+    if (!wiresDirty || !alignSignalWires) return
+    wiresDirty = false
+    // Measure the new positions together, after Vue applies this frame's transforms.
+    void nextTick(() => {
+      if (mounted && !document.hidden) alignSignalWires?.()
+      else wiresDirty = true
+    })
   }
 
   function paint(timestamp: number) {
@@ -64,15 +93,17 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
       location.value = current
 
       if (!reduced.value) {
-        // Read geometry before writing styles. The clock never measures layout between scrolls.
+        // Read all scene bounds before applying their scroll transforms.
         const visible = Array.from(inView, (surface) => ({
           surface,
           scene: surfaces.get(surface)!,
           rect: surface.getBoundingClientRect(),
         }))
         const heroRect = heroVisible ? hero?.getBoundingClientRect() : undefined
-        const runway =
-          heroRect && heroTrack && heroLayout ? heroTrack.offsetHeight - heroLayout.offsetHeight : 0
+        if (heroRect && heroRunway === undefined) {
+          heroRunway =
+            heroTrack && heroLayout ? heroTrack.offsetHeight - heroLayout.offsetHeight : 0
+        }
         let next: SceneId | undefined
         let best = -Infinity
         for (const { surface, scene, rect } of visible) {
@@ -81,7 +112,7 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
           const amount = visibleBottom - visibleTop
           if (rect.height > 0 && amount >= Math.min(rect.height * 0.34, usable * 0.44)) {
             const distance = Math.abs((visibleTop + visibleBottom) * 0.5 - focal)
-            const weight = amount / usable - distance / usable + (scene === active ? 0.08 : 0)
+            const weight = amount / usable - distance / usable + (scene === active ? 0.06 : 0)
             if (weight > best) {
               next = scene
               best = weight
@@ -94,30 +125,49 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
         }
         if (heroRect && heroArt) {
           const distance = viewportTop - heroRect.top
-          const travel = span(distance, 8, runway > 0 ? runway + 22 : Math.max(160, usable * 0.51))
-          setProgress(heroArt, '--camera-travel', travel * travel * (3 - 2 * travel))
+          const travel = span(
+            distance,
+            8,
+            heroRunway ? heroRunway + 22 : Math.max(160, usable * 0.51)
+          )
+          if (setProgress(heroArt, '--camera-travel', travel * travel * (3 - 2 * travel)))
+            wiresDirty = true
         }
-        if (next !== active) previous = undefined
+        if (next !== active) {
+          previous = undefined
+          timeInView = 0
+        }
         active = next
       }
     }
     measure = false
 
-    if (reduced.value || !active || progress(active) === 1) {
+    const shot = active && !reduced.value ? shotFor(active).position : undefined
+    if (!shot || !active || shot.value === 1) {
       previous = undefined
+      syncWires()
       return
     }
     const elapsed = previous === undefined ? 0 : Math.max(0, Math.min(timestamp - previous, 48))
-    const next = Math.min(1, progress(active) + elapsed / sceneDuration(active))
-    if (elapsed) shots[active] = next
-    previous = next < 1 ? timestamp : undefined
-    if (next < 1) schedule()
+    // A brief glimpse during a fast swipe shouldn't spend the start of an unseen scene.
+    const settle = active === 'connect' || shot.value > 0 ? 0 : entryHoldMs
+    const advance = elapsed - Math.min(elapsed, Math.max(0, settle - timeInView))
+    timeInView += elapsed
+    if (advance) {
+      // After assembly settles, only a changed camera transform or a resize moves the anchors.
+      if (active === 'connect' && shot.value < lastMovingAnchor) wiresDirty = true
+      shot.value = Math.min(1, shot.value + advance / sceneDuration(active))
+    }
+    syncWires()
+    previous = shot.value < 1 ? timestamp : undefined
+    if (shot.value < 1) schedule()
   }
 
   function suspend() {
     if (frame) cancelAnimationFrame(frame)
     frame = 0
     previous = undefined
+    timeInView = 0
   }
 
   function invalidate() {
@@ -127,6 +177,12 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
 
   function scrollChanged() {
     if (markers.length || (!reduced.value && (inView.size || heroVisible))) invalidate()
+  }
+
+  function geometryChanged() {
+    heroRunway = undefined
+    wiresDirty = true
+    invalidate()
   }
 
   function observe() {
@@ -159,7 +215,7 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
     heroVisible = false
     heroArt?.style.removeProperty('--camera-travel')
     if (!reduced.value) observe()
-    invalidate()
+    geometryChanged()
   }
 
   function visibilityChanged() {
@@ -173,6 +229,7 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
     if (!section) return
     hero = section.querySelector('.showcase-hero')
     heroArt = hero?.querySelector('.showcase-hero-art') ?? null
+    if (heroArt) alignSignalWires = bindSignalWires(heroArt)
     heroTrack = hero?.querySelector('.showcase-hero-track') ?? null
     heroLayout = heroTrack?.querySelector('.showcase-hero-layout') ?? null
     header = document.querySelector('.topbar')
@@ -184,14 +241,15 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
     }
     preference?.addEventListener('change', motionChanged)
     window.addEventListener('scroll', scrollChanged, { passive: true })
-    window.addEventListener('resize', invalidate, { passive: true })
+    window.addEventListener('resize', geometryChanged, { passive: true })
     window.visualViewport?.addEventListener('scroll', invalidate, { passive: true })
-    window.visualViewport?.addEventListener('resize', invalidate, { passive: true })
+    window.visualViewport?.addEventListener('resize', geometryChanged, { passive: true })
     document.addEventListener('visibilitychange', visibilityChanged)
     if (typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(invalidate)
+      resizeObserver = new ResizeObserver(geometryChanged)
       resizeObserver.observe(section)
       if (index) resizeObserver.observe(index)
+      if (heroTrack) resizeObserver.observe(heroTrack)
     }
     observe()
     invalidate()
@@ -205,11 +263,11 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
     resizeObserver?.disconnect()
     preference?.removeEventListener('change', motionChanged)
     window.removeEventListener('scroll', scrollChanged)
-    window.removeEventListener('resize', invalidate)
+    window.removeEventListener('resize', geometryChanged)
     window.visualViewport?.removeEventListener('scroll', invalidate)
-    window.visualViewport?.removeEventListener('resize', invalidate)
+    window.visualViewport?.removeEventListener('resize', geometryChanged)
     document.removeEventListener('visibilitychange', visibilityChanged)
   })
 
-  return { progress, reduced, location }
+  return { playheadFor, reduced, location }
 }
