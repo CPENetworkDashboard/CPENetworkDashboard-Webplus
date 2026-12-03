@@ -223,39 +223,24 @@
   }
 }
 
-@media (max-width: 480px) and (min-height: 501px) {
-  .hero-assembly {
-    --device-left: 2%;
-    --device-width: 60%;
-    --device-top: 4%;
-    --device-height: 91%;
-    --opening-tilt: 17deg;
-    --scroll-tilt: 9deg;
-  }
-  .hero-assembly .hero-panels {
-    inset-inline: 62% 2%;
-    gap: 10px;
-  }
-  .hero-assembly .hero-panel {
-    --rail-slide: min(5px, 1.7cqw);
-    padding: 9px 7px;
-  }
-  .hero-panel header {
-    flex-wrap: wrap;
-  }
-  .hero-panel .hero-reading {
-    flex-wrap: wrap;
-    justify-content: start;
-  }
-  .hero-panel .hero-metrics {
-    display: none;
-  }
+.showcase[data-compact='true'] .hero-assembly {
+  --device-left: 9%;
+  --device-width: 82%;
+  --device-top: 4.25%;
+  --device-height: 91.5%;
+  --opening-tilt: 7deg;
 }
-@container assembly (max-width: 338px) {
-  .hero-cell .hero-reading {
-    display: grid;
-    row-gap: 1px;
-  }
+.showcase[data-compact='true'] .hero-assembly::before {
+  display: none;
+}
+.showcase[data-compact='true'] .hero-device {
+  transform: perspective(1000px) translateY(calc(7px * var(--unfold)))
+    rotateY(calc(-1 * var(--opening-tilt) * var(--unfold)));
+}
+.showcase[data-compact='true'] .hero-device .android-handset {
+  box-shadow:
+    0 18px 26px -16px #1429437a,
+    inset 0 0 0 1px #e2edff27;
 }
 
 /* The diagrams use the space the copy and data need, independently of window height. */
@@ -381,6 +366,9 @@
 }
 .film-assembly .radio-scene[data-radio-scene='neighbors'] {
   grid-template: 'cells device' auto / minmax(0, 1.15fr) minmax(0, 1fr);
+}
+.showcase[data-compact='true'] .film-assembly .radio-scene[data-radio-scene='neighbors'] {
+  grid-template: 'cells' auto / minmax(0, 1fr);
 }
 .film-assembly .rs-neighbors {
   grid-area: cells;
@@ -660,6 +648,30 @@
   text-overflow: unset;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+/* Keep the two plots together instead of repeating a separate card frame around each one. */
+.showcase[data-compact='true'] .film-assembly :is(.sp-throughput, .sp-wifi) {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--story-line);
+  border-radius: var(--page-panel-radius);
+  background: var(--story-card);
+}
+.showcase[data-compact='true'] .film-assembly :is(.pm-speed-card, .sp-plate) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.showcase[data-compact='true'] .film-assembly :is(.sp-throughput, .sp-wifi) > section + section {
+  border-top: 1px solid var(--story-line);
+}
+@container assembly (width >= 545px) {
+  .showcase[data-compact='true'] .film-assembly .sp-throughput > section + section {
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--story-line);
+  }
 }
 
 @container assembly (width >= 545px) {

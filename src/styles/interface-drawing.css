@@ -183,6 +183,19 @@
     opacity: calc(0.28 + 0.72 * var(--part, 1));
     transform: translateY(calc(5px * (1 - var(--part, 1))));
   }
+  .showcase[data-compact='true'][data-reduced='false']
+    .hero-device
+    :is(.android-status-line, .android-card, .android-dock, .android-gesture) {
+    opacity: calc(0.48 + 0.52 * var(--part, 1));
+    transform: translateY(calc(6px * (1 - var(--part, 1))));
+  }
+  .showcase[data-compact='true'][data-reduced='false']
+    .hero-device
+    :is(.rs-cell, .rs-rf)
+    > :is(header, dl) {
+    opacity: 1;
+    transform: none;
+  }
   .showcase[data-reduced='false'] .hero-device .rs-carrier-menu {
     opacity: var(--menu-in, 1);
     transform: translateY(calc(-5px * (1 - var(--menu-in, 1))));

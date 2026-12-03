@@ -21,6 +21,7 @@ export const chapters = [
     label: '邻区',
     heading: '同一频点的三个邻区',
     copy: '华为 H153-381 上，这三个邻区都在 LTE B8。先用 PCI 区分小区，再对照 RSRP 判断信号强弱。',
+    compactCopy: '用 PCI 区分同频邻区，再比较信号强度。',
     caption: '华为 H153-381',
   },
   {
@@ -29,6 +30,7 @@ export const chapters = [
     label: '锁频',
     heading: '主辅小区锁频',
     copy: '华为锁频页可指定主辅小区可用的 LTE 和 NR 频段。应用后回读设备，核对写入结果。',
+    compactCopy: '从设备给出的频段中选择，应用后回读核对。',
     caption: 'Android 锁频段',
   },
   {
@@ -45,6 +47,7 @@ export const chapters = [
     label: '测速',
     heading: '双向测速',
     copy: '下载和上传可以同时测。两条曲线各显示最近 30 秒，并列出平均速率、平滑峰值和用量。',
+    compactCopy: '同时测下载和上传，看最近 30 秒的速率变化。',
     caption: '下载与上传曲线',
   },
   {
@@ -53,6 +56,7 @@ export const chapters = [
     label: 'Wi-Fi',
     heading: '附近的 Wi-Fi 信道',
     copy: '查看 2.4 GHz 和 5 GHz 热点分布，比较各信道的占用情况。',
+    compactCopy: '比较 2.4 GHz 和 5 GHz 的信道占用。',
     caption: 'Wi-Fi 频道健康',
   },
   {
@@ -69,6 +73,7 @@ export const chapters = [
     label: '看板',
     heading: '桌面连接看板',
     copy: '从左侧选择设备，右侧查看连接、当前小区和射频质量。日志与刷新在工具栏。',
+    compactCopy: '查看连接情况、当前小区和射频读数。',
     caption: '桌面版 3.5.3',
   },
   {
@@ -89,6 +94,10 @@ export const chapters = [
   },
 ] as const
 export type SceneId = (typeof chapters)[number]['scene']
+
+export function usesCompactHandset(scene: SceneId) {
+  return scene === 'lock' || scene === 'settings'
+}
 
 /** Older shared product URLs still open the corresponding shot. */
 export function linkedScene(view: unknown): SceneId | undefined {

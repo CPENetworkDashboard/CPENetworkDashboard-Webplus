@@ -6,11 +6,14 @@ import { bindSignalWires } from '@/components/story/signalWires'
 
 const entryHoldMs = 100
 const lastMovingAnchor = 0.62
+const compactQuery = '(max-width: 640px), (max-width: 1000px) and (max-height: 500px)'
 
 /** One viewport, one playhead. Completed shots stay where they ended. */
 export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
   const preference =
     typeof window === 'undefined' ? null : window.matchMedia('(prefers-reduced-motion: reduce)')
+  const compactMedia = typeof window === 'undefined' ? null : window.matchMedia(compactQuery)
+  const compact = ref(compactMedia?.matches ?? false)
   const supportsVisibility = typeof IntersectionObserver !== 'undefined'
   const reduced = ref(!supportsVisibility || (preference?.matches ?? true))
   const shots = new Map<SceneId, { position: Ref<number>; display: ComputedRef<number> }>()
@@ -99,7 +102,7 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
           scene: surfaces.get(surface)!,
           rect: surface.getBoundingClientRect(),
         }))
-        const heroRect = heroVisible ? hero?.getBoundingClientRect() : undefined
+        const heroRect = heroVisible && !compact.value ? hero?.getBoundingClientRect() : undefined
         if (heroRect && heroRunway === undefined) {
           heroRunway =
             heroTrack && heroLayout ? heroTrack.offsetHeight - heroLayout.offsetHeight : 0
@@ -118,7 +121,7 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
               best = weight
             }
           }
-          if (scene !== 'connect') {
+          if (scene !== 'connect' && !compact.value) {
             const arrival = span((rect.top - top) / usable, 0.32, 1)
             setProgress(surface, '--arrival', arrival * arrival * (3 - 2 * arrival))
           }
@@ -155,7 +158,7 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
     timeInView += elapsed
     if (advance) {
       // After assembly settles, only a changed camera transform or a resize moves the anchors.
-      if (active === 'connect' && shot.value < lastMovingAnchor) wiresDirty = true
+      if (active === 'connect' && !compact.value && shot.value < lastMovingAnchor) wiresDirty = true
       shot.value = Math.min(1, shot.value + advance / sceneDuration(active))
     }
     syncWires()
@@ -176,13 +179,28 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
   }
 
   function scrollChanged() {
-    if (markers.length || (!reduced.value && (inView.size || heroVisible))) invalidate()
+    if (markers.length || (!reduced.value && (inView.size || (heroVisible && !compact.value))))
+      invalidate()
   }
 
   function geometryChanged() {
     heroRunway = undefined
     wiresDirty = true
     invalidate()
+  }
+
+  function layoutChanged() {
+    compact.value = compactMedia?.matches ?? false
+    if (compact.value) {
+      heroArt?.style.removeProperty('--camera-travel')
+      for (const surface of surfaces.keys()) surface.style.removeProperty('--arrival')
+    }
+    // The figure stays mounted; only the artwork inside it changes with the layout.
+    void nextTick(() => {
+      if (!mounted) return
+      alignSignalWires = !compact.value && heroArt ? bindSignalWires(heroArt) : undefined
+      geometryChanged()
+    })
   }
 
   function observe() {
@@ -229,7 +247,7 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
     if (!section) return
     hero = section.querySelector('.showcase-hero')
     heroArt = hero?.querySelector('.showcase-hero-art') ?? null
-    if (heroArt) alignSignalWires = bindSignalWires(heroArt)
+    if (heroArt && !compact.value) alignSignalWires = bindSignalWires(heroArt)
     heroTrack = hero?.querySelector('.showcase-hero-track') ?? null
     heroLayout = heroTrack?.querySelector('.showcase-hero-layout') ?? null
     header = document.querySelector('.topbar')
@@ -240,6 +258,7 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
       if (surface) surfaces.set(surface, figure.dataset.preview as SceneId)
     }
     preference?.addEventListener('change', motionChanged)
+    compactMedia?.addEventListener('change', layoutChanged)
     window.addEventListener('scroll', scrollChanged, { passive: true })
     window.addEventListener('resize', geometryChanged, { passive: true })
     window.visualViewport?.addEventListener('scroll', invalidate, { passive: true })
@@ -262,6 +281,7 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
     observer = undefined
     resizeObserver?.disconnect()
     preference?.removeEventListener('change', motionChanged)
+    compactMedia?.removeEventListener('change', layoutChanged)
     window.removeEventListener('scroll', scrollChanged)
     window.removeEventListener('resize', geometryChanged)
     window.visualViewport?.removeEventListener('scroll', invalidate)
@@ -269,5 +289,5 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
     document.removeEventListener('visibilitychange', visibilityChanged)
   })
 
-  return { playheadFor, reduced, location }
+  return { playheadFor, reduced, compact, location }
 }

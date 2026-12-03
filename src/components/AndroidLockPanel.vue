@@ -2,6 +2,7 @@
 import { computed, nextTick, onDeactivated, reactive, ref, useId, watch } from 'vue'
 import type { CellTarget } from '@/androidTour'
 import { radioNeighbors } from '@/data/androidPreview'
+import { handsetLockBands as bands, handsetLockNr } from '@/data/radioPreview'
 
 const props = defineProps<{ target?: CellTarget }>()
 const tabs = { network: '网络首选', bands: '锁频段', arfcn: '锁频点', cell: '锁小区' } as const
@@ -11,10 +12,6 @@ type Role = 'Pcell+Scell' | 'Scell'
 type Rat = 'LTE' | 'NR'
 const roles: Role[] = ['Pcell+Scell', 'Scell']
 const rats: Rat[] = ['NR', 'LTE']
-const bands = {
-  LTE: ['B1', 'B3', 'B5', 'B7', 'B8', 'B20', 'B28', 'B38', 'B40', 'B41', 'B42', 'B43'],
-  NR: ['N1', 'N3', 'N5', 'N7', 'N8', 'N20', 'N28', 'N38', 'N40', 'N41', 'N77', 'N78'],
-}
 const modes = ['自动（SA+NSA）', '自动（仅SA）', '自动（仅NSA）', '仅5G', '仅4G'] as const
 
 const tab = ref<Tab>('bands')
@@ -91,12 +88,18 @@ function toggleBand(band: string) {
 function setRat(next: Rat) {
   if (rat.value === next) return
   edit()
-  Object.assign(form.value, { band: next === 'LTE' ? 'B8' : 'N78', arfcn: '', pci: '' })
+  Object.assign(form.value, {
+    band: next === 'LTE' ? 'B8' : handsetLockNr.band,
+    arfcn: '',
+    pci: '',
+  })
 }
 function fillExample() {
   edit()
   const sample =
-    rat.value === 'LTE' ? radioNeighbors[0] : { band: 'N78', arfcn: '636666', pci: '221' }
+    rat.value === 'LTE'
+      ? radioNeighbors[0]
+      : { band: handsetLockNr.band, arfcn: handsetLockNr.ssbArfcn, pci: handsetLockNr.pci }
   Object.assign(form.value, {
     band: sample.band,
     arfcn: sample.arfcn,

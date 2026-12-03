@@ -1,5 +1,6 @@
 import type { SceneId } from './film'
 import { ease, span } from './quality'
+import { mobileNetwork } from '@/data/radioPreview'
 
 export const beats = {
   carrierMenu: 0.28,
@@ -99,9 +100,9 @@ export function assemblyFrame(scene: SceneId, progress: number) {
 
 export const tourCues: Partial<Record<SceneId, readonly { at: number; text: string }[]>> = {
   connect: [
-    { at: 0, text: '主载波 N41' },
+    { at: 0, text: '主载波 ' + mobileNetwork.primary.band },
     { at: beats.carrierMenu, text: '选择载波' },
-    { at: beats.carrierChange, text: '辅载波 N78' },
+    { at: beats.carrierChange, text: '辅载波 ' + mobileNetwork.secondary.band },
   ],
   lock: [
     { at: 0, text: '主辅小区' },

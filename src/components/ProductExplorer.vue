@@ -5,6 +5,7 @@ import DesktopTiles from './story/DesktopTiles.vue'
 import FilmTrace from './story/FilmTrace.vue'
 import { clamp, span } from './story/quality'
 import { beats } from './story/tour'
+import { handsetLockBands, mobileNetwork } from '@/data/radioPreview'
 import {
   desktopCell,
   desktopRadio,
@@ -37,7 +38,7 @@ const capabilities = [
 ] as const satisfies readonly DesktopMetric[]
 const bandOptions = {
   LTE: ['B1', 'B3', 'B5', 'B7', 'B8', 'B20', 'B28', 'B32', 'B38', 'B40', 'B41', 'B42', 'B43'],
-  NR: ['N1', 'N3', 'N5', 'N7', 'N8', 'N20', 'N28', 'N38', 'N40', 'N41', 'N77', 'N78'],
+  NR: handsetLockBands.NR,
 }
 const pingSamples = computed(() =>
   Math.min(
@@ -139,8 +140,8 @@ const descriptions: Record<DesktopScene, string> = {
             <section class="reel-pane reel-connection">
               <FilmTrace />
               <div>
-                <strong>连接情况</strong><span class="reel-mode">5G SA</span>
-                <p>中国移动 <span>RRC正常</span></p>
+                <strong>连接情况</strong><span class="reel-mode">{{ mobileNetwork.mode }}</span>
+                <p>{{ mobileNetwork.operator }} <span>RRC正常</span></p>
                 <span class="reel-connected"><i></i>已连接</span>
               </div>
               <div class="reel-tools reel-overview-actions">

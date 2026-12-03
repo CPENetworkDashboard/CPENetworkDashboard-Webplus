@@ -7,7 +7,10 @@ import StartHere from '@/components/StartHere.vue'
 <template>
   <div class="overview">
     <AndroidShowcase home>
-      <template #after-hero><StartHere /></template>
+      <template #after-hero>
+        <StartHere />
+        <slot name="privacy" />
+      </template>
     </AndroidShowcase>
     <nav class="home-next content-width" aria-label="更多产品信息">
       <RouterLink to="/product">查看完整功能</RouterLink>

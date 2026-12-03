@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import PhoneTile from './PhoneTile.vue'
 import { W, cellFacts, words, type Metric } from './data'
+import { mobileNetwork } from '@/data/radioPreview'
 
 // Connection page of the Android client, as in the v3.7 dashboard.
 withDefaults(
@@ -26,7 +27,7 @@ withDefaults(
   >
     <span v-if="layered" class="pm-tag left" style="--tz: 1.3"><b>连接概览</b><i></i></span>
     <div class="pm-head">
-      <h4>中国移动:46000 - 5G SA</h4>
+      <h4>{{ mobileNetwork.operator }}:{{ mobileNetwork.plmn }} - {{ mobileNetwork.mode }}</h4>
       <span class="pm-sig"><i></i><i></i><i></i><i></i><i></i><b>5G</b></span>
     </div>
     <div class="pm-ambr">SIM卡AMBR 暂无数据<span>获取</span></div>

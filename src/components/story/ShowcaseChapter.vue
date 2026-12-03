@@ -8,6 +8,7 @@ const props = defineProps<{
   playhead: Readonly<Ref<number>>
   standalone: boolean
   indexed: boolean
+  compact?: boolean
 }>()
 const sideNotes = new Set(['neighbors', 'lock', 'speed'])
 const chapterLayout = computed(() => ({
@@ -46,8 +47,10 @@ const chapterLayout = computed(() => ({
       >
         {{ item.heading }}
       </component>
-      <p class="showcase-chapter-description">{{ item.copy }}</p>
+      <p class="showcase-chapter-description">
+        {{ compact && 'compactCopy' in item ? item.compactCopy : item.copy }}
+      </p>
     </div>
-    <ShowcaseFrame :scene="item.scene" :caption="item.caption" :playhead />
+    <ShowcaseFrame :scene="item.scene" :caption="item.caption" :playhead :compact />
   </article>
 </template>

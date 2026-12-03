@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { RouterView, useRoute } from 'vue-router'
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import SiteFooter from '@/components/SiteFooter.vue'
 import SiteHeader from '@/components/SiteHeader.vue'
+import PrivacyNotice from '@/components/PrivacyNotice.vue'
 import { useAnalytics } from '@/composables/useAnalytics'
 
 const route = useRoute()
+const showcasePage = computed(() => route.name === 'home' || route.name === 'product')
 const { loadSummary, recordVisit } = useAnalytics()
 
 const privacyStorageKey = 'cpe-plus-plus-privacy-notice-v1'
@@ -65,20 +67,15 @@ onMounted(async () => {
     <a class="skip-link" href="#main-content" @click.prevent="focusMain">跳转到主要内容</a>
     <SiteHeader />
     <main id="main-content" tabindex="-1">
-      <RouterView />
+      <RouterView v-slot="{ Component }">
+        <component :is="Component">
+          <template v-if="showcasePage && privacyNoticeVisible" #privacy>
+            <PrivacyNotice class="privacy-notice-after-showcase" @choice="saveNotice" />
+          </template>
+        </component>
+      </RouterView>
     </main>
+    <PrivacyNotice v-if="!showcasePage && privacyNoticeVisible" @choice="saveNotice" />
     <SiteFooter />
-    <div v-if="privacyNoticeVisible" class="privacy-notice" role="region" aria-label="访问统计偏好">
-      <div>
-        <strong>访问统计</strong>
-        <p>
-          允许记录访问页面、来源、系统、浏览器和粗略地区，用于了解官网使用情况。安装包下载量单独统计。
-        </p>
-      </div>
-      <div class="notice-actions">
-        <button type="button" @click="saveNotice(false)">仅浏览</button
-        ><button type="button" @click="saveNotice(true)">允许统计</button>
-      </div>
-    </div>
   </div>
 </template>

@@ -36,7 +36,7 @@ const acts = (props.home ? homeGroups : productGroups).map((group) => ({
   items: chapters.filter(({ scene }) => group.scenes.includes(scene)),
 }))
 const root = ref<HTMLElement | null>(null)
-const { playheadFor, reduced, location } = useShowcaseMotion(root)
+const { playheadFor, reduced, compact, location } = useShowcaseMotion(root)
 const opening = { playhead: playheadFor('connect') }
 
 function currentLocation(hash: string) {
@@ -56,6 +56,7 @@ function currentLocation(hash: string) {
     class="showcase"
     :data-home="Boolean(home)"
     :data-reduced="reduced"
+    :data-compact="compact"
     aria-label="CPE加加产品展示"
   >
     <header id="film-connect" class="showcase-hero">
@@ -75,31 +76,40 @@ function currentLocation(hash: string) {
               height="54"
               alt=""
             />
-            <p v-else class="showcase-kicker">产品功能</p>
+            <p v-else-if="!compact" class="showcase-kicker">产品功能</p>
             <h1 v-if="home" id="home-title">CPE加加</h1>
             <h1 v-else id="product-title">连接与网络诊断</h1>
             <p v-if="home" class="showcase-subtitle">4G / 5G CPE 管理工具</p>
-            <p class="showcase-intro">
+            <p v-if="!home || !compact" class="showcase-intro">
               {{
                 home
                   ? '查看小区和信号质量，锁频后测速验证。'
-                  : '分别查看主载波和辅载波的信号。锁频后可回读设备配置，再用测速和 Ping 检查链路。'
+                  : compact
+                    ? '查看信号、锁频和测速。'
+                    : '分别查看主载波和辅载波的信号。锁频后可回读设备配置，再用测速和 Ping 检查链路。'
               }}
             </p>
             <div class="showcase-actions">
               <RouterLink class="showcase-download" to="/download"
                 ><SiteIcon name="download" :size="18" />下载 CPE加加</RouterLink
               >
-              <RouterLink v-if="home" class="showcase-text-link" to="/product">产品功能</RouterLink>
+              <RouterLink v-if="home && !compact" class="showcase-text-link" to="/product"
+                >产品功能</RouterLink
+              >
               <RouterLink
-                v-if="home"
+                v-if="home && !compact"
                 class="showcase-text-link"
                 :to="{ path: '/product', hash: '#desktop' }"
                 >桌面版</RouterLink
               >
             </div>
           </div>
-          <ShowcaseFrame scene="connect" caption="Android 连接看板" :playhead="opening.playhead" />
+          <ShowcaseFrame
+            scene="connect"
+            caption="Android 连接看板"
+            :playhead="opening.playhead"
+            :compact
+          />
         </div>
       </div>
     </header>
@@ -128,7 +138,7 @@ function currentLocation(hash: string) {
             <template v-else>{{ link.text }}</template>
           </a>
         </RouterLink>
-        <RouterLink class="showcase-index-download" to="/download"
+        <RouterLink v-if="!compact" class="showcase-index-download" to="/download"
           ><SiteIcon name="download" :size="17" />下载</RouterLink
         >
       </div>
@@ -142,13 +152,14 @@ function currentLocation(hash: string) {
         :data-act="act.id"
         :aria-labelledby="act.items.length === 1 ? 'title-' + act.items[0]!.scene : 'act-' + act.id"
       >
-        <header v-if="act.items.length > 1" class="showcase-act-heading">
+        <header v-if="act.items.length > 1" :class="compact ? 'sr-only' : 'showcase-act-heading'">
           <h2 :id="'act-' + act.id">{{ act.title }}</h2>
         </header>
         <ShowcaseChapter
           v-for="item in act.items"
           :key="item.scene"
           :item="item"
+          :compact
           :playhead="playheadFor(item.scene)"
           :standalone="act.items.length === 1"
           :indexed="!home"

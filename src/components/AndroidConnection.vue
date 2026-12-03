@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { cellFacts, finalRadio, finalPower } from './story/data'
+import { cellFacts, finalRadio, finalPower, radioCarriers } from './story/data'
 import { level, score } from './story/quality'
+import { mobileNetwork } from '@/data/radioPreview'
 
 defineProps<{ border: boolean }>()
 const emit = defineEmits<{ neighbors: []; carrier: [value: 'primary' | 'secondary'] }>()
@@ -11,14 +12,17 @@ function selectCarrier(next: boolean) {
   secondary.value = next
   emit('carrier', next ? 'secondary' : 'primary')
 }
-const values = ['N78', '636666', '221', '63587/1', '1347599', '80 MHz']
-const alternate = [-87, -12, 21, -66, 14]
 const facts = computed(() =>
-  cellFacts.map(([label, value], i) => ({ label, value: secondary.value ? values[i] : value }))
+  cellFacts
+    .map(([label, value], i) => ({
+      label,
+      value: secondary.value ? radioCarriers[1].values[i] : value,
+    }))
+    .filter(({ value }) => value)
 )
 const radio = computed(() =>
   finalRadio.map((metric, i) => {
-    const value = secondary.value ? String(alternate[i]) : metric.value
+    const value = secondary.value ? String(radioCarriers[1].rf[i]) : metric.value
     const quality = level(metric.label, Number(value))!
     return { label: metric.label, value, quality, share: score[quality] * 100 + '%' }
   })
@@ -29,7 +33,8 @@ const radio = computed(() =>
   <div class="app-stack">
     <section class="app-card connection-overview">
       <div>
-        <strong>中国移动 46000 · 5G SA</strong
+        <strong
+          >{{ mobileNetwork.operator }} {{ mobileNetwork.plmn }} · {{ mobileNetwork.mode }}</strong
         ><span class="cell-bars" aria-label="5G 信号"><i></i><i></i><i></i><i></i></span>
       </div>
       <p>SIM卡AMBR <span>暂无数据</span></p>

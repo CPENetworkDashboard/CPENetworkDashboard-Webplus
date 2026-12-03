@@ -7,7 +7,12 @@ import { span } from './quality'
 import { beats } from './tour'
 import '@/styles/spectrum-scene.css'
 
-const props = defineProps<{ scene: 'speed' | 'wifi'; progress: number; handset?: boolean }>()
+const props = defineProps<{
+  scene: 'speed' | 'wifi'
+  progress: number
+  handset?: boolean
+  compact?: boolean
+}>()
 const position = computed(() =>
   Number.isFinite(props.progress) ? Math.max(0, Math.min(1, props.progress)) : 0
 )
@@ -67,7 +72,7 @@ const levels = [-40, -60, -80] as const
         :trace-progress="trace"
         :handset="handset"
       />
-      <dl class="sp-session">
+      <dl v-if="!compact" class="sp-session">
         <div>
           <dt>总流量</dt>
           <dd>{{ sessionTraffic(second) }}</dd>
@@ -101,7 +106,15 @@ const levels = [-40, -60, -80] as const
             </li>
           </ol>
         </header>
-        <div class="sp-graph" role="img" :aria-label="band + ' GHz 信道占用，纵轴为信号强度 dBm'">
+        <div
+          class="sp-graph"
+          role="img"
+          :aria-label="
+            band +
+            ' GHz 信道占用，纵轴为信号强度 dBm' +
+            (plot.gap ? '，两段频率之间用断轴表示' : '')
+          "
+        >
           <div class="sp-strength" aria-hidden="true">
             <span
               v-for="level in levels"
@@ -134,6 +147,15 @@ const levels = [-40, -60, -80] as const
                   y2="118"
                 />
               </g>
+              <rect
+                v-if="plot.gap"
+                class="sp-axis-gap"
+                :x="plot.gap.left"
+                :width="plot.gap.width"
+                y="3"
+                height="115"
+              />
+              <path v-if="plot.gap" class="sp-axis-break" :d="plot.gap.marker" />
               <path
                 v-for="ap in plot.networks"
                 :key="ap.name"

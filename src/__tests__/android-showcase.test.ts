@@ -11,7 +11,9 @@ let frames: Map<number, FrameRequestCallback>
 let observed: Set<Element>
 let emitEntries: IntersectionObserverCallback
 let prefersReducedMotion = false
+let compactViewport = false
 let changePreference: () => void
+let changeViewport: () => void
 const disconnect = vi.fn()
 
 beforeEach(() => {
@@ -19,13 +21,15 @@ beforeEach(() => {
   frames = new Map()
   observed = new Set()
   prefersReducedMotion = false
+  compactViewport = false
   disconnect.mockClear()
-  vi.stubGlobal('matchMedia', () => ({
+  vi.stubGlobal('matchMedia', (query: string) => ({
     get matches() {
-      return prefersReducedMotion
+      return query.includes('prefers-reduced-motion') ? prefersReducedMotion : compactViewport
     },
     addEventListener(_event: string, cb: () => void) {
-      changePreference = cb
+      if (query.includes('prefers-reduced-motion')) changePreference = cb
+      else changeViewport = cb
     },
     removeEventListener() {},
   }))
@@ -160,11 +164,11 @@ describe('product presentation', () => {
     await tick(90)
     expect(opening.attributes('data-held')).toBe('true')
     expect(opening.get('.rs-cell').attributes('data-carrier')).toBe('NR SCC1')
-    expect(opening.get('.hero-cell').text()).toContain('636666')
+    expect(opening.get('.hero-cell').text()).toContain('723360')
     expect(opening.get('.hero-cell').text()).toContain('辅载波')
     expect(opening.get('.hero-rf').text()).toContain('-87')
-    expect(opening.get('.rs-ca-table [data-current=true]').text()).toContain('636666')
-    expect(opening.get('.showcase-cue [data-current=true]').text()).toBe('辅载波 N78')
+    expect(opening.get('.rs-ca-table [data-current=true]').text()).toContain('723360')
+    expect(opening.get('.showcase-cue [data-current=true]').text()).toBe('辅载波 N79')
     const completed = opening.html()
     visibility(opening.element, 0)
     visibility(opening.element, 1)
@@ -210,8 +214,35 @@ describe('product presentation', () => {
     expect(getStyle(assembly, '--rf-ink')).toBe(0)
     expect(opening.get('.hero-device .rs-cell').element).toBe(cell)
     expect(opening.get('.hero-device .rs-rf').element).toBe(rf)
-    expect(cell.textContent).toContain('N78')
+    expect(cell.textContent).toContain('N79')
     expect(rf.textContent).toContain('-87')
+  })
+
+  it('shows one representation per scene on compact screens and preserves a finished take on resize', async () => {
+    compactViewport = true
+    const page = render(true)
+    const opening = page.get('[data-preview=connect]')
+    const phone = opening.get('.android-handset').element
+    expect(page.attributes('data-compact')).toBe('true')
+    expect(page.findAll('.showcase-actions a')).toHaveLength(1)
+    expect(opening.find('.hero-panels, .hero-wires, .showcase-cue').exists()).toBe(false)
+    expect(page.get('[data-preview=lock]').find('.showcase-detail-panels').exists()).toBe(false)
+    expect(page.get('[data-preview=speed]').find('.android-handset').exists()).toBe(false)
+
+    visibility(opening.element, 1)
+    await tick(29)
+    expect(opening.find('.rs-carrier-menu').exists()).toBe(false)
+    await tick(65)
+    expect(opening.attributes('data-held')).toBe('true')
+    expect(opening.get('.rs-cell').attributes('data-carrier')).toBe('NR SCC1')
+
+    compactViewport = false
+    changeViewport()
+    await tick(2)
+    expect(page.attributes('data-compact')).toBe('false')
+    expect(opening.get('.android-handset').element).toBe(phone)
+    expect(opening.get('.hero-cell').text()).toContain('N79')
+    expect(opening.attributes('data-held')).toBe('true')
   })
 
   it('follows native scroll in both directions without replacing or pinning the chapters', async () => {

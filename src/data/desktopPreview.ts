@@ -1,3 +1,5 @@
+import { mobileNetwork } from './radioPreview'
+
 // Desktop 3.5.3: WorkstationShell, WorkstationConnectionV2, WorkstationLockV2
 // and PingTestPane at tag v3.5.3 (29b44de). All values are illustrative.
 export type DesktopScene = 'desktop-connect' | 'desktop-lock' | 'desktop-test'
@@ -18,9 +20,9 @@ export const desktopSceneTitle: Record<DesktopScene, string> = {
 }
 
 export const desktopCell = [
-  ['NR Band', 'N78', '频段'],
-  ['SSB-ARFCN', '636666', '频点'],
-  ['NR-PCI', '221', '物理小区'],
+  ['NR Band', mobileNetwork.primary.band, '频段'],
+  ['SSB-ARFCN', mobileNetwork.primary.ssbArfcn, '频点'],
+  ['NR-PCI', mobileNetwork.primary.pci, '物理小区'],
   ['gCellID', '12713469/2', '小区标识'],
   ['TAC', '1347599', '跟踪区码'],
 ] as const satisfies readonly DesktopMetric[]
@@ -38,8 +40,8 @@ export const desktopPower = [
   ['PUCCH', '-3 dBm', '上行控制功率', 1],
   ['SRS', '28 dBm', '探测功率', 0.18],
   ['PRACH', '-3 dBm', '接入功率', 1],
-  ['DL BW', '100 MHz', '下行带宽'],
-  ['UL BW', '100 MHz', '上行带宽'],
+  ['DL BW', mobileNetwork.primary.bandwidth, '下行带宽'],
+  ['UL BW', mobileNetwork.primary.bandwidth, '上行带宽'],
 ] as const satisfies readonly DesktopMetric[]
 
 export const desktopPings = [30, 21.4, 28, 20.8, 24.2, 24.7, 22.1, 22.2, 24.1, 23.5] as const

@@ -790,6 +790,24 @@ body::before,
     margin-top: 5px;
   }
 }
+@media (max-width: 640px), (max-width: 1000px) and (max-height: 500px) {
+  .privacy-notice-after-showcase {
+    position: static;
+    width: min(28rem, calc(100% - 36px));
+    margin: 1rem auto;
+    padding: 0.875rem;
+    background: var(--paper);
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .privacy-notice-after-showcase p {
+    line-height: 1.5;
+  }
+  .privacy-notice-after-showcase .notice-actions {
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+  }
+}
 /* The field diagram is attached to the handset; the carrier label follows its selected cell. */
 .launchpad {
   background:

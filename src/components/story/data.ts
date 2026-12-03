@@ -1,5 +1,6 @@
 import { level, mix, type Level } from './quality'
 import { beats } from './tour'
+import { mobileNetwork } from '@/data/radioPreview'
 
 // Tile widths inside the 410px phone frame: 336px of card content.
 export const W = { c2: 164, c3: 106.67, c4: 78 }
@@ -13,12 +14,12 @@ export const words: Record<Level, string> = {
 }
 
 export const cellFacts = [
-  ['NR Band', 'N41'],
-  ['SSB-ARFCN', '504990'],
-  ['NR-PCI', '88'],
+  ['NR Band', mobileNetwork.primary.band],
+  ['SSB-ARFCN', mobileNetwork.primary.ssbArfcn],
+  ['NR-PCI', mobileNetwork.primary.pci],
   ['gCellID', '12713469/2'],
   ['TAC', '1347599'],
-  ['BW', '100 MHz'],
+  ['BW', mobileNetwork.primary.bandwidth],
 ] as const
 
 // [label, weak start, live value]
@@ -66,7 +67,14 @@ export const radioCarriers = [
   {
     label: 'NR SCC1',
     type: 'S',
-    values: ['N78', '636666', '221', '', '', '80 MHz'],
+    values: [
+      mobileNetwork.secondary.band,
+      mobileNetwork.secondary.ssbArfcn,
+      mobileNetwork.secondary.pci,
+      '',
+      '',
+      mobileNetwork.secondary.bandwidth,
+    ],
     rf: [-87, -12, 21, -66, 14],
   },
 ] as const

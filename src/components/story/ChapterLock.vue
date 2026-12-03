@@ -2,6 +2,7 @@
 import { computed, toRef } from 'vue'
 import SiteIcon from '@/components/SiteIcon.vue'
 import { pop, span } from './quality'
+import { handsetLockBands, handsetLockNr } from '@/data/radioPreview'
 
 const props = defineProps<{ t: number; on?: boolean; mode: 'screen' | 'stage' }>()
 const t = toRef(props, 't')
@@ -9,9 +10,8 @@ const phase = computed(() => {
   const v = t.value
   return v < 0.34 ? 0 : v < 0.44 ? 1 : v < 0.54 ? 2 : v < 0.7 ? 3 : 4
 })
-const lteBands = ['B1', 'B3', 'B5', 'B7', 'B8', 'B20', 'B28', 'B38', 'B40', 'B41', 'B42', 'B43']
-const nrBands = ['N1', 'N3', 'N5', 'N7', 'N8', 'N20', 'N28', 'N38', 'N40', 'N41', 'N77', 'N78']
-const selected = computed(() => new Set(phase.value >= 1 ? ['B8', 'N78'] : ['B8']))
+const { LTE: lteBands, NR: nrBands } = handsetLockBands
+const selected = computed(() => new Set(phase.value >= 1 ? ['B8', handsetLockNr.band] : ['B8']))
 const statusBadge = computed(() =>
   phase.value === 4
     ? { cls: 'ok', text: '回读一致' }
@@ -20,7 +20,7 @@ const statusBadge = computed(() =>
       : phase.value === 2
         ? { cls: 'busy', text: '正在写入' }
         : phase.value === 1
-          ? { cls: 'ready', text: '待应用 · N78' }
+          ? { cls: 'ready', text: '待应用 · ' + handsetLockNr.band }
           : { cls: 'idle', text: '未锁定' }
 )
 const cardShow = computed(() => pop(span(t.value, 0.44, 0.56)))
@@ -56,7 +56,7 @@ const cardShow = computed(() => pop(span(t.value, 0.44, 0.56)))
           <span
             v-for="band in nrBands"
             :key="band"
-            :class="{ on: selected.has(band), locked: band === 'N78' && phase === 4 }"
+            :class="{ on: selected.has(band), locked: band === handsetLockNr.band && phase === 4 }"
             ><i v-if="selected.has(band)"></i>{{ band }}</span
           >
         </div>
@@ -83,12 +83,10 @@ const cardShow = computed(() => pop(span(t.value, 0.44, 0.56)))
         }}</span>
       </div>
       <div class="story-lock-band">
-        <strong>N78</strong>
-        <span>3.5 GHz · SA</span>
+        <strong>{{ handsetLockNr.band }}</strong>
+        <span>锁频段</span>
       </div>
-      <small>{{
-        phase === 4 ? '回读 NR bands=78，与设置一致' : '下发 NR Band 78 锁定指令并驻留'
-      }}</small>
+      <small>{{ phase === 4 ? '设备回读与设置一致' : '正在应用 NR 频段配置' }}</small>
     </div>
   </div>
 </template>

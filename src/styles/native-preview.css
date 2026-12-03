@@ -350,6 +350,9 @@
 .showcase-detail-panels {
   min-width: 0;
 }
+.showcase[data-compact='true'] .showcase-detail-stage.handset-only .showcase-detail-handset {
+  height: clamp(22rem, min(118vw, 62svh), 30rem);
+}
 @media (max-width: 740px) {
   .showcase-detail-stage.with-handset {
     grid-template-columns: minmax(0, 1fr);

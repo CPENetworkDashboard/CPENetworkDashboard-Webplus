@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { deviceStats, radioNeighbors } from '@/data/androidPreview'
+import { handsetLockBands as bandGroups, handsetLockNr, mobileNetwork } from '@/data/radioPreview'
 import SiteIcon from '../SiteIcon.vue'
 import AndroidGlyph from './AndroidGlyph.vue'
 import AndroidCarrierTable from './AndroidCarrierTable.vue'
@@ -20,6 +21,7 @@ const props = defineProps<{
   scene: 'connect' | 'links' | 'neighbors' | 'lock' | 'tests' | 'settings'
   progress: number
   panels?: boolean
+  compact?: boolean
 }>()
 
 const carrier = computed(() => showcaseCarrier(props.progress))
@@ -29,7 +31,8 @@ const currentCell = computed(() =>
     .filter(({ value }) => value)
 )
 const carrierMenu = computed(
-  () => props.progress >= beats.carrierMenu && props.progress < beats.carrierChange
+  () =>
+    !props.compact && props.progress >= beats.carrierMenu && props.progress < beats.carrierChange
 )
 const carrierFocus = computed(
   () =>
@@ -52,13 +55,9 @@ const tests = [
 ] as const
 const currentNeighbor = computed(() => Math.min(2, Math.floor(props.progress * 3)))
 const lockTabs = ['网络首选', '锁频段', '锁频点', '锁小区']
-const bandGroups = {
-  LTE: ['B1', 'B3', 'B5', 'B7', 'B8', 'B20', 'B28', 'B38', 'B40', 'B41', 'B42', 'B43'],
-  NR: ['N1', 'N3', 'N5', 'N7', 'N8', 'N20', 'N28', 'N38', 'N40', 'N41', 'N77', 'N78'],
-}
 const secondaryRole = computed(() => props.progress >= beats.androidRole)
 const selectedBand = computed(() =>
-  secondaryRole.value ? (props.progress >= beats.androidBand ? 'N78' : '') : 'B8'
+  secondaryRole.value ? (props.progress >= beats.androidBand ? handsetLockNr.band : '') : 'B8'
 )
 const applying = computed(
   () => props.progress >= beats.androidApply && props.progress < beats.androidReadback
@@ -74,7 +73,7 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
     <template v-if="scene === 'connect'">
       <section class="android-card rs-overview" :data-menu="carrierMenu">
         <header class="rs-operator">
-          <b>中国移动 46000 - 5G SA</b>
+          <b>{{ mobileNetwork.operator }} {{ mobileNetwork.plmn }} - {{ mobileNetwork.mode }}</b>
           <SiteIcon name="chevron" :size="13" />
           <div class="rs-signal">
             <AndroidGlyph name="signal" /><strong>5G+</strong><SiteIcon name="plug" :size="17" />
@@ -97,7 +96,7 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
         :data-carrier="carrier.label"
         :style="{ '--reading-focus': carrierFocus }"
       >
-        <i class="hero-wire-pin" data-wire-source="cell" aria-hidden="true"></i>
+        <i v-if="!compact" class="hero-wire-pin" data-wire-source="cell" aria-hidden="true"></i>
         <FilmTrace />
         <header class="android-card-heading">
           <h3>当前小区（{{ carrier.label }}）</h3>
@@ -123,7 +122,7 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
         class="android-card rs-rf"
         :style="{ '--reading-focus': carrierFocus, '--reading-fill': readingFill }"
       >
-        <i class="hero-wire-pin" data-wire-source="radio" aria-hidden="true"></i>
+        <i v-if="!compact" class="hero-wire-pin" data-wire-source="radio" aria-hidden="true"></i>
         <FilmTrace />
         <header class="android-card-heading">
           <h3>射频质量（{{ carrier.label }}）</h3>
@@ -181,7 +180,7 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
     </template>
 
     <template v-else-if="scene === 'neighbors'">
-      <section class="android-card rs-device">
+      <section v-if="!compact" class="android-card rs-device">
         <header class="android-card-heading"><h3>设备信息</h3></header>
         <dl class="rs-metrics rs-device-stats">
           <div
