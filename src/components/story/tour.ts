@@ -42,6 +42,14 @@ export function assemblyFrame(scene: SceneId, progress: number) {
   }
   const ink = (start: number, end: number, fade: number) =>
     (0.44 + 0.56 * trace(start, end)) * (1 - trace(end, fade))
+  const accent = (start: number, peak: number, end: number) =>
+    easeBoth(start, peak) * (1 - easeBoth(peak, end))
+  const lockFeedback = (apply: number, readback: number) => ({
+    '--apply-fill': easeBoth(apply, readback),
+    '--apply-ink': accent(apply - 0.045, apply + 0.035, readback + 0.025),
+    '--readback-in': arrive(readback, readback + 0.1),
+    '--readback-ink': accent(readback, readback + 0.028, 1),
+  })
 
   const layers = {
     '--first': arrive(0.04, 0.4),
@@ -50,6 +58,19 @@ export function assemblyFrame(scene: SceneId, progress: number) {
   }
 
   if (scene === 'connect') {
+    const change = beats.carrierChange
+    const signal = (delay: number) => {
+      const start = change - 0.014 + delay
+      const land = change + 0.116 + delay
+      return {
+        travel: trace(start, land + 0.068),
+        ink: accent(start, start + 0.035, land + 0.068),
+        land: arrive(land, land + 0.142),
+        landInk: accent(land, land + 0.038, land + 0.142),
+      }
+    }
+    const cell = signal(0)
+    const radio = signal(0.027)
     return {
       ...layers,
       '--assembly': arrive(0, 0.34),
@@ -61,28 +82,32 @@ export function assemblyFrame(scene: SceneId, progress: number) {
       '--rf-in': arrive(0.145, 0.3),
       '--dock-in': arrive(0.19, 0.34),
       '--menu-in': arrive(beats.carrierMenu, beats.carrierMenu + 0.075),
-      '--reading-ink':
-        easeBoth(beats.carrierChange - 0.038, beats.carrierChange) *
-        (1 - easeBoth(beats.carrierChange, beats.carrierChange + 0.104)),
-      '--carrier-mix': easeBoth(beats.carrierChange, beats.carrierChange + 0.15),
+      '--reading-ink': accent(change - 0.038, change, change + 0.085),
+      '--reading-shift':
+        progress < change
+          ? -easeBoth(change - 0.038, change)
+          : 1 - easeBoth(change, change + 0.085),
+      '--carrier-focus': accent(change - 0.024, change + 0.028, change + 0.23),
+      '--carrier-mix': easeBoth(change, change + 0.19),
       '--cell-trace': trace(0.065, 0.27),
       '--cell-ink': ink(0.065, 0.27, 0.425),
       '--rf-trace': trace(0.16, 0.34),
       '--rf-ink': ink(0.16, 0.34, 0.49),
-      '--signal-run': trace(beats.carrierChange - 0.025, beats.carrierChange + 0.155),
-      '--signal-ink':
-        trace(beats.carrierChange - 0.025, beats.carrierChange + 0.018) *
-        (1 - trace(beats.carrierChange + 0.115, beats.carrierChange + 0.155)),
-      '--signal-land': arrive(beats.carrierChange + 0.095, beats.carrierChange + 0.23),
-      '--signal-land-ink':
-        trace(beats.carrierChange + 0.095, beats.carrierChange + 0.135) *
-        (1 - trace(beats.carrierChange + 0.135, beats.carrierChange + 0.23)),
+      '--signal-run': cell.travel,
+      '--signal-ink': cell.ink,
+      '--signal-land': cell.land,
+      '--signal-land-ink': cell.landInk,
+      '--radio-run': radio.travel,
+      '--radio-ink': radio.ink,
+      '--radio-land': radio.land,
+      '--radio-land-ink': radio.landInk,
     }
   }
 
   if (scene.startsWith('desktop-')) {
     return {
       ...layers,
+      ...(scene === 'desktop-lock' ? lockFeedback(beats.desktopApply, beats.desktopReadback) : {}),
       '--window-in': arrive(0, 0.34),
       '--window-trace': trace(0, 0.29),
       '--window-ink': ink(0, 0.29, 0.52),
@@ -93,6 +118,7 @@ export function assemblyFrame(scene: SceneId, progress: number) {
 
   return {
     ...layers,
+    ...(scene === 'lock' ? lockFeedback(beats.androidApply, beats.androidReadback) : {}),
     '--shell-trace': trace(0, 0.27),
     '--shell-ink': ink(0, 0.27, 0.51),
   }

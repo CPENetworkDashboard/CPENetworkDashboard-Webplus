@@ -62,10 +62,6 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 .skip-link {
   position: fixed;
   top: 8px;
@@ -86,11 +82,8 @@ body {
   min-width: 320px;
   margin: 0;
   background: var(--soft);
-  font-size: 17px;
-  line-height: 1.58;
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
+  font-size: var(--site-body-size);
+  line-height: var(--site-body-line);
 }
 
 body::before {

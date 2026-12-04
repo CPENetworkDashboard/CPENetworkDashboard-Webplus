@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 import SiteIcon from './SiteIcon.vue'
 import DesktopTiles from './story/DesktopTiles.vue'
 import FilmTrace from './story/FilmTrace.vue'
@@ -40,17 +40,30 @@ const bandOptions = {
   LTE: ['B1', 'B3', 'B5', 'B7', 'B8', 'B20', 'B28', 'B32', 'B38', 'B40', 'B41', 'B42', 'B43'],
   NR: handsetLockBands.NR,
 }
-const pingSamples = computed(() =>
-  Math.min(
-    desktopPings.length,
-    Math.floor(span(frame.value, 0.07, beats.pingLast) * desktopPings.length)
-  )
-)
-const pingPoints = desktopPings.map((ms, i) => ({ x: 10 + i * 53, y: 92 - (ms - 20) * 6.8 }))
+const sampleGap = (beats.pingLast - beats.pingFirst) / (desktopPings.length - 1)
+const pingPoints = desktopPings.map((ms, i) => ({
+  at: i === desktopPings.length - 1 ? beats.pingLast : beats.pingFirst + i * sampleGap,
+  x: 10 + i * 53,
+  y: 92 - (ms - 20) * 6.8,
+}))
+const pingClip = useId()
+const pingPath = pingPoints.map(({ x, y }, i) => (i ? 'L' : 'M') + x + ',' + y).join(' ')
+const pingSamples = computed(() => pingPoints.filter(({ at }) => frame.value >= at).length)
 const visiblePing = computed(() => pingPoints.slice(0, pingSamples.value))
-const pingPath = computed(() =>
-  visiblePing.value.map(({ x, y }, i) => (i ? 'L' : 'M') + x + ',' + y).join(' ')
-)
+const pingRunning = computed(() => frame.value >= beats.pingFirst && frame.value < beats.pingLast)
+const pingFinished = computed(() => frame.value >= beats.pingLast)
+// Reveal only the just-recorded segment. Sample count and aggregates never interpolate.
+const pingDraw = computed(() => {
+  const last = pingPoints[pingSamples.value - 1]
+  if (!last) return { width: 0, pointIn: 0 }
+  const previous = pingPoints[pingSamples.value - 2]
+  if (!previous) return { width: last.x, pointIn: 1 }
+  const travel = span(frame.value, last.at, last.at + sampleGap * 0.64)
+  return {
+    width: previous.x + (last.x - previous.x) * travel,
+    pointIn: span(travel, 0.82, 1),
+  }
+})
 const pingResults = computed<DesktopMetric[]>(() => {
   const samples = desktopPings.slice(0, pingSamples.value)
   const display = (ms: number) => (samples.length ? ms.toFixed(1) + ' ms' : '—')
@@ -184,7 +197,7 @@ const descriptions: Record<DesktopScene, string> = {
                 <div class="reel-segments"><b>锁频段</b><span>锁ARFCN</span><span>锁PCI</span></div>
                 <div class="reel-actions">
                   <span>读取</span
-                  ><span class="reel-primary" :data-writing="writing">{{
+                  ><span class="reel-primary reel-apply" :data-writing="writing">{{
                     writing ? '应用中' : '应用'
                   }}</span
                   ><span class="reel-destructive">解除</span>
@@ -192,11 +205,8 @@ const descriptions: Record<DesktopScene, string> = {
               </section>
             </div>
             <div class="reel-pair reel-state" :data-readback="readback" :data-writing="writing">
-              <DesktopTiles title="当前状态" :metrics="lockStatus" /><DesktopTiles
-                title="频段能力"
-                :metrics="capabilities"
-                :columns="2"
-              />
+              <DesktopTiles title="当前状态" :metrics="lockStatus"><FilmTrace /></DesktopTiles
+              ><DesktopTiles title="频段能力" :metrics="capabilities" :columns="2" />
             </div>
             <section class="reel-pane reel-band-panel">
               <FilmTrace />
@@ -228,7 +238,7 @@ const descriptions: Record<DesktopScene, string> = {
               <FilmTrace />
               <header class="reel-pane-heading">
                 <strong>Ping测试</strong
-                ><span>{{ frame === 1 ? '测试完成' : pingSamples ? '测试中' : '就绪' }}</span>
+                ><span>{{ pingFinished ? '测试完成' : pingRunning ? '测试中' : '就绪' }}</span>
               </header>
               <div class="reel-target"><span>目标地址</span><b>www.bilibili.com</b></div>
               <div class="reel-presets">
@@ -239,24 +249,34 @@ const descriptions: Record<DesktopScene, string> = {
                   >{{ target }}</span
                 >
               </div>
-              <div class="reel-slider"><span>次数</span><b>10</b><i></i></div>
+              <div class="reel-slider">
+                <span>次数</span><b>{{ desktopPings.length }}</b
+                ><i></i>
+              </div>
               <div class="reel-actions">
                 <span class="reel-primary"
-                  ><SiteIcon :name="frame < 1 && pingSamples ? 'stop' : 'play'" :size="12" />{{
-                    frame < 1 && pingSamples ? '停止Ping' : '开始Ping'
+                  ><SiteIcon :name="pingRunning ? 'stop' : 'play'" :size="12" />{{
+                    pingRunning ? '停止Ping' : '开始Ping'
                   }}</span
                 ><span><SiteIcon name="play" :size="12" />一键Ping全部</span>
               </div>
               <div class="reel-chart">
-                <strong>Ping 延迟采样</strong><span>{{ pingSamples }} / 10</span
+                <strong>Ping 延迟采样</strong
+                ><span>{{ pingSamples }} / {{ desktopPings.length }}</span
                 ><svg viewBox="0 0 500 100" preserveAspectRatio="none">
+                  <defs>
+                    <clipPath :id="pingClip">
+                      <rect :width="pingDraw.width" height="100" />
+                    </clipPath>
+                  </defs>
                   <path class="reel-guides" d="M0 17H500 M0 51H500 M0 85H500" />
-                  <path class="reel-trace" :d="pingPath" />
+                  <path class="reel-trace" :d="pingPath" :clip-path="'url(#' + pingClip + ')'" />
                   <circle
                     v-for="({ x, y }, index) in visiblePing"
                     :key="x"
                     class="reel-chart-point"
                     :data-latest="index === visiblePing.length - 1"
+                    :opacity="index === visiblePing.length - 1 ? pingDraw.pointIn : 1"
                     :cx="x"
                     :cy="y"
                     r="2.8"

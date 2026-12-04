@@ -21,9 +21,13 @@
 }
 .hero-wires [data-wire='cell'] {
   --wire-in: var(--first, 1);
+  --wire-run: var(--signal-run);
+  --wire-ink: var(--signal-ink);
 }
 .hero-wires [data-wire='radio'] {
   --wire-in: var(--second, 1);
+  --wire-run: var(--radio-run);
+  --wire-ink: var(--radio-ink);
 }
 .hero-wire-base,
 .hero-wire-pulse {
@@ -33,14 +37,16 @@
 .hero-wire-base {
   stroke: var(--panel-leader);
   stroke-width: 1;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: calc(1 - var(--wire-in));
   opacity: calc(var(--wire-in) * 0.63);
 }
 .hero-wire-pulse {
   stroke: var(--panel-accent);
   stroke-width: 1.65;
   stroke-dasharray: 0.23 1;
-  stroke-dashoffset: calc(0.25 - 1.25 * var(--signal-run));
-  opacity: var(--signal-ink);
+  stroke-dashoffset: calc(0.23 - 1.23 * var(--wire-run));
+  opacity: var(--wire-ink);
 }
 .hero-wire-pin {
   position: absolute;
@@ -54,6 +60,12 @@
 }
 .hero-wire-pin[data-wire-target] {
   inset-inline-start: 0;
+  --wire-land: var(--signal-land, 0);
+  --wire-land-ink: var(--signal-land-ink, 0);
+}
+.hero-wire-pin[data-wire-target='radio'] {
+  --wire-land: var(--radio-land, 0);
+  --wire-land-ink: var(--radio-land-ink, 0);
 }
 .hero-wire-pin[data-wire-target]::after {
   position: absolute;
@@ -73,8 +85,8 @@
   height: 10px;
   border: 1px solid var(--panel-accent);
   border-radius: 50%;
-  opacity: var(--signal-land-ink, 0);
-  transform: scale(calc(0.42 + 0.88 * var(--signal-land, 0)));
+  opacity: var(--wire-land-ink);
+  transform: scale(calc(0.42 + 0.88 * var(--wire-land)));
   content: '';
 }
 .film-trace {
@@ -149,6 +161,16 @@
   --trace-ink: var(--work-ink);
   position: relative;
 }
+.film-desktop-assembly .reel-state > .reel-pane:first-child {
+  position: relative;
+  --trace-color: var(--reel-green);
+  --trace-radius: 10px;
+  --trace-length: var(--readback-in);
+  --trace-ink: var(--readback-ink);
+}
+.rs-lock-result[data-applied='true'] {
+  color: var(--android-strong);
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .showcase[data-reduced='false'] .film-trace {
@@ -201,9 +223,32 @@
     transform: translateY(calc(-5px * (1 - var(--menu-in, 1))));
   }
   .showcase[data-reduced='false'] .hero-device :is(.rs-cell, .rs-rf) dd,
-  .showcase[data-reduced='false'] .hero-reading b {
-    opacity: calc(1 - 0.28 * var(--reading-ink, 0));
-    transform: translateY(calc(3px * var(--reading-ink, 0)));
+  .showcase[data-reduced='false'] :is(.hero-reading b, .hero-metrics dd) {
+    opacity: calc(1 - 0.3 * var(--reading-ink, 0));
+    transform: translateY(calc(3px * var(--reading-shift, 0)));
+  }
+  .showcase[data-reduced='false'] :is(.rs-apply, .reel-apply) {
+    position: relative;
+    overflow: clip;
+  }
+  .showcase[data-reduced='false'] :is(.rs-apply, .reel-apply)::after {
+    position: absolute;
+    inset: auto 0.38em 0.26em;
+    block-size: 2px;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: calc(0.74 * var(--apply-ink, 0));
+    transform: scaleX(var(--apply-fill, 0));
+    transform-origin: left;
+    content: '';
+  }
+  .showcase[data-reduced='false']
+    :is(
+      .rs-lock-result[data-applied='true'],
+      .reel-state[data-readback='true'] > .reel-pane:first-child dd
+    ) {
+    opacity: calc(0.7 + 0.3 * var(--readback-in, 1));
+    transform: translateY(calc(3px * (1 - var(--readback-in, 1))));
   }
   .showcase[data-reduced='false'] .film-desktop-assembly .reel-titlebar {
     opacity: calc(0.35 + 0.65 * var(--window-in, 1));

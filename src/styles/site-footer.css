@@ -14,7 +14,7 @@
   margin: 0.625rem 0 0;
   color: var(--muted);
   font-size: var(--site-meta-size);
-  line-height: 1.55;
+  line-height: var(--site-body-line);
 }
 .site-footer-brand {
   display: inline-flex;
@@ -24,7 +24,7 @@
   min-height: var(--site-control-size);
   color: var(--ink);
   font-size: 1.125rem;
-  font-weight: 650;
+  font-weight: var(--site-heading-weight);
 }
 .site-footer-brand img {
   flex: none;
@@ -66,8 +66,8 @@
   padding-block-start: 0.875rem;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 0.8125rem;
-  line-height: 1.45;
+  font-size: var(--site-meta-size);
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 .site-footer-legal {

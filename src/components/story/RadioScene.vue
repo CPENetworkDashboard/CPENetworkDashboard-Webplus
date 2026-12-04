@@ -34,16 +34,17 @@ const carrierMenu = computed(
   () =>
     !props.compact && props.progress >= beats.carrierMenu && props.progress < beats.carrierChange
 )
-const carrierFocus = computed(
-  () =>
-    span(props.progress, beats.carrierChange - 0.035, beats.carrierChange + 0.035) *
-    (1 - span(props.progress, beats.carrierChange + 0.035, 0.9))
-)
 const readings = computed(() =>
   finalRadio.map(({ label }, index) => {
     const value = carrier.value.rf[index]!
-    const quality = level(label, value)!
-    return { label, value, quality, fill: score[quality] }
+    const levels = carriers.map((item) => level(label, item.rf[index]!)!)
+    return {
+      label,
+      value,
+      quality: level(label, value),
+      from: score[levels[0]!],
+      to: score[levels[1]!],
+    }
   })
 )
 const tests = [
@@ -91,11 +92,7 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
           </li>
         </ul>
       </section>
-      <section
-        class="android-card rs-cell"
-        :data-carrier="carrier.label"
-        :style="{ '--reading-focus': carrierFocus }"
-      >
+      <section class="android-card rs-cell" :data-carrier="carrier.label">
         <i v-if="!compact" class="hero-wire-pin" data-wire-source="cell" aria-hidden="true"></i>
         <FilmTrace />
         <header class="android-card-heading">
@@ -108,7 +105,7 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
           </div>
         </dl>
       </section>
-      <section class="android-card rs-connect-ca" :style="{ '--reading-focus': carrierFocus }">
+      <section class="android-card rs-connect-ca">
         <header class="android-card-heading">
           <div>
             <h3>载波聚合</h3>
@@ -118,10 +115,7 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
         </header>
         <AndroidCarrierTable :selected="carrier.label" />
       </section>
-      <section
-        class="android-card rs-rf"
-        :style="{ '--reading-focus': carrierFocus, '--reading-fill': readingFill }"
-      >
+      <section class="android-card rs-rf" :style="{ '--reading-fill': readingFill }">
         <i v-if="!compact" class="hero-wire-pin" data-wire-source="radio" aria-hidden="true"></i>
         <FilmTrace />
         <header class="android-card-heading">
@@ -131,7 +125,7 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
           <div v-for="metric in readings" :key="metric.label" :data-quality="metric.quality">
             <dt>{{ metric.label }}</dt>
             <dd :key="metric.value">{{ metric.value }}</dd>
-            <i :style="{ '--strength': metric.fill }"></i>
+            <i :style="{ '--strength-from': metric.from, '--strength-to': metric.to }"></i>
           </div>
         </dl>
       </section>
@@ -259,10 +253,10 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
         </section>
       </section>
       <div v-if="!panels" class="rs-lock-actions">
-        <span :data-applying="applying">{{ applying ? '处理中' : '应用' }}</span
+        <span class="rs-apply" :data-applying="applying">{{ applying ? '处理中' : '应用' }}</span
         ><span>清空</span>
       </div>
-      <p v-if="panels || applied" class="rs-lock-result" :data-applied="applied">
+      <p v-if="panels || applying || applied" class="rs-lock-result" :data-applied="applied">
         <SiteIcon :name="applied ? 'check' : 'lock'" :size="14" />
         {{ applied ? '锁频段 成功' : applying ? '处理中' : '频段配置' }}
       </p>

@@ -111,8 +111,15 @@ const stateLabel: Record<string, string> = {
         <h1 id="status-title">服务状态</h1>
         <p>查看官网和应用内更新是否可用。系统每 5 分钟检查一次。</p>
       </div>
-      <button type="button" class="st-refresh" :disabled="checking" @click="refresh">
-        <SiteIcon name="refresh" :size="16" />{{ checking && !pendingDays ? '刷新中…' : '刷新' }}
+      <button
+        type="button"
+        class="st-refresh"
+        :disabled="checking"
+        :data-refreshing="checking && !pendingDays"
+        @click="refresh"
+      >
+        <SiteIcon name="refresh" :size="16" />
+        <span>{{ checking && !pendingDays ? '刷新中…' : '刷新' }}</span>
       </button>
     </header>
 
@@ -145,7 +152,15 @@ const stateLabel: Record<string, string> = {
             }}
           </p>
         </div>
-        <div class="site-segments st-periods" role="group" aria-label="选择历史时间范围">
+        <div
+          class="site-segments st-periods"
+          :style="{
+            '--segment-count': periods.length,
+            '--segment-position': periods.indexOf(days),
+          }"
+          role="group"
+          aria-label="选择历史时间范围"
+        >
           <button
             v-for="period in periods"
             :key="period"
@@ -194,6 +209,7 @@ const stateLabel: Record<string, string> = {
             </div>
             <div
               v-if="daily.length"
+              :key="days"
               class="st-days"
               :data-days="days"
               role="img"

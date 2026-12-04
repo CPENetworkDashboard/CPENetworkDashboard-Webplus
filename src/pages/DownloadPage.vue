@@ -119,7 +119,15 @@ const versionRows = computed(() =>
 
     <div class="sp-package-toolbar">
       <h2>安装包</h2>
-      <div class="site-segments sp-filters" role="group" aria-label="按设备系统筛选安装包">
+      <div
+        class="site-segments sp-filters"
+        :style="{
+          '--segment-count': filters.length,
+          '--segment-position': filters.indexOf(activeFilter),
+        }"
+        role="group"
+        aria-label="按设备系统筛选安装包"
+      >
         <button
           v-for="filter in filters"
           :key="filter"

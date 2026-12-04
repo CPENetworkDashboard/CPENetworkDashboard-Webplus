@@ -20,8 +20,6 @@
   font-style: normal;
   font-weight: 150 700;
   font-display: swap;
-  /* Keep digits tabular even inside components that reset variants with the font shorthand. */
-  font-feature-settings: 'tnum';
 }
 
 :root {
@@ -32,16 +30,41 @@
   font-family: var(--font-sans);
   font-optical-sizing: auto;
   font-variant-numeric: tabular-nums;
-  --site-title-size: clamp(2.25rem, 2rem + 1.85vw, 3.625rem);
-  --site-title-weight: 645;
-  --site-title-line: 1.13;
-  --site-title-spacing: -0.036em;
+  --site-hero-size: clamp(2.75rem, 2.06rem + 3.85vw, 5.5rem);
+  --site-hero-weight: 670;
+  --site-title-size: clamp(2.25rem, 1.8rem + 2.4vw, 3.875rem);
+  --site-title-weight: 650;
+  --site-title-line: 1.14;
+  --site-title-spacing: -0.025em;
+  --site-heading-size: clamp(1.375rem, 1.12rem + 1.14vw, 2rem);
+  --site-heading-weight: 635;
+  --site-heading-line: 1.27;
+  --site-heading-spacing: -0.018em;
   --site-body-size: 1rem;
+  --site-body-line: 1.68;
+  --site-lead-size: clamp(1rem, 0.94rem + 0.36vw, 1.1875rem);
   --site-meta-size: 0.875rem;
+  --site-control-weight: 600;
   --site-control-size: 2.75rem;
   --site-page-inset: clamp(2rem, 5.3vw, 4.75rem);
   --site-page-bottom: clamp(2.5rem, 6vw, 5.5rem);
   --site-panel-inset: clamp(0.875rem, 2.65vw, 1.75rem);
+}
+
+/* Prose breathes normally; live numbers use stable columns wherever they change. */
+:where(h1, h2, h3, .showcase-intro, .showcase-subtitle, .showcase-chapter-description) {
+  font-variant-numeric: proportional-nums;
+}
+:where(
+  .st-count,
+  .st-summary strong,
+  .hero-reading,
+  .hero-metrics,
+  .pm-speed-headline,
+  .reel-tiles,
+  .download-progress
+) {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Native controls and code elements can otherwise use a user-agent font. */

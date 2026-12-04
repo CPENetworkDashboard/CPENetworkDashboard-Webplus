@@ -2,7 +2,9 @@ import { mount, flushPromises, RouterLinkStub, type VueWrapper } from '@vue/test
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { routeLocationKey } from 'vue-router'
 import AndroidShowcase from '@/components/AndroidShowcase.vue'
+import ProductExplorer from '@/components/ProductExplorer.vue'
 import { chapters, linkedScene } from '@/components/story/film'
+import { beats } from '@/components/story/tour'
 
 let view: VueWrapper | undefined
 let clock = 0
@@ -319,6 +321,35 @@ describe('product presentation', () => {
     await tick(60)
     expect(lock.attributes('data-held')).toBe('true')
     expect(cue().text()).toBe('应用与回读')
+  })
+
+  it('draws only recorded Ping samples, including after a complete take', async () => {
+    const ping = mount(ProductExplorer, { props: { scene: 'desktop-test', progress: 0 } })
+    try {
+      const width = () => Number(ping.get('.reel-chart defs rect').attributes('width'))
+      const count = () => ping.findAll('.reel-chart-point').length
+      expect(width()).toBe(0)
+      expect(count()).toBe(0)
+      expect(ping.get('.reel-result-tiles').text()).toContain('0/0')
+
+      await ping.setProps({ progress: beats.pingFirst })
+      expect(count()).toBe(1)
+      expect(ping.get('.reel-result-tiles').text()).toContain('30.0 ms')
+      expect(width()).toBe(10)
+
+      await ping.setProps({ progress: 0.245 })
+      expect(count()).toBe(2)
+      expect(width()).toBeGreaterThan(10)
+      expect(width()).toBeLessThan(63)
+      expect(ping.get('.reel-result-tiles').text()).toContain('21.4 ms')
+
+      await ping.setProps({ progress: 1 })
+      expect(count()).toBe(10)
+      expect(width()).toBe(487)
+      expect(ping.get('.reel-result-tiles').text()).toContain('10/10')
+    } finally {
+      ping.unmount()
+    }
   })
 
   it('keeps the phone and enlarged speed traces in sync without shifting their axes', async () => {

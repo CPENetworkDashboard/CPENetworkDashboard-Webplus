@@ -11,7 +11,7 @@ const wires = ['cell', 'radio'] as const
     focusable="false"
   >
     <g v-for="wire in wires" :key="wire" :data-wire="wire">
-      <path class="hero-wire-base" />
+      <path class="hero-wire-base" pathLength="1" />
       <path class="hero-wire-pulse" pathLength="1" />
     </g>
   </svg>

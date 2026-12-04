@@ -27,13 +27,16 @@
 .st-head p {
   margin: 10px 0 0;
   color: var(--muted);
-  font-size: var(--site-body-size);
+  font-size: var(--site-lead-size);
+  line-height: var(--site-body-line);
 }
 .st-refresh {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: var(--site-control-size);
+  min-inline-size: 7.125rem;
+  justify-content: center;
   padding: 0 16px;
   border: 1px solid var(--line-strong);
   border-radius: var(--site-control-radius);
@@ -50,6 +53,9 @@
 .st-refresh:disabled {
   opacity: 0.6;
   cursor: default;
+}
+.st-refresh svg {
+  flex: none;
 }
 .st-banner {
   --tone: var(--muted);
@@ -84,12 +90,13 @@
 .st-banner h2 {
   margin: 0;
   font-size: clamp(1.08rem, 2.8vw, 1.38rem);
-  font-weight: 650;
+  font-weight: var(--site-heading-weight);
+  line-height: var(--site-heading-line);
 }
 .st-banner p {
   margin: 4px 0 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--site-meta-size);
 }
 .st-count {
   margin-left: auto;
@@ -118,10 +125,10 @@
 }
 .st-history-head h2 {
   margin: 0;
-  font-size: clamp(1.5rem, 1.25rem + 0.85vw, 2rem);
-  font-weight: 645;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  font-size: var(--site-heading-size);
+  font-weight: var(--site-heading-weight);
+  line-height: var(--site-heading-line);
+  letter-spacing: var(--site-heading-spacing);
 }
 .st-history-head p {
   margin: 0.4rem 0 0;
@@ -179,8 +186,9 @@
 }
 .st-name h3 {
   margin: 0;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 1.0625rem;
+  font-weight: var(--site-control-weight);
+  line-height: 1.32;
 }
 .st-name p {
   margin: 2px 0 0;
@@ -294,6 +302,7 @@
 }
 .st-legend {
   display: flex;
+  flex-wrap: wrap;
   gap: 18px;
   margin: 18px 0 0;
   color: var(--muted);
@@ -329,10 +338,12 @@
   }
   .st-days {
     gap: 2px;
+    min-block-size: calc(3 * 0.65rem + 4px);
+    align-content: center;
   }
   .st-days[data-days='90'] {
     grid-template-columns: repeat(30, minmax(0, 1fr));
-    grid-auto-rows: 0.72rem;
+    grid-auto-rows: 0.65rem;
   }
   .st-axis {
     grid-template-columns: 1fr 1fr;
@@ -348,5 +359,27 @@
   .st-summary > div + div {
     border-inline-start: 0;
     border-block-start: 1px solid var(--line);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .st-refresh[data-refreshing='true'] svg {
+    animation: st-refresh-turn 900ms linear infinite;
+  }
+  .st-days {
+    animation: st-history-in var(--motion-panel) ease-out both;
+  }
+}
+@keyframes st-refresh-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes st-history-in {
+  from {
+    opacity: 0.52;
+  }
+  to {
+    opacity: 1;
   }
 }

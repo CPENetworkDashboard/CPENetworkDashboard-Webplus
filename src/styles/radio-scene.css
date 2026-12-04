@@ -124,7 +124,7 @@
   inset: 0;
   border: 1px solid #9cc8ff80;
   border-radius: inherit;
-  opacity: var(--reading-focus, 0);
+  opacity: var(--carrier-focus, 0);
   pointer-events: none;
   content: '';
 }
@@ -140,7 +140,12 @@
   inset: auto 9% 2px;
   height: 2px;
   border-radius: 999px;
-  transform: scaleX(calc(var(--strength) * var(--reading-fill, 1)));
+  transform: scaleX(
+    calc(
+      (var(--strength-from) + (var(--strength-to) - var(--strength-from)) * var(--carrier-mix, 1)) *
+        var(--reading-fill, 1)
+    )
+  );
   transform-origin: left;
   background: var(--reading-color, var(--android-accent));
 }

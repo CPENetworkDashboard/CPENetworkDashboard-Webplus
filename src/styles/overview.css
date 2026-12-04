@@ -45,7 +45,7 @@
   min-height: var(--site-control-size);
   border-radius: var(--site-control-radius);
   font-size: 0.9375rem;
-  font-weight: 610;
+  font-weight: var(--site-control-weight);
   line-height: 1.3;
   letter-spacing: 0.005em;
   white-space: nowrap;
@@ -93,6 +93,10 @@
   --site-edge-shadow: 0 5px 12px -8px #1f355655;
   --site-surface-shadow: 0 14px 28px -25px #1f355667;
   --site-press-ease: cubic-bezier(0.2, 0.75, 0.2, 1);
+  --motion-settle: cubic-bezier(0.16, 0.78, 0.26, 1);
+  --motion-touch: 100ms;
+  --motion-control: 180ms;
+  --motion-panel: 260ms;
 }
 :root[data-theme='dark'] {
   --ink: #eef3f9;
@@ -139,23 +143,39 @@ body::before,
   color: var(--accent);
 }
 .site-segments {
-  display: flex;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(var(--segment-count, 4), minmax(0, 1fr));
   width: fit-content;
   max-width: 100%;
-  gap: 3px;
-  padding: 3px;
+  padding: 0.25rem;
   border: 1px solid var(--line);
   border-radius: calc(var(--site-control-radius) + 3px);
   background: var(--site-control-fill);
 }
+.site-segments::before {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0.25rem;
+  inset-inline-start: 0.25rem;
+  inline-size: calc((100% - 0.5rem) / var(--segment-count, 4));
+  border: 1px solid var(--line);
+  border-radius: var(--site-control-radius);
+  background: var(--paper);
+  box-shadow: 0 1px 2px #0c172014;
+  transform: translateX(calc(100% * var(--segment-position, 0)));
+  pointer-events: none;
+  content: '';
+}
 .site-segments > button {
   min-height: var(--site-control-size);
-  padding: 0.25rem 0.875rem;
+  padding: 0.25rem 0.75rem;
   border: 1px solid transparent;
   border-radius: var(--site-control-radius);
   color: var(--muted);
   font-size: var(--site-meta-size);
-  font-weight: 625;
+  font-weight: var(--site-control-weight);
   line-height: 1.3;
   cursor: pointer;
 }
@@ -163,9 +183,6 @@ body::before,
   color: var(--ink);
 }
 .site-segments > button[aria-pressed='true'] {
-  border-color: var(--line);
-  background: var(--paper);
-  box-shadow: 0 1px 2px #0c172014;
   color: var(--accent);
 }
 .site-segments > button[aria-disabled='true'] {
@@ -181,23 +198,35 @@ body::before,
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .site-segments::before {
+    transition: transform var(--motion-panel) var(--motion-settle);
+  }
   .topbar :is(.theme-toggle, .mobile-menu-toggle, .nav-links a),
   .site-segments > button,
   .site-shell :is(.sp-package .action, .st-refresh, .privacy-notice button, .showcase-download) {
     transition:
-      transform 160ms var(--site-press-ease),
-      background-color 140ms ease-out,
-      color 140ms ease-out;
+      transform var(--motion-control) var(--site-press-ease),
+      background-color var(--motion-control) ease-out,
+      color var(--motion-control) ease-out;
   }
   .topbar :is(.theme-toggle, .mobile-menu-toggle, .nav-links a):active,
   .site-segments > button:not([aria-disabled='true']):active,
   .site-shell
     :is(.sp-package .action, .st-refresh, .privacy-notice button, .showcase-download):active {
-    transform: scale(0.97);
-    transition-duration: 75ms;
+    transform: scale(0.98);
+    transition-duration: var(--motion-touch);
   }
   .mobile-menu-toggle svg {
-    transition: opacity 145ms ease-out;
+    transition: opacity var(--motion-control) ease-out;
+  }
+}
+
+@media (forced-colors: active) {
+  .site-segments::before {
+    display: none;
+  }
+  .site-segments > button[aria-pressed='true'] {
+    border-color: Highlight;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -718,11 +747,11 @@ body::before,
 @media (max-width: 720px) and (prefers-reduced-motion: no-preference) {
   .nav-links {
     transform-origin: calc(100% - 1.375rem) 0;
-    transform: translateY(-4px) scale(0.985);
+    transform: translateY(-5px) scale(0.987);
     transition:
-      transform 175ms var(--site-press-ease),
-      opacity 145ms ease-out,
-      visibility 0s linear 175ms;
+      transform var(--motion-panel) var(--motion-settle),
+      opacity var(--motion-control) ease-out,
+      visibility 0s linear var(--motion-panel);
   }
   .nav-links.is-open {
     transform: none;

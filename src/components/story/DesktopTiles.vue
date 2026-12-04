@@ -9,6 +9,7 @@ defineProps<{ title?: string; metrics: readonly DesktopMetric[]; columns?: numbe
     :is="title ? 'section' : 'div'"
     :class="title ? 'reel-pane reel-metric-pane' : 'reel-result-tiles'"
   >
+    <slot />
     <header v-if="title" class="reel-pane-heading">
       <strong>{{ title }}</strong
       ><span>{{ metrics.length }} 项</span>

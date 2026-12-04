@@ -77,7 +77,7 @@ function currentLocation(hash: string) {
               alt=""
             />
             <p v-else-if="!compact" class="showcase-kicker">产品功能</p>
-            <h1 v-if="home" id="home-title">CPE加加</h1>
+            <h1 v-if="home" id="home-title"><span class="showcase-wordmark">CPE</span>加加</h1>
             <h1 v-else id="product-title">连接与网络诊断</h1>
             <p v-if="home" class="showcase-subtitle">4G / 5G CPE 管理工具</p>
             <p v-if="!home || !compact" class="showcase-intro">
