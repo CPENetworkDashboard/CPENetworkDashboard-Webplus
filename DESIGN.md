@@ -17,11 +17,11 @@
 
 前两份 skill 存放在工作区的 `../cpe-web-design-skills/`；apple-design 和 animation-performance 使用下列固定版本的原文。
 
-| Skill                 | 来源                                                                                         | 用途                                         |
-| --------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| frontend-design       | [Anthropic](https://github.com/anthropics/skills/tree/main/skills/frontend-design)           | 有产品依据的构图、排版、文案与去模板化检查   |
-| web-design-guidelines | [Vercel](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines) | 焦点、触控目标、语义控件、加载与失败状态审查 |
-| apple-design | [Emil Kowalski](https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/skills/apple-design/SKILL.md) | 导航材质、字号层级、可打断的动作和系统辅助设置 |
+| Skill                 | 来源                                                                                                                                        | 用途                                                       |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| frontend-design       | [Anthropic](https://github.com/anthropics/skills/tree/main/skills/frontend-design)                                                          | 有产品依据的构图、排版、文案与去模板化检查                 |
+| web-design-guidelines | [Vercel](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines)                                                | 焦点、触控目标、语义控件、加载与失败状态审查               |
+| apple-design          | [Emil Kowalski](https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/skills/apple-design/SKILL.md)          | 导航材质、字号层级、可打断的动作和系统辅助设置             |
 | animation-performance | [Emil Kowalski](https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/skills/animation-performance/SKILL.md) | 保持舞台尺寸，优先使用变换和透明度，仅在绘制轮廓时更新描边 |
 
 同时参考 [Chrome Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance) 的动效与无障碍指导。项目沿用 Vue 3，未引入只适用于 React 的组件技能。
@@ -61,4 +61,4 @@
 状态：最近一次检查 → 30/90 天可用率和覆盖率 → 各服务每日记录
 ```
 
-首页的「One more thing.」是预告，不进入安装包列表。滚动到预告时，苹果图标只出现一次轻微入场；开启减少动态效果时直接显示。页脚版权行共用同一布局，仅 cpe.plus 读取其站点备案号并链接至工信部备案网站。
+首页的「One more thing.」是下载区末尾的一行小预告，使用页面底色和普通文字，不占独立章节。下载页的 iPhone 和 iPad 预告链接仍指向该位置。页脚版权行共用同一布局，仅 cpe.plus 读取其站点备案号并链接至工信部备案网站。

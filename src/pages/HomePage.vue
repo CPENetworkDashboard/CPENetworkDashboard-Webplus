@@ -14,15 +14,17 @@ import StartHere from '@/components/StartHere.vue'
       </template>
     </AndroidShowcase>
     <section class="home-next content-width" aria-labelledby="home-next-title">
-      <div>
-        <h2 id="home-next-title">开始使用 CPE加加</h2>
-        <p>Android、macOS 和 Windows 版本均可下载。</p>
+      <div class="home-next-row">
+        <div>
+          <h2 id="home-next-title">开始使用 CPE加加</h2>
+          <p class="home-next-intro">Android、macOS 和 Windows 版本均可下载。</p>
+        </div>
+        <div class="home-next-links">
+          <RouterLink class="action primary" to="/download">下载 CPE加加</RouterLink>
+          <RouterLink class="home-next-more" to="/product">查看完整功能</RouterLink>
+        </div>
       </div>
-      <div class="home-next-links">
-        <RouterLink class="action primary" to="/download">下载 CPE加加</RouterLink>
-        <RouterLink class="home-next-more" to="/product">查看完整功能</RouterLink>
-      </div>
+      <AppleTeaser />
     </section>
-    <AppleTeaser />
   </div>
 </template>
