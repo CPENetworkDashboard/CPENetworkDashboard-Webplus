@@ -1,0 +1,94 @@
+.apple-teaser {
+  --teaser-ink: #f3f6fc;
+  --teaser-muted: #bac9df;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(0.75rem, 1.8vw, 1.375rem);
+  min-block-size: clamp(16rem, 31vw, 25rem);
+  padding: clamp(2rem, 4.8vw, 4rem) 1rem;
+  overflow: clip;
+  border: 1px solid #344760;
+  border-radius: clamp(1.125rem, 2.8vw, 2rem);
+  background: #101b2b;
+  color: var(--teaser-ink);
+  text-align: center;
+}
+.apple-teaser::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 62%, #334b6b 0%, #1a2c45 36%, transparent 73%);
+  content: '';
+  pointer-events: none;
+}
+.apple-teaser:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.apple-teaser h2 {
+  margin: 0;
+  font-size: clamp(1.9rem, 1.3rem + 2.75vw, 3.75rem);
+  font-weight: 640;
+  letter-spacing: -0.041em;
+  line-height: 1.08;
+}
+.apple-teaser-mark {
+  display: grid;
+  place-items: center;
+  inline-size: clamp(5rem, 9.4vw, 7.5rem);
+  aspect-ratio: 1;
+}
+.apple-teaser-mark svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  fill: currentColor;
+  stroke: none;
+  filter: drop-shadow(0 9px 17px #070f2070);
+}
+.apple-teaser p {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25em 0.65em;
+  margin: 0;
+  color: var(--teaser-muted);
+  font-size: clamp(1rem, 0.95rem + 0.45vw, 1.25rem);
+  line-height: 1.5;
+}
+.apple-teaser p strong {
+  color: var(--teaser-ink);
+  font-weight: 620;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .apple-teaser::before {
+    transition: opacity 850ms ease-out;
+  }
+  .apple-teaser-mark {
+    transition:
+      transform 760ms cubic-bezier(0.18, 0.75, 0.28, 1),
+      opacity 680ms ease-out;
+  }
+  .apple-teaser[data-reveal='ready']::before {
+    opacity: 0.38;
+  }
+  .apple-teaser[data-reveal='ready'] .apple-teaser-mark {
+    transform: translateY(0.65rem) scale(0.94);
+    opacity: 0.64;
+  }
+}
+
+@media (forced-colors: active) {
+  .apple-teaser {
+    border-color: CanvasText;
+  }
+  .apple-teaser-mark svg {
+    fill: CanvasText;
+    forced-color-adjust: none;
+  }
+}

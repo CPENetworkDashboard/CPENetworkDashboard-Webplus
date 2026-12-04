@@ -102,6 +102,13 @@ const versionRows = computed(() =>
       <div>
         <h1 id="download-title">下载 CPE加加</h1>
         <p>{{ deviceNote }}</p>
+        <RouterLink
+          v-if="detectedPlatform === 'ios'"
+          class="sp-link"
+          :to="{ path: '/', hash: '#iphone' }"
+        >
+          查看 iPhone 和 iPad 版预告
+        </RouterLink>
       </div>
       <nav class="sp-links" aria-label="下载相关信息">
         <RouterLink :to="{ path: '/product', hash: '#devices' }">支持的设备</RouterLink>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import AndroidShowcase from '@/components/AndroidShowcase.vue'
+import AppleTeaser from '@/components/AppleTeaser.vue'
 import StartHere from '@/components/StartHere.vue'
 </script>
 
@@ -12,9 +13,16 @@ import StartHere from '@/components/StartHere.vue'
         <slot name="privacy" />
       </template>
     </AndroidShowcase>
-    <nav class="home-next content-width" aria-label="更多产品信息">
-      <RouterLink to="/product">查看完整功能</RouterLink>
-      <RouterLink class="action primary" to="/download">下载 CPE加加</RouterLink>
-    </nav>
+    <section class="home-next content-width" aria-labelledby="home-next-title">
+      <div>
+        <h2 id="home-next-title">开始使用 CPE加加</h2>
+        <p>Android、macOS 和 Windows 版本均可下载。</p>
+      </div>
+      <div class="home-next-links">
+        <RouterLink class="action primary" to="/download">下载 CPE加加</RouterLink>
+        <RouterLink class="home-next-more" to="/product">查看完整功能</RouterLink>
+      </div>
+    </section>
+    <AppleTeaser />
   </div>
 </template>
