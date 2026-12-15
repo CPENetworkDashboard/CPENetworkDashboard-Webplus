@@ -22,7 +22,7 @@
 
 const KV_NAMESPACE = 'cpeweb'
 const LEGACY_KV_NAMESPACES = ['cpe_network_dashboard_web']
-const EDGE_BUILD = '2026-12-16.2'
+const EDGE_BUILD = '2026-12-16.3'
 const STATUS_INTERVAL_MS = 5 * 60 * 1000
 const STATUS_IDS = ['website', 'health', 'releases', 'android', 'windows', 'macos']
 const STATUS_PREFIX = 'status_v1'
@@ -3460,9 +3460,17 @@ async function statusRead(kv, key) {
   }
 }
 
-async function loadStatusStore(kv) {
+async function loadStatusStore(kv, ingest = false) {
   const recovered = await statusRead(kv, STATUS_PREFIX + '_recovered')
-  return recovered ?? statusRead(kv, STATUS_PREFIX + '_store')
+  if (recovered) return recovered
+  try {
+    return await statusRead(kv, STATUS_PREFIX + '_store')
+  } catch (error) {
+    // Two matching reads found an unusable original. Only a verified collector
+    // batch can start a separate ledger. A KV outage must still fail the write.
+    if (!ingest || error?.message !== 'snapshot_header') throw error
+    return { schemaVersion: 1, historyIncomplete: true, days: {}, history: [], recentSlots: [] }
+  }
 }
 
 function statusAggregate(samples) {
@@ -3615,7 +3623,7 @@ function normalizeStatusReport(body) {
 async function storeStatusReports(kv, reports) {
   const now = Date.now()
   const currentSlot = Math.floor(now / STATUS_INTERVAL_MS)
-  const state = (await loadStatusStore(kv)) || {
+  const state = (await loadStatusStore(kv, true)) || {
     schemaVersion: 1,
     firstAt: null,
     lastAt: null,
@@ -3690,7 +3698,7 @@ async function storeStatusReports(kv, reports) {
 
   // A single atomic KV value keeps ingestion and reads within a small operation budget.
   state.receivedAt = new Date(now).toISOString()
-  const key = STATUS_PREFIX + (state.recoveredThrough == null ? '_store' : '_recovered')
+  const key = STATUS_PREFIX + (state.historyIncomplete || state.recoveredThrough != null ? '_recovered' : '_store')
   // The public view derives these fields from the sample timestamp and state.
   const snapshot = JSON.stringify(state, (field, value) =>
     field === 'detail' || field === 'checkedAt' ? undefined : value
@@ -3792,6 +3800,7 @@ async function readStatusSummary(kv, days) {
     intervalSeconds: STATUS_INTERVAL_MS / 1000,
     windowDays: days,
     firstCheckedAt: firstAt,
+    historyIncomplete: Boolean(state.historyIncomplete),
     lastCheckedAt: latest?.at || null,
     stale: !latest || now - Date.parse(latest.at) > 15 * 60_000,
     monitor: {

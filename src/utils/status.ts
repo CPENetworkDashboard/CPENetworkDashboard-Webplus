@@ -41,6 +41,7 @@ export interface StoredStatusSummary {
   timeZone: string
   windowDays: number
   firstCheckedAt: string | null
+  historyIncomplete?: boolean
   lastCheckedAt: string | null
   stale: boolean
   monitor?: {

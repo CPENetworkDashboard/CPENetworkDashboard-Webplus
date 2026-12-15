@@ -114,3 +114,25 @@ it('rejects a truncated snapshot with inconsistent service counts', async () => 
   expect((await broken.ingest([sample(0)])).status).toBe(503)
   expect(broken.put).not.toHaveBeenCalled()
 })
+
+it('resumes a damaged original only after a real batch, without counting missing days as healthy', async () => {
+  const monitorWithDamage = monitor(() => '{"schemaVersion":1,"firstAt":"2026')
+  expect((await monitorWithDamage.get()).status).toBe(503)
+  expect(monitorWithDamage.put).not.toHaveBeenCalled()
+  const first = sample(2)
+  const failed = sample(1)
+  failed.services[0].state = 'unavailable'
+  failed.services[0].httpStatus = 503
+  const batch = [first, failed]
+  expect((await monitorWithDamage.ingest(batch)).status).toBe(200)
+  expect(await (await monitorWithDamage.ingest([...batch, sample(0)])).json()).toMatchObject({
+    stored: 1, duplicates: 2,
+  })
+  expect(monitorWithDamage.put.mock.calls.map(([key]) => key)).toEqual(['status_v1_recovered','status_v1_recovered'])
+  const summary = await (await monitorWithDamage.get()).json()
+  expect(summary.historyIncomplete).toBe(true)
+  expect(summary.firstCheckedAt).toBe(first.at)
+  expect(summary.daily[0].services.website.availability).toBeNull()
+  expect(summary.totals).toMatchObject({samples: 3, availability: 66.667})
+  expect(summary.history[0].services[0].checkedAt).toBe(first.at)
+})

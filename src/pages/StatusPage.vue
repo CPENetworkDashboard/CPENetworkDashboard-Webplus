@@ -78,6 +78,13 @@ const rows = computed(() =>
 const checkedAt = computed(() =>
   latest.value ? checkedAtFormat.format(new Date(latest.value.at)) : '—'
 )
+const historyNote = computed(() => {
+  const first = summary.value?.firstCheckedAt
+  if (summary.value?.historyIncomplete && first && daily.value.some(day => !day.expected)) {
+    return `现有记录从 ${checkedAtFormat.format(new Date(first))} 开始，之前的记录暂不可用。`
+  }
+  return '按北京时间汇总。每格代表一天。'
+})
 function percent(value?: number | null) {
   return value === null || value === undefined ? '—' : value.toFixed(2) + '%'
 }
@@ -132,7 +139,7 @@ const stateLabel: Record<string, string> = {
             {{
               pendingDays
                 ? '正在读取 ' + pendingDays + ' 天的记录…'
-                : rangeError || '按北京时间汇总。每格代表一天。'
+                : rangeError || historyNote
             }}
           </p>
         </div>
