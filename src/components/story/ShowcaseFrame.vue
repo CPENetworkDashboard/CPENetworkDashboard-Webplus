@@ -3,6 +3,7 @@ import { computed, type Ref } from 'vue'
 import FilmArtwork from './FilmArtwork.vue'
 import ShowcaseCue from './ShowcaseCue.vue'
 import { usesCompactHandset, type SceneId } from './film'
+import { showcaseCarrier } from './data'
 
 const props = defineProps<{
   scene: SceneId
@@ -12,6 +13,7 @@ const props = defineProps<{
 }>()
 const frame = computed(() => props.playhead.value)
 const opening = computed(() => props.scene === 'connect')
+const carrier = computed(() => showcaseCarrier(frame.value))
 const android = computed(() => !opening.value && !props.scene.startsWith('desktop-'))
 const handsetOnly = computed(() => props.compact && usesCompactHandset(props.scene))
 const artworkLabel = computed(() => {
@@ -43,13 +45,18 @@ const artworkLabel = computed(() => {
     >
       <FilmArtwork :scene :progress="frame" :compact />
     </div>
-    <ShowcaseCue v-if="!compact" :scene :progress="frame" />
-    <figcaption v-if="compact" class="showcase-compact-caption">
-      {{ opening ? 'Android 3.7.2 预览 · 示例数据' : '示例数据' }}
+    <ShowcaseCue v-if="!compact" :class="{ 'sr-only': opening }" :scene :progress="frame" />
+    <figcaption v-if="opening" class="showcase-opening-caption">
+      <span v-if="compact" class="showcase-carrier-caption">
+        <b>{{ carrier.type === 'P' ? '主载波' : '辅载波' }} {{ carrier.values[0] }}</b>
+        <span>RSRP {{ carrier.rf[0] }} dBm</span>
+      </span>
+      <span>Android 3.7.2 预览 · 示例数据</span>
     </figcaption>
+    <figcaption v-else-if="compact" class="showcase-compact-caption">示例数据</figcaption>
     <figcaption v-else>
       <span>{{ caption }}</span
-      ><span>{{ opening ? '3.7.2 预览 · 示例数据' : '示例数据' }}</span>
+      ><span>示例数据</span>
     </figcaption>
   </figure>
 </template>

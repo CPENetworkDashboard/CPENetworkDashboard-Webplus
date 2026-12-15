@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import DownloadActions from '@/components/DownloadActions.vue'
 import SiteIcon from '@/components/SiteIcon.vue'
 import { downloads } from '@/content'
@@ -64,16 +64,19 @@ const deviceNote = computed(() => {
   if (detectedPlatform.value === 'linux') return 'Linux 暂无安装包。可在下方为其他设备下载。'
   return '请选择要安装应用的设备系统。'
 })
+const route = useRoute()
+const router = useRouter()
 function filterBy(platform: string) {
-  activeFilter.value = platform
+  if (activeFilter.value === platform) return
   const primary = downloads.find((file) => file.platform === platform && defaultIds.has(file.id))
-  if (primary) selectDownload(primary.id)
+  void router.replace({ query: { ...route.query, file: primary?.id ?? 'all' }, hash: route.hash })
 }
 
-const route = useRoute()
 function applyRequestedDownload() {
   const requested = downloads.find((file) => file.id === route.query.file)
-  if (requested) {
+  if (route.query.file === 'all') {
+    activeFilter.value = allFiles
+  } else if (requested) {
     selectDownload(requested.id)
     activeFilter.value = requested.platform
   } else if (supportedDevice.value) {

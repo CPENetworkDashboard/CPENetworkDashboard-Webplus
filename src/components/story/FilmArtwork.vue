@@ -7,6 +7,7 @@ import RadioScene from './RadioScene.vue'
 import SpectrumScene from './SpectrumScene.vue'
 import HeroPanels from './HeroPanels.vue'
 import HeroSignalWires from './HeroSignalWires.vue'
+import SignalField from './SignalField.vue'
 import { showcaseCarrier } from './data'
 import { assemblyFrame } from './tour'
 import '@/styles/film-assembly.css'
@@ -43,19 +44,7 @@ const camera = computed(() => assemblyFrame(props.scene, props.progress))
 
 <template>
   <div v-if="scene === 'connect'" class="hero-assembly" :style="camera">
-    <svg
-      v-if="!compact"
-      class="hero-field"
-      viewBox="0 0 800 600"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        class="hero-field-orbits"
-        d="M-40 444C137 504 443 455 831 200M-40 485C146 550 451 508 831 257M-40 526C158 595 476 560 831 322"
-      />
-    </svg>
+    <SignalField />
     <HeroSignalWires v-if="!compact" />
     <div class="hero-device">
       <AndroidHandset section="connect" shot="connect">

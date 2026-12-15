@@ -1,5 +1,24 @@
 /* The staging is separate from the client canvas: no drawing step changes layout. */
-.hero-field,
+.hero-field {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: calc(0.44 + var(--assembly) * 0.48);
+}
+.hero-field canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: translateY(calc((1 - var(--first)) * 7% - var(--camera) * 6%))
+    scaleY(calc(0.8 + 0.2 * var(--carrier-mix)));
+}
+.hero-field canvas + canvas {
+  transform: translateY(calc(var(--camera) * 7% - (1 - var(--second)) * 6%))
+    scaleY(calc(1 - 0.21 * var(--carrier-mix)));
+}
 .hero-wires {
   position: absolute;
   inset: 0;
@@ -7,15 +26,6 @@
   height: 100%;
   fill: none;
   pointer-events: none;
-}
-.hero-field path {
-  stroke: var(--panel-leader);
-  vector-effect: non-scaling-stroke;
-}
-.hero-field-orbits {
-  opacity: 0.24;
-}
-.hero-wires {
   z-index: 2;
   overflow: visible;
 }
@@ -58,6 +68,9 @@
 .hero-wire-pin[data-wire-source] {
   inset-inline-end: 0;
 }
+.hero-wire-pin[data-wire-source='cell'] {
+  inset-inline: 0 auto;
+}
 .hero-wire-pin[data-wire-target] {
   inset-inline-start: 0;
   --wire-land: var(--signal-land, 0);
@@ -66,6 +79,9 @@
 .hero-wire-pin[data-wire-target='radio'] {
   --wire-land: var(--radio-land, 0);
   --wire-land-ink: var(--radio-land-ink, 0);
+}
+.hero-wire-pin[data-wire-target='cell'] {
+  inset-inline: auto 0;
 }
 .hero-wire-pin[data-wire-target]::after {
   position: absolute;
@@ -175,10 +191,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .showcase[data-reduced='false'] .film-trace {
     display: block;
-  }
-  .showcase[data-reduced='false'] .hero-field-orbits {
-    transform: translateY(calc(13px * (1 - var(--assembly)) - 21px * var(--camera)));
-    opacity: calc(0.18 + 0.1 * var(--assembly) - 0.06 * var(--camera));
   }
   .hero-device :is(.android-status-line, .rs-overview) {
     --part: var(--overview-in);

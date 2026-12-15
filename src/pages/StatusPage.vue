@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import SiteIcon from '@/components/SiteIcon.vue'
 import { useServiceStatus } from '@/composables/useServiceStatus'
-import type { StatusDay } from '@/utils/status'
+import StatusTimeline from '@/components/StatusTimeline.vue'
 
 const {
   definitions,
@@ -80,22 +80,6 @@ const checkedAt = computed(() =>
 )
 function percent(value?: number | null) {
   return value === null || value === undefined ? '—' : value.toFixed(2) + '%'
-}
-function dayState(day: StatusDay, id: string) {
-  const metric = day.services[id]
-  return !metric?.checks ? 'unknown' : metric.failed ? 'unavailable' : 'operational'
-}
-function dayLabel(day: StatusDay, id: string) {
-  const metric = day.services[id]
-  if (!metric?.checks) return day.date + '：没有检查记录'
-  return (
-    day.date +
-    '：' +
-    (metric.failed ? metric.failed + ' 次检查未通过' : '全部正常') +
-    '，共 ' +
-    metric.checks +
-    ' 次检查'
-  )
 }
 const stateLabel: Record<string, string> = {
   operational: '正常',
@@ -207,25 +191,14 @@ const stateLabel: Record<string, string> = {
               </div>
               <span class="st-pill"><i aria-hidden="true"></i>{{ stateLabel[row.state] }}</span>
             </div>
-            <div
+            <StatusTimeline
               v-if="daily.length"
               :key="days"
-              class="st-days"
-              :data-days="days"
-              role="img"
-              :aria-label="row.name + '近 ' + days + ' 天可用率 ' + percent(row.availability)"
-            >
-              <i
-                v-for="day in daily"
-                :key="day.date"
-                :data-state="dayState(day, row.id)"
-                :title="dayLabel(day, row.id)"
-              ></i>
-            </div>
-            <div v-if="daily.length" class="st-axis">
-              <span>{{ days }} 天前</span><span>可用率 {{ percent(row.availability) }}</span
-              ><span>今天</span>
-            </div>
+              :daily="daily"
+              :service="row.id"
+              :name="row.name"
+              :availability="percent(row.availability)"
+            />
           </li>
         </ul>
       </div>

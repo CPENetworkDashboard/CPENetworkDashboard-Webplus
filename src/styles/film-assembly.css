@@ -11,22 +11,17 @@
 }
 .hero-assembly {
   --camera: var(--camera-travel, 0);
-  --device-left: 4%;
-  --device-width: 50%;
-  --device-top: 4.5%;
-  --device-height: 91%;
-  --rail-start: 54%;
-  --rail-end: 5.5%;
-  --opening-tilt: 23deg;
-  --scroll-tilt: 14deg;
+  --device-top: 3%;
+  --device-height: 94%;
+  --opening-tilt: 16deg;
+  --scroll-tilt: 7deg;
   --panel-ink: #203042;
   --panel-muted: #4a5d73;
-  --panel-face: #fafcff;
+  --panel-face: #fff;
   --panel-line: #d3deeb;
-  --panel-accent: #25588d;
+  --panel-accent: #1557b8;
   --panel-leader: #8da5bf;
-  --panel-shadow: 0 16px 32px -23px #243c5d66, 0 3px 9px -5px #243c5d22;
-  --stage-light: #ffffffb0;
+  --panel-shadow: 0 16px 40px -21px #243c5d55, 0 3px 9px -5px #243c5d1f;
 }
 :root[data-theme='dark'] .hero-assembly {
   --panel-ink: #ebf1f9;
@@ -36,14 +31,6 @@
   --panel-accent: #a8ccfa;
   --panel-leader: #7794b5;
   --panel-shadow: 0 17px 31px -21px #03070cd9;
-  --stage-light: #789ac62e;
-}
-.hero-assembly::before {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 32% 63%, var(--stage-light), transparent 66%);
-  opacity: calc(0.62 + 0.38 * var(--assembly));
-  content: '';
 }
 .hero-device {
   --unfold: calc(1 - var(--assembly));
@@ -51,17 +38,11 @@
   position: absolute;
   z-index: 1;
   inset-block-start: var(--device-top);
-  inset-inline-start: var(--device-left);
-  width: var(--device-width);
+  inset-inline: 32%;
   height: var(--device-height);
-  transform: perspective(1000px)
-    translate3d(
-      calc(-5px * var(--pass)),
-      calc(min(18px, 3cqh) * var(--unfold) + min(19px, 2.7cqh) * var(--pass)),
-      0
-    )
+  transform: perspective(1000px) translate3d(0, calc(14px * var(--unfold) + 3px * var(--pass)), 0)
     rotateY(calc(-1 * var(--opening-tilt) * var(--unfold) + var(--scroll-tilt) * var(--pass)))
-    rotateZ(calc(-3.1deg * var(--unfold) - 1.5deg * var(--pass)));
+    rotateZ(calc(-2deg * var(--unfold) - 0.6deg * var(--pass)));
 }
 .hero-device .android-handset {
   border-color: #788a9f;
@@ -70,39 +51,44 @@
     inset 0 0 0 1px #e2edff27;
 }
 .hero-panels {
+  --spacing: min(24cqw, 21.15cqh + 7cqw, 242px);
   position: absolute;
   z-index: 3;
-  inset: 0 var(--rail-end) 0 var(--rail-start);
-  display: grid;
-  align-content: center;
-  gap: clamp(8px, 2.45cqh, 17px);
-  max-width: 17rem;
+  inset: 0;
 }
 .hero-panel {
   --lift: var(--first);
-  --drift: -26px;
-  --fly: -7px;
-  --rail-slide: min(19px, 4cqw);
-  --rail-pass: min(11px, 1.8cqw);
-  position: relative;
-  min-width: 0;
-  padding: clamp(9px, 2.3cqw, 17px);
+  --drift: -18px;
+  --direction: -1;
+  position: absolute;
+  width: min(25cqw, 17rem);
+  padding: clamp(10px, 1.55cqw, 20px);
   border: 1px solid var(--panel-line);
   border-radius: clamp(9px, 2.2cqw, 15px);
   background: var(--panel-face);
   color: var(--panel-ink);
   box-shadow: var(--panel-shadow);
-  opacity: calc(0.54 + 0.46 * var(--lift));
+  opacity: var(--lift);
   transform: translate3d(
-    calc(var(--rail-slide) * (1 - var(--lift)) + var(--rail-pass) * var(--lift) * var(--camera)),
-    calc(var(--fly) * (1 - var(--lift)) + var(--drift) * var(--camera)),
+    calc(var(--direction) * (min(2cqw, 24px) * var(--camera) - 7cqw * (1 - var(--lift)))),
+    calc(-50% + 12px * (1 - var(--lift)) + var(--drift) * var(--camera)),
     0
   );
 }
+.hero-cell {
+  top: 33%;
+  right: calc(50% + var(--spacing));
+}
 .hero-rf {
   --lift: var(--second);
-  --drift: 17px;
-  --fly: 11px;
+  --direction: 1;
+  --drift: 13px;
+  --panel-accent: #087565;
+  top: 65%;
+  left: calc(50% + var(--spacing));
+}
+:root[data-theme='dark'] .hero-rf {
+  --panel-accent: #77decb;
 }
 .hero-panel header,
 .hero-reading {
@@ -135,7 +121,7 @@
   font-size: clamp(1.5rem, min(6.1cqw, 10cqh), 3.25rem);
   font-weight: 640;
   line-height: 1;
-  letter-spacing: -0.05em;
+  letter-spacing: 0;
 }
 .hero-cell .hero-reading b {
   color: var(--panel-accent);
@@ -190,27 +176,16 @@
   color: var(--panel-muted);
   font-size: 0.75rem;
 }
-@container assembly (max-width: 480px) {
+@container assembly (max-width: 840px) {
   .hero-panel {
-    --drift: -15px;
-    --rail-slide: min(8px, 2.3cqw);
-    --rail-pass: min(5px, 1.7cqw);
-  }
-  .hero-rf {
-    --drift: 11px;
+    width: 27cqw;
+    --drift: 0px;
   }
   .hero-panels {
-    inset-inline-end: 3%;
+    --spacing: 21.5cqw;
   }
-}
-@container assembly (max-width: 320px) {
-  .hero-panels {
-    inset-inline-start: 53%;
-    inset-inline-end: 2%;
-  }
-  .hero-panel {
-    --rail-slide: min(5px, 1.7cqw);
-    padding-inline: 7px;
+  .hero-reading {
+    flex-wrap: wrap;
   }
 }
 @container assembly (max-height: 340px) {
@@ -224,16 +199,10 @@
 }
 
 .showcase[data-compact='true'] .hero-assembly {
-  --device-left: 9%;
-  --device-width: 82%;
-  --device-top: 4.25%;
-  --device-height: 91.5%;
   --opening-tilt: 7deg;
 }
-.showcase[data-compact='true'] .hero-assembly::before {
-  display: none;
-}
 .showcase[data-compact='true'] .hero-device {
+  inset-inline: 5%;
   transform: perspective(1000px) translateY(calc(7px * var(--unfold)))
     rotateY(calc(-1 * var(--opening-tilt) * var(--unfold)));
 }
@@ -398,6 +367,10 @@
 }
 .film-assembly .rs-device-stats > :not([data-compact]) {
   display: none;
+}
+.film-assembly .rs-device-stats dd {
+  word-break: keep-all;
+  text-wrap: balance;
 }
 .film-assembly .rs-device-stats > :first-child {
   border-color: color-mix(in srgb, var(--story-accent) 30%, var(--story-line));

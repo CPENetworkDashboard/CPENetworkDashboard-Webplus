@@ -2,7 +2,6 @@
 import { ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useShowcaseMotion } from '@/composables/useShowcaseMotion'
-import { appIcon } from '@/content'
 import { chapters, linkedScene, type SceneId } from './story/film'
 import ShowcaseChapter from './story/ShowcaseChapter.vue'
 import ShowcaseFrame from './story/ShowcaseFrame.vue'
@@ -68,40 +67,28 @@ function currentLocation(hash: string) {
       >
         <div class="showcase-hero-layout">
           <div class="showcase-lead">
-            <img
-              v-if="home"
-              class="showcase-app-icon"
-              :src="appIcon"
-              width="54"
-              height="54"
-              alt=""
-            />
-            <p v-else-if="!compact" class="showcase-kicker">产品功能</p>
-            <h1 v-if="home" id="home-title"><span class="showcase-wordmark">CPE</span>加加</h1>
+            <h1 v-if="home" id="home-title" translate="no">
+              <span class="showcase-wordmark">CPE</span>加加
+            </h1>
             <h1 v-else id="product-title">连接与网络诊断</h1>
-            <p v-if="home" class="showcase-subtitle">4G / 5G CPE 管理工具</p>
-            <p v-if="!home || !compact" class="showcase-intro">
+            <p v-if="home" class="showcase-subtitle">4G / 5G CPE 管理与网络诊断</p>
+            <p v-else class="showcase-intro">
               {{
-                home
-                  ? '查看小区和信号质量，锁频后测速验证。'
-                  : compact
-                    ? '查看信号、锁频和测速。'
-                    : '分别查看主载波和辅载波的信号。锁频后可回读设备配置，再用测速和 Ping 检查链路。'
+                compact
+                  ? '查看信号、锁频和测速。'
+                  : '对比主辅载波的信号质量。锁频后回读设备配置，再用测速和 Ping 检查链路。'
               }}
             </p>
             <div class="showcase-actions">
               <RouterLink class="showcase-download" to="/download"
                 ><SiteIcon name="download" :size="18" />下载 CPE加加</RouterLink
               >
-              <RouterLink v-if="home && !compact" class="showcase-text-link" to="/product"
-                >产品功能</RouterLink
-              >
               <RouterLink
-                v-if="home && !compact"
+                v-if="!compact"
                 class="showcase-text-link"
                 :to="{ path: '/product', hash: '#desktop' }"
-                >桌面版</RouterLink
-              >
+                >查看桌面版<SiteIcon name="chevron" :size="16"
+              /></RouterLink>
             </div>
           </div>
           <ShowcaseFrame

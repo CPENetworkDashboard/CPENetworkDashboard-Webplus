@@ -26,8 +26,9 @@
   position: relative;
 }
 .android-handset .android-status-line {
-  height: 44px;
-  padding: 0 20px 7px;
+  height: 34px;
+  padding: 0 20px 2px;
+  font-size: 11px;
   font-weight: 540;
 }
 .android-handset .android-status-icons {
@@ -50,14 +51,14 @@
 }
 .android-handset .android-dock {
   position: absolute;
-  inset: auto 11% 25px;
+  inset: auto 9% 21px;
   z-index: 4;
   width: auto;
   min-height: 47px;
   margin: 0;
   padding: 3px;
   border-color: #ffffff32;
-  background: #42454eea;
+  background: #202431f5;
   color: #d3deee;
   box-shadow:
     0 2px 6px #0003,
@@ -67,8 +68,8 @@
   background: #8eb7f02c;
 }
 .android-handset .android-dock > span {
-  font-size: 8px;
-  font-weight: 650;
+  font-size: 9px;
+  font-weight: 570;
 }
 .android-handset .android-gesture {
   position: absolute;
@@ -94,13 +95,22 @@
   gap: 7px;
   font-size: 10px;
 }
+.android-handset .android-screen[data-shot='connect'] {
+  margin-bottom: 78px;
+}
 .android-handset .radio-scene[data-radio-scene='connect'] {
-  grid-template-rows: 104px 127px 106px 128px 114px;
-  align-content: start;
+  grid-template-rows: 86px 1fr 94px 1.04fr 1fr;
+  gap: 6px;
+}
+.android-handset .radio-scene[data-radio-scene='connect'] .android-card {
+  padding-block: 7px;
+}
+.android-handset .radio-scene[data-radio-scene='connect'] .android-card-heading {
+  margin-bottom: 4px;
 }
 .android-handset .rs-overview {
   align-content: center;
-  gap: 8px;
+  gap: 5px;
 }
 .android-handset .rs-operator {
   gap: 3px;
@@ -127,7 +137,7 @@
   gap: 5px;
 }
 .android-handset .rs-ambr {
-  padding: 6px 10px;
+  padding: 4px 9px;
   border-radius: 9px;
   color: var(--android-text);
   background: #424347;
@@ -140,7 +150,7 @@
   gap: 4px;
 }
 .android-handset .rs-metrics > div {
-  gap: 2px;
+  gap: 1px;
   border: 1px solid var(--android-outline);
   border-radius: 10px;
   background: var(--android-surface);
@@ -156,7 +166,7 @@
   color: var(--reading-color);
 }
 .android-handset .rs-rf-readings i {
-  bottom: 4px;
+  bottom: 2px;
   height: 2px;
 }
 .android-handset .rs-connect-ca .android-card-heading {
@@ -167,8 +177,10 @@
   color: var(--android-muted);
 }
 .android-handset .rs-connect-ca .android-card-heading span {
-  display: block;
-  margin-top: 2px;
+  margin-inline-start: 5px;
+}
+.android-handset .rs-connect-ca .android-card-heading h3 {
+  display: inline;
 }
 .android-handset .rs-connect-ca .android-card-heading svg {
   transform: rotate(180deg);

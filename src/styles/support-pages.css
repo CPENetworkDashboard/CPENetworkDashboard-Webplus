@@ -96,6 +96,7 @@
 
 /* Download */
 .sp-package-toolbar {
+  container: package-toolbar / inline-size;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -108,6 +109,31 @@
   line-height: var(--site-heading-line);
   letter-spacing: var(--site-heading-spacing);
   font-weight: var(--site-heading-weight);
+}
+@container package-toolbar (width < 24rem) {
+  .sp-filters {
+    width: 100%;
+  }
+  .sp-filters button {
+    padding-inline: 2px;
+  }
+}
+@container package-toolbar (width < 19rem) {
+  .sp-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+  }
+  .sp-filters::before {
+    width: calc(50% - 0.25rem);
+    height: calc(50% - 0.25rem);
+    transform: translate(var(--filter-x, 0%), var(--filter-y, 0%));
+  }
+  .sp-filters:has(:nth-child(even)[aria-pressed='true']) {
+    --filter-x: 100%;
+  }
+  .sp-filters:has(:nth-child(n + 3)[aria-pressed='true']) {
+    --filter-y: 100%;
+  }
 }
 .sp-packages {
   border: 1px solid var(--line);
@@ -437,13 +463,6 @@
   }
 }
 @media (max-width: 480px) {
-  .sp-filters {
-    width: 100%;
-  }
-  .sp-filters button {
-    padding-inline: 2px;
-    font-size: var(--site-meta-size);
-  }
   .sp-package .download-actions {
     grid-column: 1 / -1;
     width: 100%;

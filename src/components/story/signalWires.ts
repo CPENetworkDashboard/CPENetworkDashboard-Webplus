@@ -22,7 +22,7 @@ export function bindSignalWires(stage: HTMLElement) {
     const paths = wires.map((wire) => {
       const start = coordinates(wire.source)
       const end = coordinates(wire.target)
-      const reach = Math.max(0, end.x - start.x) * 0.47
+      const reach = (end.x - start.x) * 0.47
       const point = (x: number, y: number) => x.toFixed(1) + ' ' + y.toFixed(1)
       return (
         'M' +
