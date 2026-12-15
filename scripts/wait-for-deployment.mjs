@@ -28,9 +28,26 @@ while (Date.now() < deadline) {
       !assets.every((asset) => body.includes(asset))
     )
       throw new Error('ESA is still serving an earlier build')
-    console.log('Verified published frontend assets and edge build ' + build)
+    // The collector runs every five minutes, independently of ESA deployment.
+    const status = await fetch(new URL('/api/status/summary?days=30&verify=1', origin), {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(15_000),
+    })
+    if (!status.ok) throw new Error('Waiting for status history: HTTP ' + status.status)
+    const summary = await status.json()
+    const age = Date.now() - Date.parse(summary.lastCheckedAt)
+    if (
+      summary.source !== 'scheduled-monitor' ||
+      summary.stale !== false ||
+      !(summary.totals?.samples > 0) ||
+      !Number.isFinite(age) ||
+      age < -60_000 ||
+      age > 15 * 60_000
+    ) throw new Error('Waiting for a recent persisted check; last: ' + summary.lastCheckedAt)
+    console.log('Verified published assets, edge ' + build + ' and check at ' + summary.lastCheckedAt)
     process.exit(0)
   } catch (error) {
+    if (lastError?.message !== error.message) console.log(error.message)
     lastError = error
   }
   await new Promise((done) => setTimeout(done, 15_000))
