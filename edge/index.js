@@ -22,7 +22,7 @@
 
 const KV_NAMESPACE = 'cpeweb'
 const LEGACY_KV_NAMESPACES = ['cpe_network_dashboard_web']
-const EDGE_BUILD = '2026-11-20.2'
+const EDGE_BUILD = '2026-12-16.2'
 const STATUS_INTERVAL_MS = 5 * 60 * 1000
 const STATUS_IDS = ['website', 'health', 'releases', 'android', 'windows', 'macos']
 const STATUS_PREFIX = 'status_v1'
@@ -2018,10 +2018,6 @@ function knownDownloadIds(extraIds = []) {
   return Array.from(new Set([...Object.keys(DOWNLOAD_META), ...extraIds].filter(Boolean)))
 }
 
-function legacyDownloadIdsForPublicStats(extraIds = []) {
-  return Array.from(new Set([...Object.keys(DOWNLOAD_META), ...extraIds].filter(Boolean)))
-}
-
 function serializeDownloadCounter(id, counter) {
   const item = downloadMetaForId(id)
   return {
@@ -2341,20 +2337,20 @@ async function readAnalyticsStore(kv) {
   }
 }
 
-async function readSummaryFromKv(kv, todayKey) {
-  return summaryFromStore(await readAnalyticsStore(kv), todayKey)
+async function readSummaryFromKv(kv, todayKey, countersOnly = false) {
+  return summaryFromStore(await readAnalyticsStore(kv), todayKey, countersOnly)
 }
 
-async function readLegacyStoreSummaries(todayKey) {
+async function readLegacyStoreSummaries(todayKey, countersOnly = false) {
   const summaries = []
   for (const kv of legacyEdgeKvs()) {
     try {
-      const summary = await readSummaryFromKv(kv, todayKey)
+      const summary = await readSummaryFromKv(kv, todayKey, countersOnly)
       if (
         summary.visits.total > 0 ||
         summary.downloadsTotal > 0 ||
-        summary.recent.length > 0 ||
-        summary.geo.countries.length > 0
+        summary.recent?.length > 0 ||
+        summary.geo?.countries.length > 0
       ) {
         summaries.push(summary)
       }
@@ -2525,7 +2521,7 @@ async function trackInAnalyticsStore(kv, mutator) {
   return pending
 }
 
-function summaryFromStore(store, todayKey) {
+function summaryFromStore(store, todayKey, countersOnly = false) {
   const downloadsByFile = {}
   const storedDownloadIds = Object.keys(store.counters?.downloads || {})
 
@@ -2540,6 +2536,8 @@ function summaryFromStore(store, todayKey) {
     0
   )
 
+  const visits = normalizeStoredCounter(store.counters.visits, todayKey)
+  if (countersOnly) return { visits, downloadsByFile, downloadsByVersion, downloadsTotal }
   const events = [...(store.events || [])].sort((a, b) =>
     String(b.time || '').localeCompare(String(a.time || ''))
   )
@@ -2548,7 +2546,7 @@ function summaryFromStore(store, todayKey) {
   )
 
   return {
-    visits: normalizeStoredCounter(store.counters.visits, todayKey),
+    visits,
     downloadsByFile,
     downloadsByVersion,
     downloadsTotal,
@@ -2654,8 +2652,8 @@ async function handleCounter(request) {
       return json({ ...result, build: EDGE_BUILD })
     }
 
-    const primarySummary = await readSummaryFromKv(kv, todayKey)
-    const legacyStoreSummaries = await readLegacyStoreSummaries(todayKey)
+    const primarySummary = await readSummaryFromKv(kv, todayKey, true)
+    const legacyStoreSummaries = await readLegacyStoreSummaries(todayKey, true)
     return json({
       ...(await readPublicVisits(kv, todayKey, primarySummary, legacyStoreSummaries)),
       build: EDGE_BUILD,
@@ -2772,7 +2770,7 @@ async function readPublicVisits(kv, todayKey, primarySummary = null, legacyStore
 
 async function readCounterDownloads(kvs, todayKey, extraIds = []) {
   const downloadsByFile = {}
-  for (const id of legacyDownloadIdsForPublicStats(extraIds)) {
+  for (const id of knownDownloadIds(extraIds)) {
     const total = await readCounterTotalAcrossKvs(kvs, `download:${id}`)
     if (total <= 0 && !DOWNLOADS[id]) continue
     const today = total > 0 ? await readCounterTodayAcrossKvs(kvs, `download:${id}`, todayKey) : 0
@@ -2793,8 +2791,8 @@ async function readDownloads(kv, todayKey, baseSummary = null, legacySummaries =
     return runtime.publicDownloadsCache
   }
 
-  const primarySummary = baseSummary || (await readSummaryFromKv(kv, todayKey))
-  const legacyStoreSummaries = legacySummaries || (await readLegacyStoreSummaries(todayKey))
+  const primarySummary = baseSummary || (await readSummaryFromKv(kv, todayKey, true))
+  const legacyStoreSummaries = legacySummaries || (await readLegacyStoreSummaries(todayKey, true))
   const legacyKvs = legacyEdgeKvs()
   const extraIds = [
     ...Object.keys(primarySummary.downloadsByFile || {}),
@@ -2908,7 +2906,7 @@ async function handleDownloads(request) {
   try {
     const kv = edgeKv()
     const todayKey = getTodayKey()
-    const summary = await readSummaryFromKv(kv, todayKey)
+    const summary = await readSummaryFromKv(kv, todayKey, true)
     const downloads = await readDownloads(kv, todayKey, summary)
     return json({ ...downloads, build: EDGE_BUILD })
   } catch {
@@ -2927,8 +2925,9 @@ async function handlePublicStats(request) {
 
   const kv = edgeKv()
   const todayKey = getTodayKey()
-  const summary = await readSummaryFromKv(kv, todayKey).catch(() => emptySummary())
-  const legacyStoreSummaries = await readLegacyStoreSummaries(todayKey).catch(() => [])
+  const summary = await readSummaryFromKv(kv, todayKey, true).catch(() => emptySummary())
+  const legacyStoreSummaries = await readLegacyStoreSummaries(todayKey, true).catch(() => [])
+  await readStatsBaseline(kv, todayKey)
   const [visits, downloads] = await Promise.all([
     readPublicVisits(kv, todayKey, summary, legacyStoreSummaries).catch(() => ({
       total: summary.visits.total || 0,
@@ -3374,10 +3373,96 @@ async function handleAnalyticsBaseline(request) {
 
 // Status measurements are written only by the authenticated external collector.
 // Daily aggregates and one day of raw samples share a bounded KV snapshot.
+function recoverStatusPrefix(text) {
+  // V1 writes the complete daily ledger before the much larger detail array.
+  // Never repair individual counts or publish a partially parsed day.
+  const boundary = text.indexOf(',"history":[')
+  if (boundary < 0) throw new Error('snapshot_header')
+  const state = JSON.parse(text.slice(0, boundary) + '}')
+  const { firstAt, lastAt, latest, days } = state
+  const last = Date.parse(lastAt)
+  const slot = Math.floor(last / STATUS_INTERVAL_MS)
+  if (
+    state.schemaVersion !== 1 || !Number.isFinite(last) || !(Date.parse(firstAt) <= last) ||
+    latest?.at !== lastAt || latest.slot !== slot || latest.services?.length !== STATUS_IDS.length ||
+    !STATUS_IDS.every(id => latest.services.some(item => item.id === id &&
+      ['operational', 'unavailable', 'slow'].includes(item.state))) ||
+    !days?.[new Date(last + STATUS_DAY_OFFSET_MS).toISOString().slice(0, 10)]
+  ) throw new Error('snapshot_header')
+  for (const [date, day] of Object.entries(days)) {
+    const { samples, availableSamples, services } = day
+    const count = n => Number.isInteger(n) && n >= 0 && n <= samples
+    if (day.date !== date || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+        !Number.isInteger(samples) || samples < 1 || samples > 288 || !count(availableSamples) ||
+        !STATUS_IDS.every(id => {
+          const metric = services?.[id]
+          return metric?.checks === samples && count(metric.failed) && count(metric.available) &&
+            metric.failed + metric.available === samples && metric.available >= availableSamples
+        })) throw new Error('snapshot_counts')
+  }
+  // Keep every complete detail before the damaged suffix. A gap between
+  // the first and last sample is not proof that a slot was collected.
+  const historyStart = boundary + ',"history":['.length
+  const details = new Map([[slot, latest]])
+  let start = historyStart
+  while (text.startsWith('{"at":', start) || text.startsWith('{"slot":', start)) {
+    const end = text.indexOf(']}', start)
+    if (end < 0) break
+    let sample
+    try {
+      sample = JSON.parse(text.slice(start, end + 2))
+    } catch {
+      break
+    }
+    if (sample.slot !== Math.floor(Date.parse(sample.at) / STATUS_INTERVAL_MS) ||
+        sample.slot > slot || !Array.isArray(sample.services) || sample.services.length !== STATUS_IDS.length ||
+        !STATUS_IDS.every(id => sample.services.some(s => s.id === id &&
+          ['operational', 'slow', 'unavailable'].includes(s.state)))) break
+    details.set(sample.slot, sample)
+    start = end + 3
+  }
+  const history = [...details.values()].sort((a, b) => a.slot - b.slot)
+  const knownByDate = new Map()
+  for (const sample of history) {
+    const date = new Date(Date.parse(sample.at) + STATUS_DAY_OFFSET_MS).toISOString().slice(0, 10)
+    knownByDate.set(date, (knownByDate.get(date) || 0) + 1)
+  }
+  const incompleteDates = Object.keys(days).filter(date => days[date].samples > (knownByDate.get(date) || 0))
+  return { ...state, history, recentSlots: [...details.keys()], recoveredThrough: slot, incompleteDates }
+}
+
 async function statusRead(kv, key) {
-  const text = await kv.get(key, { type: 'text' })
-  if (text === null || text === undefined || text === '') return null
-  return JSON.parse(typeof text === 'string' ? text : await text.text())
+  // Only an explicit miss on the first read permits creating a new snapshot.
+  // A failed read followed by a missing replica must never reset the history.
+  let failedText
+  for (const type of ['text', 'stream']) {
+    let text
+    try {
+      const value = await kv.get(key, { type })
+      if (value == null && type === 'text') return null
+      if (value == null || value === '') throw new Error('Missing snapshot on retry')
+      text = (typeof value === 'string' ? value : await new Response(value).text()).replace(/^\uFEFF/, '').trim()
+      const state = JSON.parse(text)
+      if (!state?.days || Array.isArray(state.days) || typeof state.days !== 'object' ||
+          !Array.isArray(state.history) || !Array.isArray(state.recentSlots))
+        throw new SyntaxError('Invalid snapshot')
+      return state
+    } catch (error) {
+      if (type !== 'stream') {
+        failedText = text
+        continue
+      }
+      if (!(error instanceof SyntaxError)) throw new Error('snapshot_read')
+      if (key !== STATUS_PREFIX + '_store') throw new Error('snapshot_format')
+      if (!text || failedText !== text) throw new Error('snapshot_read')
+      return recoverStatusPrefix(text)
+    }
+  }
+}
+
+async function loadStatusStore(kv) {
+  const recovered = await statusRead(kv, STATUS_PREFIX + '_recovered')
+  return recovered ?? statusRead(kv, STATUS_PREFIX + '_store')
 }
 
 function statusAggregate(samples) {
@@ -3439,7 +3524,7 @@ function statusObservationView(sample) {
       id,
       state: state === 'unavailable' ? 'unavailable' : 'operational',
       httpStatus,
-      checkedAt,
+      checkedAt: checkedAt || sample.at,
       detail: state === 'unavailable' ? '检查未通过' : '服务可用',
       ...(version ? { version } : {}),
       ...(build ? { build } : {}),
@@ -3528,10 +3613,9 @@ function normalizeStatusReport(body) {
 }
 
 async function storeStatusReports(kv, reports) {
-  const key = STATUS_PREFIX + '_store'
   const now = Date.now()
   const currentSlot = Math.floor(now / STATUS_INTERVAL_MS)
-  const state = (await statusRead(kv, key)) || {
+  const state = (await loadStatusStore(kv)) || {
     schemaVersion: 1,
     firstAt: null,
     lastAt: null,
@@ -3548,13 +3632,20 @@ async function storeStatusReports(kv, reports) {
   let stored = 0
   let duplicates = 0
   for (const report of [...reports].sort((a, b) => a.slot - b.slot)) {
-    if (seenSlots.has(report.slot)) {
+    const date = new Date(Date.parse(report.at) + STATUS_DAY_OFFSET_MS).toISOString().slice(0, 10)
+    if (seenSlots.has(report.slot) || state.days[date]?.samples === 288 || state.unverified?.[report.slot]) {
       duplicates += 1
+      continue
+    }
+    if (report.slot <= state.recoveredThrough && state.incompleteDates?.includes(date)) {
+      // Retain ambiguous reports separately, without changing the verified ledger.
+      state.unverified ||= {}
+      state.unverified[report.slot] = report
+      stored += 1
       continue
     }
     seenSlots.add(report.slot)
     accepted.push(report)
-    const date = new Date(Date.parse(report.at) + STATUS_DAY_OFFSET_MS).toISOString().slice(0, 10)
     const daily = state.days[date] || { date, samples: 0, availableSamples: 0, services: {} }
     daily.services ||= {}
     daily.samples += 1
@@ -3599,7 +3690,12 @@ async function storeStatusReports(kv, reports) {
 
   // A single atomic KV value keeps ingestion and reads within a small operation budget.
   state.receivedAt = new Date(now).toISOString()
-  await kvPutText(kv, key, JSON.stringify(state))
+  const key = STATUS_PREFIX + (state.recoveredThrough == null ? '_store' : '_recovered')
+  // The public view derives these fields from the sample timestamp and state.
+  const snapshot = JSON.stringify(state, (field, value) =>
+    field === 'detail' || field === 'checkedAt' ? undefined : value
+  )
+  await kvPutText(kv, key, snapshot)
   runtimeState().statusCache = null
   const last = reports[reports.length - 1]
   return { stored, duplicates, duplicate: stored === 0, checkedAt: last.at, slot: last.slot }
@@ -3641,7 +3737,7 @@ async function readStatusSummary(kv, days) {
   const currentSlot = Math.floor(now / STATUS_INTERVAL_MS)
   const today = new Date(now + STATUS_DAY_OFFSET_MS).toISOString().slice(0, 10)
   const midnight = Date.parse(today + 'T00:00:00+08:00')
-  const state = (await statusRead(kv, STATUS_PREFIX + '_store')) || {
+  const state = (await loadStatusStore(kv)) || {
     days: {},
     history: [],
     latest: null,
@@ -3752,8 +3848,9 @@ async function handleStatusSummary(request) {
     const data = await readStatusSummary(edgeKv(), days)
     if (!bypassCache) runtime.statusCache = { days, at: Date.now(), data }
     return json(data)
-  } catch {
-    return json({ ok: false, error: 'Status storage unavailable' }, 503)
+  } catch (error) {
+    const code = ['snapshot_read', 'snapshot_format', 'snapshot_header', 'snapshot_counts'].includes(error?.message) ? error.message : 'summary_failed'
+    return json({ ok: false, error: 'Status storage unavailable', code }, 503)
   }
 }
 
