@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import DownloadActions from '@/components/DownloadActions.vue'
 import SiteIcon from '@/components/SiteIcon.vue'
-import { downloads } from '@/content'
+import { changelogEntries, downloads } from '@/content'
 import { useAnalytics } from '@/composables/useAnalytics'
 import { useDownloads } from '@/composables/useDownloads'
 import { platformAdviceMap } from '@/utils/platform'
@@ -27,6 +27,7 @@ const {
 } = useDownloads()
 
 const allFiles = '所有文件'
+const releaseVersions = new Set(changelogEntries.map((entry) => entry.version))
 const filters = [...new Set(downloads.map((file) => file.platform)), allFiles]
 const activeFilter = ref(allFiles)
 const defaultIds = new Set(Object.values(platformAdviceMap).map((advice) => advice.primaryId))
@@ -162,7 +163,15 @@ const versionRows = computed(() =>
           <p>{{ note }}</p>
           <p v-if="file.beta">测试版可能不稳定，日常使用建议选择正式版。</p>
           <div class="sp-meta">
-            <span>v{{ file.version }}</span>
+            <RouterLink
+              v-if="releaseVersions.has(file.version)"
+              class="sp-version-link"
+              :to="{ path: '/changelog', hash: '#release-' + file.version }"
+              :aria-label="`查看 ${file.platform} ${file.version} 更新日志`"
+            >
+              v{{ file.version }} <SiteIcon name="log" :size="16" />
+            </RouterLink>
+            <span v-else>v{{ file.version }}</span>
             <span>{{ file.size }}</span>
             <span v-if="totalDownloads !== null">{{ statForDownload(file.id) }}</span>
           </div>

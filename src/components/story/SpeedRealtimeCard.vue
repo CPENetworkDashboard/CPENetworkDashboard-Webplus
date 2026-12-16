@@ -37,7 +37,7 @@ const story = computed(() => props.traceProgress !== null)
 const clipId = useId()
 const clipWidth = computed(() => {
   const progress = clamp(props.traceProgress ?? 1)
-  return progress === 1 ? 300 : progress === 0 ? 0 : 5 + 290 * progress
+  return progress === 1 ? 300 : (traceHead.value?.x ?? 0)
 })
 // The story passes continuous progress. Only rebuild the plot when a whole sample changes.
 const end = computed(() =>
@@ -75,8 +75,10 @@ const traceHead = computed(() => {
   const start = points.value[Math.floor(cursor)]!
   const end = points.value[Math.ceil(cursor)]!
   const t = cursor - Math.floor(cursor)
-  const eased = t * t * (3 - 2 * t)
-  return { x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * eased }
+  // The two cubic controls sit at the midpoint in x, at opposite ends in y.
+  const x = t * (1.5 - 1.5 * t + t * t)
+  const y = t * t * (3 - 2 * t)
+  return { x: start.x + (end.x - start.x) * x, y: start.y + (end.y - start.y) * y }
 })
 const axis = (value: number) => {
   if (props.unit === 'MB/s') return formatSpeedNumber(value)

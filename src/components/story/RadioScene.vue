@@ -13,7 +13,7 @@ import {
   radioCarriers as carriers,
   showcaseCarrier,
 } from './data'
-import { level, score, span } from './quality'
+import { ease, level, score, span } from './quality'
 import { beats } from './tour'
 import '@/styles/radio-scene.css'
 
@@ -54,7 +54,14 @@ const tests = [
   ['会话数', '就绪', 'check'],
   ['Wi-Fi 信道', '周边扫描', 'sliders'],
 ] as const
-const currentNeighbor = computed(() => Math.min(2, Math.floor(props.progress * 3)))
+const strengths = radioNeighbors.map((cell) => Number(cell.rsrp))
+const rsrpScale = { min: -120, max: -90 }
+const best = strengths.indexOf(Math.max(...strengths))
+const spread = strengths[best]! - Math.min(...strengths)
+const currentNeighbor = computed(() =>
+  props.progress >= 0.77 ? best : Math.floor((props.progress / 0.77) * radioNeighbors.length)
+)
+const comparison = computed(() => ease(span(props.progress, 0.77, 0.98)))
 const lockTabs = ['网络首选', '锁频段', '锁频点', '锁小区']
 const secondaryRole = computed(() => props.progress >= beats.androidRole)
 const selectedBand = computed(() =>
@@ -174,7 +181,7 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
     </template>
 
     <template v-else-if="scene === 'neighbors'">
-      <section v-if="!compact" class="android-card rs-device">
+      <section v-if="!panels" class="android-card rs-device">
         <header class="android-card-heading"><h3>设备信息</h3></header>
         <dl class="rs-metrics rs-device-stats">
           <div
@@ -187,30 +194,61 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
           </div>
         </dl>
       </section>
-      <section class="android-card rs-neighbors" :data-pci="radioNeighbors[currentNeighbor]!.pci">
+      <section
+        v-if="panels"
+        class="cell-comparison"
+        :data-pci="radioNeighbors[currentNeighbor]!.pci"
+      >
+        <header>
+          <strong>LTE {{ radioNeighbors[0]!.band }}</strong>
+          <span>ARFCN {{ radioNeighbors[0]!.arfcn }}</span>
+        </header>
+        <div class="comparison-labels">
+          <span>小区 PCI</span>
+          <span class="comparison-power">
+            <span>RSRP (dBm)</span>
+            <span class="comparison-scale">{{ rsrpScale.min }} 至 {{ rsrpScale.max }}</span>
+          </span>
+          <span>RSRQ (dB)</span>
+        </div>
+        <ul>
+          <li
+            v-for="(cell, index) in radioNeighbors"
+            :key="cell.pci"
+            :data-current="currentNeighbor === index"
+            :style="{
+              '--reveal': ease(span(progress, index * 0.19, index * 0.19 + 0.38)),
+              '--level': span(strengths[index]!, rsrpScale.min, rsrpScale.max),
+            }"
+          >
+            <b>{{ cell.pci }}</b>
+            <div>
+              <i aria-hidden="true"></i><strong>{{ cell.rsrp }}</strong>
+            </div>
+            <span>{{ cell.rsrq }}</span>
+          </li>
+        </ul>
+        <p class="comparison-result" :style="{ '--result': comparison }">
+          <SiteIcon name="signal" :size="20" />
+          <span
+            >PCI {{ radioNeighbors[best]!.pci }} 信号最强，比最弱的高 <b>{{ spread }} dB</b></span
+          >
+        </p>
+      </section>
+      <section
+        v-else
+        class="android-card rs-neighbors"
+        :data-pci="radioNeighbors[currentNeighbor]!.pci"
+      >
         <header class="android-card-heading"><h3>邻区显示</h3></header>
-        <p>{{ panels ? 'LTE B8 · ARFCN 3740' : '点击条目可确认锁小区' }}</p>
+        <p>点击条目可确认锁小区</p>
         <ul class="rs-neighbor-list">
           <li
             v-for="(cell, index) in radioNeighbors"
             :key="cell.pci"
             :data-current="index === currentNeighbor"
           >
-            <dl v-if="panels" class="rs-neighbor-reading">
-              <div>
-                <dt>PCI</dt>
-                <dd>{{ cell.pci }}/{{ Number(cell.pci) % 3 }}</dd>
-              </div>
-              <div>
-                <dt>RSRP</dt>
-                <dd :data-quality="level('RSRP', Number(cell.rsrp))">{{ cell.rsrp }}</dd>
-              </div>
-              <div>
-                <dt>RSRQ</dt>
-                <dd :data-quality="level('RSRQ', Number(cell.rsrq))">{{ cell.rsrq }}</dd>
-              </div>
-            </dl>
-            <div v-if="!panels">
+            <div>
               <strong>{{ cell.band }}</strong
               ><span
                 >ARFCN <b>{{ cell.arfcn }}</b></span
@@ -218,7 +256,7 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
                 >PCI <b>{{ cell.pci }}/{{ Number(cell.pci) % 3 }}</b></span
               ><b class="rs-overflow">···</b>
             </div>
-            <div v-if="!panels">
+            <div>
               <span
                 >RSRP <b :data-quality="level('RSRP', Number(cell.rsrp))">{{ cell.rsrp }}</b></span
               ><span
@@ -258,7 +296,17 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
       </div>
       <p v-if="panels || applying || applied" class="rs-lock-result" :data-applied="applied">
         <SiteIcon :name="applied ? 'check' : 'lock'" :size="14" />
-        {{ applied ? '锁频段 成功' : applying ? '处理中' : '频段配置' }}
+        {{
+          applied
+            ? panels
+              ? `设备回读：辅小区 ${selectedBand}`
+              : '锁频段 成功'
+            : applying
+              ? panels
+                ? '正在回读设备配置…'
+                : '处理中'
+              : '频段配置'
+        }}
       </p>
     </template>
 

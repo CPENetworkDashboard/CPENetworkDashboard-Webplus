@@ -10,14 +10,14 @@ const props = defineProps<{
   indexed: boolean
   compact?: boolean
 }>()
-const sideNotes = new Set(['neighbors', 'lock', 'speed'])
+const wideScenes = new Set(['links', 'lock', 'speed'])
 const chapterLayout = computed(() => ({
   'showcase-chapter-wide':
-    sideNotes.has(props.item.scene) ||
-    props.item.scene === 'links' ||
+    wideScenes.has(props.item.scene) ||
+    (props.indexed && props.item.scene === 'neighbors') ||
     props.item.scene.startsWith('desktop-'),
-  'showcase-chapter-side': sideNotes.has(props.item.scene),
-  'showcase-chapter-reverse': props.item.scene === 'wifi',
+  'showcase-chapter-reverse':
+    props.item.scene === 'wifi' || (!props.indexed && props.item.scene === 'neighbors'),
 }))
 </script>
 
@@ -51,6 +51,12 @@ const chapterLayout = computed(() => ({
         {{ compact && 'compactCopy' in item ? item.compactCopy : item.copy }}
       </p>
     </div>
-    <ShowcaseFrame :scene="item.scene" :caption="item.caption" :playhead :compact />
+    <ShowcaseFrame
+      :scene="item.scene"
+      :caption="item.caption"
+      :playhead
+      :compact
+      :overview="!indexed"
+    />
   </article>
 </template>

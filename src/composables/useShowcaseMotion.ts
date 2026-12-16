@@ -113,7 +113,11 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
           const visibleTop = Math.max(top, rect.top)
           const visibleBottom = Math.min(bottom, rect.bottom)
           const amount = visibleBottom - visibleTop
-          if (rect.height > 0 && amount >= Math.min(rect.height * 0.34, usable * 0.44)) {
+          if (
+            shotFor(scene).position.value < 1 &&
+            rect.height > 0 &&
+            amount >= Math.min(rect.height * 0.34, usable * 0.44)
+          ) {
             const distance = Math.abs((visibleTop + visibleBottom) * 0.5 - focal)
             const weight = amount / usable - distance / usable + (scene === active ? 0.06 : 0)
             if (weight > best) {
@@ -164,6 +168,7 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
     syncWires()
     previous = shot.value < 1 ? timestamp : undefined
     if (shot.value < 1) schedule()
+    else if (inView.size > 1) invalidate()
   }
 
   function suspend() {

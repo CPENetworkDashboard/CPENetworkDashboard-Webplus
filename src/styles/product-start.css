@@ -129,15 +129,17 @@
 }
 
 .showcase[data-compact='true'] .product-start {
+  container: platforms / inline-size;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.25rem;
-  padding-block: 0.875rem 0.35rem;
+  gap: 0;
+  padding-block: 0.35rem;
 }
 .showcase[data-compact='true'] .product-start h2 {
-  color: var(--muted);
-  font-size: var(--site-meta-size);
-  font-weight: 555;
-  text-align: center;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .showcase[data-compact='true'] .start-packages {
   display: flex;
@@ -169,4 +171,13 @@
 }
 .showcase[data-compact='true'] :is(.start-platform > span, .start-version) {
   display: none;
+}
+@container platforms (width < 17rem) {
+  .showcase[data-compact='true'] .start-platform-icon {
+    display: none;
+  }
+  .showcase[data-compact='true'] .start-package {
+    grid-template-columns: auto;
+    padding-inline: 0.125rem;
+  }
 }

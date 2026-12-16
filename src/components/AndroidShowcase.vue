@@ -58,51 +58,6 @@ function currentLocation(hash: string) {
     :data-compact="compact"
     aria-label="CPE加加产品展示"
   >
-    <header id="film-connect" class="showcase-hero">
-      <div
-        id="mobile"
-        class="showcase-hero-track content-width"
-        :data-tour-stop="!home || undefined"
-        tabindex="-1"
-      >
-        <div class="showcase-hero-layout">
-          <div class="showcase-lead">
-            <h1 v-if="home" id="home-title" translate="no">
-              <span class="showcase-wordmark">CPE</span>加加
-            </h1>
-            <h1 v-else id="product-title">连接与网络诊断</h1>
-            <p v-if="home" class="showcase-subtitle">4G / 5G CPE 管理与网络诊断</p>
-            <p v-else class="showcase-intro">
-              {{
-                compact
-                  ? '查看信号、锁频和测速。'
-                  : '对比主辅载波的信号质量。锁频后回读设备配置，再用测速和 Ping 检查链路。'
-              }}
-            </p>
-            <div class="showcase-actions">
-              <RouterLink class="showcase-download" to="/download"
-                ><SiteIcon name="download" :size="18" />下载 CPE加加</RouterLink
-              >
-              <RouterLink
-                v-if="!compact"
-                class="showcase-text-link"
-                :to="{ path: '/product', hash: '#desktop' }"
-                >查看桌面版<SiteIcon name="chevron" :size="16"
-              /></RouterLink>
-            </div>
-          </div>
-          <ShowcaseFrame
-            scene="connect"
-            caption="Android 连接看板"
-            :playhead="opening.playhead"
-            :compact
-          />
-        </div>
-      </div>
-    </header>
-
-    <slot name="after-hero" />
-
     <nav v-if="!home" class="showcase-index" aria-label="产品目录">
       <div class="showcase-index-inner content-width">
         <RouterLink
@@ -130,6 +85,50 @@ function currentLocation(hash: string) {
         >
       </div>
     </nav>
+    <header id="film-connect" class="showcase-hero">
+      <div
+        id="mobile"
+        class="showcase-hero-track content-width"
+        :data-tour-stop="!home || undefined"
+        tabindex="-1"
+      >
+        <div class="showcase-hero-layout">
+          <div class="showcase-lead">
+            <h1 v-if="home" id="home-title" translate="no">
+              <span class="showcase-wordmark">CPE</span>加加
+            </h1>
+            <h1 v-else id="product-title">连接与网络诊断</h1>
+            <p v-if="home" class="showcase-subtitle">4G / 5G CPE 管理与网络诊断</p>
+            <p v-else class="showcase-intro">
+              {{
+                compact
+                  ? '查看信号、锁频和测速。'
+                  : '对比主辅载波的信号质量。锁频后回读设备配置，再用测速和 Ping 检查链路。'
+              }}
+            </p>
+            <div v-if="home || compact" class="showcase-actions">
+              <RouterLink class="showcase-download" to="/download"
+                ><SiteIcon name="download" :size="18" />下载 CPE加加</RouterLink
+              >
+              <RouterLink
+                v-if="!compact"
+                class="showcase-text-link"
+                :to="{ path: '/product', hash: '#desktop' }"
+                >查看桌面版<SiteIcon name="chevron" :size="16"
+              /></RouterLink>
+            </div>
+          </div>
+          <ShowcaseFrame
+            scene="connect"
+            caption="Android 连接看板"
+            :playhead="opening.playhead"
+            :compact
+          />
+        </div>
+      </div>
+    </header>
+
+    <slot name="after-hero" />
 
     <div class="showcase-chapters content-width">
       <section

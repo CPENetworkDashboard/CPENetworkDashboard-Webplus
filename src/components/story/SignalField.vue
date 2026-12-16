@@ -18,7 +18,14 @@ function draw() {
     canvas.height = Math.round(height * scale)
     context.scale(width * scale, height * scale)
     context.lineWidth = 1 / height
-    context.strokeStyle = layer ? '#16b6ae' : '#4386ff'
+    // Fade the free ends so the two layers unfold without a visible canvas edge.
+    const color = layer ? '#16b6ae' : '#4386ff'
+    const ink = context.createLinearGradient(0, 0, 1, 0)
+    ink.addColorStop(0, color + '00')
+    ink.addColorStop(0.12, color)
+    ink.addColorStop(0.88, color)
+    ink.addColorStop(1, color + '00')
+    context.strokeStyle = ink
     if (layer) context.transform(-1, 0, 0, 1, 1, 0)
     for (let i = 0; i < lines; i++) {
       const t = i / (lines - 1)

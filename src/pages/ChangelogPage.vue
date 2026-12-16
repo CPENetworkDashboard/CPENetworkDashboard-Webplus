@@ -1,10 +1,17 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
+import { computed } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import SiteIcon from '@/components/SiteIcon.vue'
 import { changelogEntries, downloads } from '@/content'
 import { platformAdviceMap } from '@/utils/platform'
 
 const primaryIds = new Set(Object.values(platformAdviceMap).map((advice) => advice.primaryId))
+const route = useRoute()
+const requested = computed(
+  () =>
+    changelogEntries.find((entry) => '#release-' + entry.version === route.hash) ??
+    changelogEntries[0]
+)
 const releases = changelogEntries.map((entry) => {
   const files = downloads.filter((file) => file.version === entry.version)
   const currentPlatforms = files
@@ -26,11 +33,12 @@ const releases = changelogEntries.map((entry) => {
 
     <div class="sp-releases">
       <details
-        v-for="({ entry, files, currentPlatforms }, index) in releases"
+        v-for="{ entry, files, currentPlatforms } in releases"
+        :id="'release-' + entry.version"
         :key="entry.version"
         class="sp-release"
-        :data-latest="index === 0"
-        :open="index === 0"
+        tabindex="-1"
+        :open="entry === requested"
       >
         <summary>
           <h2>

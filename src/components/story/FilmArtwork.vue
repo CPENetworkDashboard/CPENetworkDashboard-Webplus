@@ -14,12 +14,18 @@ import '@/styles/film-assembly.css'
 import '@/styles/native-preview.css'
 import '@/styles/interface-drawing.css'
 
-const props = defineProps<{ scene: SceneId; progress: number; compact?: boolean }>()
+const props = defineProps<{
+  scene: SceneId
+  progress: number
+  compact?: boolean
+  overview?: boolean
+}>()
 const carrier = computed(() => showcaseCarrier(props.progress))
 // Keep the full handset for actions where the controls themselves tell the story.
 const handsetOnly = computed(() => props.compact && usesCompactHandset(props.scene))
 const handsetScene = computed(() => {
-  if (props.compact && !handsetOnly.value) return null
+  if ((props.compact && !handsetOnly.value) || (props.overview && props.scene !== 'lock'))
+    return null
   switch (props.scene) {
     case 'neighbors':
       return { section: 'connect', title: undefined, light: false } as const

@@ -119,6 +119,26 @@ function getStyle(node: Element, variable: string) {
 }
 
 describe('product presentation', () => {
+  it('hands off to the next visible example without a scroll and holds both results', async () => {
+    compactViewport = true
+    const home = render(true)
+    const neighbors = home.get('[data-preview=neighbors]')
+    const lock = home.get('[data-preview=lock]')
+    visibility(neighbors.element, 1, () => rect(80, 330))
+    visibility(lock.element, 0.55, () => rect(510, 450))
+    await tick(60)
+    expect(neighbors.attributes('data-held')).toBe('true')
+    expect(neighbors.get('.comparison-result').text()).toMatch(/PCI 42.*5 dB/)
+    expect(neighbors.get('li[data-current=true] b').text()).toBe('42')
+    expect(lock.get('.lock-caption').text()).not.toContain('设备回读：')
+    await tick(67)
+    expect(lock.get('.lock-caption').text()).toContain('正在回读')
+    await tick(30)
+    expect(lock.get('.lock-caption').text()).toContain('设备回读：辅小区 N41')
+    expect(lock.attributes('data-held')).toBe('true')
+    expect(frames.size).toBe(0)
+  })
+
   it('keeps the Android opening and the later features in page order without demo controls', () => {
     const page = render(true)
     expect(
