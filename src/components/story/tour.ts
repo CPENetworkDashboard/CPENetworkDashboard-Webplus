@@ -3,8 +3,11 @@ import { ease, span } from './quality'
 import { mobileNetwork } from '@/data/radioPreview'
 
 export const beats = {
-  carrierMenu: 0.28,
-  carrierChange: 0.58,
+  panelStart: 0.27,
+  panelFinish: 0.55,
+  desktopAssembled: 0.69,
+  carrierMenu: 0.47,
+  carrierChange: 0.67,
   androidRole: 0.29,
   androidBand: 0.5,
   androidApply: 0.68,
@@ -19,13 +22,13 @@ export const beats = {
 } as const
 
 const durations: Partial<Record<SceneId, number>> = {
-  connect: 3180,
+  connect: 4380,
   links: 1950,
   neighbors: 2100,
   lock: 3350,
   speed: 3060,
   wifi: 2700,
-  'desktop-connect': 2470,
+  'desktop-connect': 3040,
   'desktop-lock': 3350,
   'desktop-test': 2900,
 }
@@ -73,14 +76,20 @@ export function assemblyFrame(scene: SceneId, progress: number) {
     const radio = signal(0.027)
     return {
       ...layers,
-      '--assembly': arrive(0, 0.34),
+      // Rotate through the exploded view, then square up before the carrier menu opens.
+      '--assembly': easeBoth(0.04, 0.46),
+      '--first': easeBoth(beats.panelStart, 0.5),
+      '--second': easeBoth(0.32, beats.panelFinish),
+      '--glint': accent(0.24, 0.34, 0.46),
+      '--glint-position': easeBoth(0.24, 0.46),
       '--shell-trace': trace(0, 0.24),
       '--shell-ink': ink(0, 0.24, 0.46),
-      '--overview-in': arrive(0.035, 0.19),
-      '--cell-in': arrive(0.075, 0.235),
-      '--carrier-in': arrive(0.11, 0.27),
-      '--rf-in': arrive(0.145, 0.3),
-      '--dock-in': arrive(0.19, 0.34),
+      '--overview-in': easeBoth(0.035, 0.235),
+      '--cell-in': easeBoth(0.075, 0.275),
+      '--carrier-in': easeBoth(0.115, 0.315),
+      '--rf-in': easeBoth(0.155, 0.355),
+      '--power-in': easeBoth(0.195, 0.395),
+      '--dock-in': easeBoth(0.235, 0.435),
       '--menu-in': arrive(beats.carrierMenu, beats.carrierMenu + 0.075),
       '--reading-ink': accent(change - 0.038, change, change + 0.085),
       '--reading-shift':
@@ -107,6 +116,18 @@ export function assemblyFrame(scene: SceneId, progress: number) {
   if (scene.startsWith('desktop-')) {
     return {
       ...layers,
+      ...(scene === 'desktop-connect'
+        ? {
+            '--orbit': 1 - easeBoth(0.03, beats.desktopAssembled),
+            '--rail-in': easeBoth(0.04, 0.31),
+            '--header-in': easeBoth(0.09, 0.35),
+            '--connection-in': easeBoth(0.15, 0.41),
+            '--primary-in': easeBoth(0.21, 0.48),
+            '--quality-in': easeBoth(0.28, 0.55),
+            '--power-in': easeBoth(0.35, 0.62),
+            '--link-in': easeBoth(0.41, 0.68),
+          }
+        : {}),
       ...(scene === 'desktop-lock' ? lockFeedback(beats.desktopApply, beats.desktopReadback) : {}),
       '--window-in': arrive(0, 0.34),
       '--window-trace': trace(0, 0.29),

@@ -13,7 +13,6 @@
   --camera: var(--camera-travel, 0);
   --device-top: 3%;
   --device-height: 94%;
-  --opening-tilt: 16deg;
   --scroll-tilt: 7deg;
   --panel-ink: #203042;
   --panel-muted: #4a5d73;
@@ -36,13 +35,13 @@
   --unfold: calc(1 - var(--assembly));
   --pass: calc(var(--assembly) * var(--camera));
   position: absolute;
-  z-index: 1;
+  /* Both the folded readouts and their SVG leaders emerge behind the display. */
+  z-index: 3;
   inset-block-start: var(--device-top);
   inset-inline: 32%;
   height: var(--device-height);
-  transform: perspective(1000px) translate3d(0, calc(14px * var(--unfold) + 3px * var(--pass)), 0)
-    rotateY(calc(-1 * var(--opening-tilt) * var(--unfold) + var(--scroll-tilt) * var(--pass)))
-    rotateZ(calc(-2deg * var(--unfold) - 0.6deg * var(--pass)));
+  transform: perspective(1100px) rotateY(calc(var(--scroll-tilt) * var(--pass)))
+    rotateZ(calc(-0.6deg * var(--pass)));
 }
 .hero-device .android-handset {
   border-color: #788a9f;
@@ -52,12 +51,15 @@
 }
 .hero-panels {
   --spacing: min(24cqw, 21.15cqh + 7cqw, 242px);
+  /* Half the fitted screen: 36% of the stage, 94% high at 9:20, capped at 297px. */
+  --hinge: calc(min(18cqw, 21.15cqh, 148.5px) + 6px);
   position: absolute;
-  z-index: 3;
+  z-index: 1;
   inset: 0;
 }
 .hero-panel {
   --lift: var(--first);
+  --fold: calc(1 - var(--lift));
   --drift: -18px;
   --direction: -1;
   position: absolute;
@@ -68,12 +70,19 @@
   background: var(--panel-face);
   color: var(--panel-ink);
   box-shadow: var(--panel-shadow);
-  opacity: var(--lift);
-  transform: translate3d(
-    calc(var(--direction) * (min(2cqw, 24px) * var(--camera) - 7cqw * (1 - var(--lift)))),
-    calc(-50% + 12px * (1 - var(--lift)) + var(--drift) * var(--camera)),
-    0
-  );
+  opacity: clamp(0, var(--lift) * 1.55, 1);
+  transform-origin: 100% 50%;
+  transform: perspective(1040px)
+    translate3d(
+      calc(
+        var(--direction) *
+          (min(1.3cqw, 18px) * var(--camera) - (var(--spacing) - var(--hinge)) * var(--fold))
+      ),
+      calc(-50% + var(--drift) * (var(--camera) - 2 * var(--fold))),
+      calc(-115px * var(--fold))
+    )
+    rotateY(calc(var(--direction) * (60deg * var(--fold) - 7deg * var(--camera))))
+    rotateX(calc(11deg * var(--fold)));
 }
 .hero-cell {
   top: 33%;
@@ -81,6 +90,7 @@
 }
 .hero-rf {
   --lift: var(--second);
+  transform-origin: 0 50%;
   --direction: 1;
   --drift: 13px;
   --panel-accent: #087565;
@@ -198,13 +208,9 @@
   }
 }
 
-.showcase[data-compact='true'] .hero-assembly {
-  --opening-tilt: 7deg;
-}
 .showcase[data-compact='true'] .hero-device {
   inset-inline: 5%;
-  transform: perspective(1000px) translateY(calc(7px * var(--unfold)))
-    rotateY(calc(-1 * var(--opening-tilt) * var(--unfold)));
+  --scroll-tilt: 5deg;
 }
 .showcase[data-compact='true'] .hero-device .android-handset {
   box-shadow:

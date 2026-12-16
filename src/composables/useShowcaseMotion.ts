@@ -1,11 +1,10 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, type ComputedRef, type Ref } from 'vue'
 import type { SceneId } from '@/components/story/film'
-import { sceneDuration } from '@/components/story/tour'
+import { beats, sceneDuration } from '@/components/story/tour'
 import { span } from '@/components/story/quality'
 import { bindSignalWires } from '@/components/story/signalWires'
 
 const entryHoldMs = 100
-const lastMovingAnchor = 0.62
 const compactQuery = '(max-width: 640px), (max-width: 1000px) and (max-height: 500px)'
 
 /** One viewport, one playhead. Completed shots stay where they ended. */
@@ -102,7 +101,7 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
           scene: surfaces.get(surface)!,
           rect: surface.getBoundingClientRect(),
         }))
-        const heroRect = heroVisible && !compact.value ? hero?.getBoundingClientRect() : undefined
+        const heroRect = heroVisible ? hero?.getBoundingClientRect() : undefined
         if (heroRect && heroRunway === undefined) {
           heroRunway =
             heroTrack && heroLayout ? heroTrack.offsetHeight - heroLayout.offsetHeight : 0
@@ -125,18 +124,14 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
               best = weight
             }
           }
-          if (scene !== 'connect' && !compact.value) {
+          if (scene !== 'connect') {
             const arrival = span((rect.top - top) / usable, 0.32, 1)
             setProgress(surface, '--arrival', arrival * arrival * (3 - 2 * arrival))
           }
         }
         if (heroRect && heroArt) {
           const distance = viewportTop - heroRect.top
-          const travel = span(
-            distance,
-            8,
-            heroRunway ? heroRunway + 22 : Math.max(160, usable * 0.51)
-          )
+          const travel = span(distance, 8, (heroRunway ?? 0) + Math.max(160, usable * 0.5))
           if (setProgress(heroArt, '--camera-travel', travel * travel * (3 - 2 * travel)))
             wiresDirty = true
         }
@@ -162,8 +157,15 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
     timeInView += elapsed
     if (advance) {
       // After assembly settles, only a changed camera transform or a resize moves the anchors.
-      if (active === 'connect' && !compact.value && shot.value < lastMovingAnchor) wiresDirty = true
-      shot.value = Math.min(1, shot.value + advance / sceneDuration(active))
+      const next = Math.min(1, shot.value + advance / sceneDuration(active))
+      if (
+        active === 'connect' &&
+        !compact.value &&
+        next >= beats.panelStart &&
+        shot.value < beats.panelFinish
+      )
+        wiresDirty = true
+      shot.value = next
     }
     syncWires()
     previous = shot.value < 1 ? timestamp : undefined
@@ -184,8 +186,7 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
   }
 
   function scrollChanged() {
-    if (markers.length || (!reduced.value && (inView.size || (heroVisible && !compact.value))))
-      invalidate()
+    if (markers.length || (!reduced.value && (inView.size || heroVisible))) invalidate()
   }
 
   function geometryChanged() {
@@ -196,10 +197,6 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
 
   function layoutChanged() {
     compact.value = compactMedia?.matches ?? false
-    if (compact.value) {
-      heroArt?.style.removeProperty('--camera-travel')
-      for (const surface of surfaces.keys()) surface.style.removeProperty('--arrival')
-    }
     // The figure stays mounted; only the artwork inside it changes with the layout.
     void nextTick(() => {
       if (!mounted) return
@@ -237,6 +234,7 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
     active = undefined
     heroVisible = false
     heroArt?.style.removeProperty('--camera-travel')
+    for (const surface of surfaces.keys()) surface.style.removeProperty('--arrival')
     if (!reduced.value) observe()
     geometryChanged()
   }

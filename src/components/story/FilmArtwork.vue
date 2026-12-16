@@ -9,10 +9,11 @@ import HeroPanels from './HeroPanels.vue'
 import HeroSignalWires from './HeroSignalWires.vue'
 import SignalField from './SignalField.vue'
 import { showcaseCarrier } from './data'
-import { assemblyFrame } from './tour'
+import { assemblyFrame, beats } from './tour'
 import '@/styles/film-assembly.css'
 import '@/styles/native-preview.css'
 import '@/styles/interface-drawing.css'
+import '@/styles/spatial-film.css'
 
 const props = defineProps<{
   scene: SceneId
@@ -49,7 +50,12 @@ const camera = computed(() => assemblyFrame(props.scene, props.progress))
 </script>
 
 <template>
-  <div v-if="scene === 'connect'" class="hero-assembly" :style="camera">
+  <div
+    v-if="scene === 'connect'"
+    class="hero-assembly"
+    :style="camera"
+    :data-building="progress < beats.carrierMenu"
+  >
     <SignalField />
     <HeroSignalWires v-if="!compact" />
     <div class="hero-device">
@@ -62,6 +68,7 @@ const camera = computed(() => assemblyFrame(props.scene, props.progress))
   <ProductExplorer
     v-else-if="scene === 'desktop-connect' || scene === 'desktop-lock' || scene === 'desktop-test'"
     class="film-desktop-assembly"
+    :data-building="scene === 'desktop-connect' && progress < beats.desktopAssembled"
     :style="camera"
     :scene
     :progress

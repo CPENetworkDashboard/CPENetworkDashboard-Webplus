@@ -4,7 +4,7 @@ import { routeLocationKey } from 'vue-router'
 import AndroidShowcase from '@/components/AndroidShowcase.vue'
 import ProductExplorer from '@/components/ProductExplorer.vue'
 import { chapters, linkedScene } from '@/components/story/film'
-import { beats } from '@/components/story/tour'
+import { beats, sceneDuration } from '@/components/story/tour'
 
 let view: VueWrapper | undefined
 let clock = 0
@@ -118,6 +118,10 @@ function getStyle(node: Element, variable: string) {
   return Number((node as HTMLElement).style.getPropertyValue(variable))
 }
 
+// Include the initial frame, which only records the clock origin.
+const openingFrames = (fraction: number) =>
+  1 + Math.ceil((sceneDuration('connect') * fraction) / 40)
+
 describe('product presentation', () => {
   it('hands off to the next visible example without a scroll and holds both results', async () => {
     compactViewport = true
@@ -170,7 +174,7 @@ describe('product presentation', () => {
     expect(opening.get('.hero-cell').text()).toContain('N41')
     expect(opening.get('.hero-rf').text()).toContain('-75')
     visibility(opening.element, 0.9)
-    await tick(29)
+    await tick(openingFrames(beats.carrierMenu + 0.05))
     expect(opening.attributes('data-held')).toBe('false')
     expect(speed.attributes('data-held')).toBe('false')
     expect(opening.get('.showcase-cue [data-current=true]').text()).toBe('选择载波')
@@ -223,13 +227,13 @@ describe('product presentation', () => {
     expect(shell).toBeGreaterThan(0)
     expect(getStyle(assembly, '--cell-trace')).toBe(0)
 
-    await tick(14)
+    await tick(19)
     expect(getStyle(assembly, '--shell-trace')).toBeGreaterThan(shell)
     expect(getStyle(assembly, '--cell-trace')).toBeGreaterThan(getStyle(assembly, '--rf-trace'))
     expect(getStyle(assembly, '--rf-trace')).toBeGreaterThan(0)
     expect(opening.get('.hero-cell').text()).toContain('N41')
 
-    await tick(69)
+    await tick(openingFrames(1) - 24)
     expect(opening.attributes('data-held')).toBe('true')
     expect(getStyle(assembly, '--shell-ink')).toBe(0)
     expect(getStyle(assembly, '--cell-ink')).toBe(0)
@@ -252,7 +256,7 @@ describe('product presentation', () => {
     expect(page.get('[data-preview=speed]').find('.android-handset').exists()).toBe(false)
 
     visibility(opening.element, 1)
-    await tick(29)
+    await tick(openingFrames(beats.carrierMenu + 0.05))
     expect(opening.find('.rs-carrier-menu').exists()).toBe(false)
     await tick(65)
     expect(opening.attributes('data-held')).toBe('true')

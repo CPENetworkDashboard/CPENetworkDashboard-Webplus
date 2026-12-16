@@ -1,0 +1,195 @@
+/* Project in the handset's 297 × 660 coordinate system, before fitting the shot. */
+.hero-assembly {
+  --separation: 1;
+  --orbit-tilt: -38deg;
+  --orbit-roll: 9deg;
+}
+.showcase[data-compact='true'] .hero-assembly {
+  --separation: 0.7;
+  --orbit-tilt: -31deg;
+  --orbit-roll: 6deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-device .rs-overview {
+    --part: var(--overview-in);
+    --offset: -34px;
+    --depth: 92px;
+  }
+  .hero-device .rs-cell {
+    --part: var(--cell-in);
+    --offset: -124px;
+    --depth: 160px;
+  }
+  .hero-device .rs-connect-ca {
+    --part: var(--carrier-in);
+    --offset: -48px;
+    --depth: 108px;
+  }
+  .hero-device .rs-rf {
+    --part: var(--rf-in);
+    --offset: -112px;
+    --depth: 174px;
+  }
+  .hero-device .rs-phone-power {
+    --part: var(--power-in);
+    --offset: -30px;
+    --depth: 86px;
+  }
+  .hero-device .android-dock {
+    --part: var(--dock-in);
+    --offset: -34px;
+    --depth: 85px;
+    --drop: 15px;
+  }
+  .hero-assembly[data-building='true'] :is(.android-card, .android-dock) {
+    --air: calc((1 - var(--part)) * var(--separation));
+    transform: translate3d(
+        calc(var(--air) * var(--offset)),
+        calc(var(--drop, 32px) * var(--air)),
+        calc(var(--air) * var(--depth))
+      )
+      rotateY(calc(8deg * var(--air)));
+  }
+  .hero-assembly[data-building='true'] .android-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(145deg, #539fff30, transparent 55%, #85e0c91a);
+    box-shadow:
+      inset 0 0 0 1px #cae7ffab,
+      1px 3px #627998,
+      10px 22px 36px -10px #081634aa;
+    opacity: calc(1 - var(--part));
+  }
+  .hero-assembly[data-building='true'] .android-handset {
+    transform: translate(-50%, -50%) scale(var(--device-scale)) perspective(1250px)
+      translate3d(calc(71px * var(--unfold) * var(--separation)), 0, calc(-125px * var(--unfold)))
+      rotateX(calc(15deg * var(--unfold))) rotateY(calc(var(--orbit-tilt) * var(--unfold)))
+      rotateZ(calc(var(--orbit-roll) * var(--unfold)));
+  }
+  .hero-assembly[data-building='true']
+    :is(.android-handset, .android-display, .android-screen, .radio-scene) {
+    transform-style: preserve-3d;
+    overflow: visible;
+  }
+  .hero-assembly[data-building='true'] .android-handset::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    transform: translateZ(-13px);
+    background: linear-gradient(170deg, #c2d8ec, #26354a 29%, #577695 77%, #1c293d);
+    box-shadow: 0 22px 42px -12px #081b3580;
+  }
+  .hero-assembly[data-building='true'] .android-display::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    transform: translateZ(2px);
+    opacity: var(--glint);
+    background: linear-gradient(
+        115deg,
+        transparent 37%,
+        #c9eeff30 49%,
+        #ffffff42 50%,
+        transparent 55%
+      )
+      calc(100% - 100% * var(--glint-position)) center / 300% 100%;
+  }
+}
+
+/* The assembled window is also the resting layout. Only separate its panes during entry. */
+@media (prefers-reduced-motion: no-preference) {
+  .showcase[data-reduced='false'] .film-desktop-assembly[data-building='true'] .reel-window {
+    --lift: min(12cqw, 124px);
+    --excursion: min(4cqw, 48px);
+    transform-origin: 50% 50%;
+    /* Counter the lower edge's perspective travel while the last row is still free. */
+    transform: perspective(1650px) translateY(calc(-0.6 * var(--excursion) * (1 - var(--link-in))))
+      translateZ(calc(-298px * var(--orbit))) rotateX(calc(17deg * var(--orbit)))
+      rotateY(calc(-13deg * var(--orbit))) rotateZ(calc(3deg * var(--orbit)));
+    overflow: visible;
+  }
+  .film-desktop-assembly[data-building='true']
+    :is(.reel-window, .reel-shell, .reel-main, .reel-work, .reel-connect > .reel-pair) {
+    transform-style: preserve-3d;
+  }
+  .showcase-art .film-desktop-assembly[data-building='true'] .reel-pair {
+    transform: none;
+    opacity: 1;
+  }
+  .reel-sidebar {
+    --seat: var(--rail-in);
+    --lateral: -0.72;
+    --rise: 0.2;
+    --front: 0.82;
+  }
+  .reel-toolbar,
+  .reel-top-tabs {
+    --seat: var(--header-in);
+    --rise: -0.25;
+    --front: 0.36;
+  }
+  .reel-connection {
+    --seat: var(--connection-in);
+    --rise: 0.16;
+    --front: 0.54;
+  }
+  .reel-connect > .reel-pair > :first-child {
+    --seat: var(--primary-in);
+    --lateral: -0.42;
+    --rise: 0.62;
+    --front: 0.94;
+  }
+  .reel-rf {
+    --seat: var(--quality-in);
+    --lateral: 0.76;
+    --rise: 0.68;
+    --front: 1.2;
+  }
+  .reel-power {
+    --seat: var(--power-in);
+    --rise: 0.93;
+    --front: 0.74;
+  }
+  .reel-link {
+    --seat: var(--link-in);
+    --rise: 1.1;
+    --front: 0.38;
+  }
+  .showcase[data-reduced='false']
+    .film-desktop-assembly[data-building='true']
+    :is(.reel-sidebar, .reel-toolbar, .reel-top-tabs, .reel-pane) {
+    --free: calc(1 - var(--seat));
+    position: relative;
+    opacity: 1;
+    transform: translate3d(
+        calc(var(--lateral, 0) * var(--excursion) * var(--free)),
+        calc(var(--rise) * var(--excursion) * var(--free)),
+        calc(var(--front) * var(--lift) * var(--free))
+      )
+      rotateX(calc(-8deg * var(--free)));
+  }
+  .film-desktop-assembly[data-building='true'] :is(.reel-sidebar, .reel-pane)::before {
+    position: absolute;
+    inset: 0;
+    content: '';
+    border-radius: inherit;
+    opacity: var(--free);
+    box-shadow:
+      0 2px 0 #466589,
+      0 18px 36px -12px #010b23bf,
+      inset 0 0 0 1px #a0d2ff66;
+  }
+  @container desktop-reel (width < 680px) {
+    .showcase[data-reduced='false'] .film-desktop-assembly[data-building='true'] .reel-window {
+      --lift: 64px;
+      --excursion: 14px;
+      transform: perspective(1600px) translateZ(calc(-186px * var(--orbit)))
+        rotateX(calc(9deg * var(--orbit))) rotateY(calc(-7deg * var(--orbit)));
+    }
+  }
+}

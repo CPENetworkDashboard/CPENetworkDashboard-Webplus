@@ -1,16 +1,16 @@
 /* The staging is separate from the client canvas: no drawing step changes layout. */
 .hero-field {
-  --spread: calc(0.18 + 0.82 * var(--first));
+  --spread: calc(0.76 + 0.24 * var(--assembly));
   position: absolute;
   inset: 0 auto 0 50%;
   width: 100vw;
   transform: translateX(-50%);
   pointer-events: none;
-  opacity: calc(0.76 * var(--assembly) + 0.16 * var(--carrier-focus));
+  opacity: calc(0.94 - 0.16 * var(--assembly) + 0.18 * var(--carrier-focus));
   /* The light and both traces share the handset's reveal and carrier clock. */
   background:
-    radial-gradient(ellipse 48% 60% at 42% 58%, #408bff20, transparent 90%),
-    radial-gradient(ellipse 36% 54% at 62% 44%, #27c4ab14, transparent 90%);
+    radial-gradient(ellipse 53% 54% at 40% 56%, #408bff3b, transparent 95%),
+    radial-gradient(ellipse 36% 50% at 67% 53%, #27c4ab24, transparent 95%);
 }
 .hero-field canvas {
   position: absolute;
@@ -21,7 +21,7 @@
     scale(var(--spread), calc(0.76 + 0.24 * var(--carrier-mix)));
 }
 .hero-field canvas + canvas {
-  --spread: calc(0.18 + 0.82 * var(--second));
+  --spread: calc(0.87 + 0.13 * var(--second));
   transform: translateY(calc(var(--camera) * 7% - (1 - var(--second)) * 6%))
     scale(var(--spread), calc(1 - 0.21 * var(--carrier-mix)));
 }
@@ -202,44 +202,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .showcase[data-reduced='false'] .film-trace {
     display: block;
-  }
-  .hero-device :is(.android-status-line, .rs-overview) {
-    --part: var(--overview-in);
-  }
-  .hero-device .rs-cell {
-    --part: var(--cell-in);
-  }
-  .hero-device .rs-connect-ca {
-    --part: var(--carrier-in);
-  }
-  .hero-device .rs-rf {
-    --part: var(--rf-in);
-  }
-  .hero-device :is(.rs-phone-power, .android-dock, .android-gesture) {
-    --part: var(--dock-in);
-  }
-  .showcase[data-reduced='false']
-    .hero-device
-    :is(.android-status-line, .android-card, .android-dock, .android-gesture) {
-    opacity: calc(0.16 + 0.84 * var(--part, 1));
-    transform: translateY(calc(13px * (1 - var(--part, 1))));
-  }
-  .showcase[data-reduced='false'] .hero-device :is(.rs-cell, .rs-rf) > :is(header, dl) {
-    opacity: calc(0.28 + 0.72 * var(--part, 1));
-    transform: translateY(calc(5px * (1 - var(--part, 1))));
-  }
-  .showcase[data-compact='true'][data-reduced='false']
-    .hero-device
-    :is(.android-status-line, .android-card, .android-dock, .android-gesture) {
-    opacity: calc(0.48 + 0.52 * var(--part, 1));
-    transform: translateY(calc(6px * (1 - var(--part, 1))));
-  }
-  .showcase[data-compact='true'][data-reduced='false']
-    .hero-device
-    :is(.rs-cell, .rs-rf)
-    > :is(header, dl) {
-    opacity: 1;
-    transform: none;
   }
   .showcase[data-reduced='false'] .hero-device .rs-carrier-menu {
     opacity: var(--menu-in, 1);
