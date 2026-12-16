@@ -27,7 +27,7 @@ const durations: Partial<Record<SceneId, number>> = {
   neighbors: 2100,
   lock: 3350,
   speed: 3060,
-  wifi: 2700,
+  wifi: 3920,
   'desktop-connect': 3040,
   'desktop-lock': 3350,
   'desktop-test': 2900,
@@ -98,6 +98,9 @@ export function assemblyFrame(scene: SceneId, progress: number) {
           : 1 - easeBoth(change, change + 0.085),
       '--carrier-focus': accent(change - 0.024, change + 0.028, change + 0.23),
       '--carrier-mix': easeBoth(change, change + 0.19),
+      '--handoff': easeBoth(change - 0.035, change + 0.065),
+      '--wave-front': arrive(change - 0.035, 1),
+      '--wave-light': accent(change - 0.035, change + 0.055, 1),
       '--cell-trace': trace(0.065, 0.27),
       '--cell-ink': ink(0.065, 0.27, 0.425),
       '--rf-trace': trace(0.16, 0.34),
@@ -126,6 +129,8 @@ export function assemblyFrame(scene: SceneId, progress: number) {
             '--quality-in': easeBoth(0.28, 0.55),
             '--power-in': easeBoth(0.35, 0.62),
             '--link-in': easeBoth(0.41, 0.68),
+            '--radio-sampled': easeBoth(0.52, 0.84),
+            '--power-sampled': easeBoth(0.64, 0.96),
           }
         : {}),
       ...(scene === 'desktop-lock' ? lockFeedback(beats.desktopApply, beats.desktopReadback) : {}),
@@ -139,7 +144,18 @@ export function assemblyFrame(scene: SceneId, progress: number) {
 
   return {
     ...layers,
-    ...(scene === 'lock' ? lockFeedback(beats.androidApply, beats.androidReadback) : {}),
+    ...(scene === 'lock'
+      ? {
+          ...lockFeedback(beats.androidApply, beats.androidReadback),
+          '--role-position': easeBoth(beats.androidRole - 0.04, beats.androidRole + 0.04),
+          '--band-contact': accent(
+            beats.androidBand - 0.05,
+            beats.androidBand,
+            beats.androidBand + 0.1
+          ),
+          '--band-check': arrive(beats.androidBand, beats.androidBand + 0.09),
+        }
+      : {}),
     '--shell-trace': trace(0, 0.27),
     '--shell-ink': ink(0, 0.27, 0.51),
   }

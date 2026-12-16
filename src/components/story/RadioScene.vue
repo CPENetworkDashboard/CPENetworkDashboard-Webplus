@@ -284,7 +284,12 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
         <section v-for="(options, group) in bandGroups" :key="group" class="rs-band-group">
           <h4>{{ group }} 频段</h4>
           <ul class="rs-band-grid">
-            <li v-for="band in options" :key="band" :data-selected="band === selectedBand">
+            <li
+              v-for="band in options"
+              :key="band"
+              :data-selected="band === selectedBand"
+              :data-target="band === handsetLockNr.band || undefined"
+            >
               <SiteIcon v-if="band === selectedBand" name="check" :size="13" />{{ band }}
             </li>
           </ul>

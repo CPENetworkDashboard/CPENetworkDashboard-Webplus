@@ -35,6 +35,7 @@ const props = withDefaults(
 const title = computed(() => (props.direction === 'down' ? '下载' : '上传'))
 const story = computed(() => props.traceProgress !== null)
 const clipId = useId()
+const washId = useId()
 const clipWidth = computed(() => {
   const progress = clamp(props.traceProgress ?? 1)
   return progress === 1 ? 300 : (traceHead.value?.x ?? 0)
@@ -112,9 +113,21 @@ const axis = (value: number) => {
         <svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
           <defs v-if="story">
             <clipPath :id="clipId"><rect :width="clipWidth" height="100" /></clipPath>
+            <linearGradient v-if="!handset" :id="washId" x2="0" y2="1">
+              <stop stop-color="currentColor" stop-opacity="0.23" />
+              <stop offset="1" stop-color="currentColor" stop-opacity="0.01" />
+            </linearGradient>
           </defs>
           <path class="grid" d="M0 8H300M0 50H300M0 92H300" />
-          <g v-memo="[points, story]" :clip-path="story ? 'url(#' + clipId + ')' : undefined">
+          <g
+            v-memo="[points, story, handset]"
+            :clip-path="story ? 'url(#' + clipId + ')' : undefined"
+          >
+            <path
+              v-if="story && !handset && latest && points[0]"
+              :fill="`url(#${washId})`"
+              :d="`${curve} V92 H${points[0].x} Z`"
+            />
             <path
               v-if="latest && (!story || handset)"
               class="guide"
@@ -131,6 +144,11 @@ const axis = (value: number) => {
               />
             </template>
           </g>
+          <path
+            v-if="traceHead && !handset"
+            class="speed-cursor"
+            :d="`M${traceHead.x} ${traceHead.y} V92`"
+          />
           <circle
             v-if="traceHead"
             class="speed-trace-head"

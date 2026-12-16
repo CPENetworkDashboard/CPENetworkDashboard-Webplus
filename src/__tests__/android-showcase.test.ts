@@ -123,6 +123,31 @@ const openingFrames = (fraction: number) =>
   1 + Math.ceil((sceneDuration('connect') * fraction) / 40)
 
 describe('product presentation', () => {
+  it('reveals hotspots in scan order, pauses offscreen and discards the old band before resuming', async () => {
+    const wifi = render(true).get('[data-preview=wifi]')
+    const results = () =>
+      wifi.findAll('.sp-hotspots li:not([aria-hidden=true]) b').map((row) => row.text())
+    expect(results()).toEqual([])
+    visibility(wifi.element, 1)
+    await tick(17)
+    expect(results()).toEqual(['CMCC-A8F2'])
+    visibility(wifi.element, 0)
+    await tick(42)
+    expect(results()).toEqual(['CMCC-A8F2'])
+    expect(frames.size).toBe(0)
+    visibility(wifi.element, 1)
+    await tick(33)
+    expect(results()).toEqual(['CMCC-A8F2', 'ChinaNet-7K', 'TP-LINK_3B'])
+    await tick(5)
+    expect(wifi.get('.sp-bands [aria-current=step]').text()).toBe('5 GHz')
+    expect(results()).toEqual([])
+    await tick(54)
+    expect(results()).toEqual(['HUAWEI-H168', 'ChinaNet-7K', 'CMCC-5G-A8F2'])
+    expect(wifi.get('.sp-hotspots header span').text()).toBe('3 个热点')
+    expect(wifi.attributes('data-held')).toBe('true')
+    expect(frames.size).toBe(0)
+  })
+
   it('hands off to the next visible example without a scroll and holds both results', async () => {
     compactViewport = true
     const home = render(true)

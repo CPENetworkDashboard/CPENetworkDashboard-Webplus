@@ -36,7 +36,7 @@ defineProps<{ title?: string; metrics: readonly DesktopMetric[]; columns?: numbe
             r="9"
             pathLength="1"
             stroke-dasharray="1"
-            :stroke-dashoffset="1 - quality"
+            :style="{ '--quality': quality }"
           />
           <circle class="reel-quality-center" cx="12" cy="12" r="5.5" />
         </svg>

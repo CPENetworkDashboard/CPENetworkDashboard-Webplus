@@ -86,7 +86,7 @@ export function wifiPlot(band: Band) {
         right,
         118,
       ].join(' ')
-      return { ...ap, left, right, color: colors[index % colors.length], path }
+      return { ...ap, left, center, right, color: colors[index % colors.length], path }
     }),
   }
 }

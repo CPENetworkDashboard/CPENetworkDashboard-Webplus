@@ -335,7 +335,14 @@
 .reel-quality-center {
   stroke-width: 0.9;
 }
+.reel-rf {
+  --sampled: var(--radio-sampled, 1);
+}
+.reel-power {
+  --sampled: var(--power-sampled, 1);
+}
 .reel-quality-value {
+  stroke-dashoffset: calc(1 - var(--quality) * var(--sampled, 1));
   stroke: #48ab72;
   transform: rotate(-90deg);
   transform-origin: center;

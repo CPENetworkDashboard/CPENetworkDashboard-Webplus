@@ -10,30 +10,49 @@ function draw() {
   const { clientWidth: width, clientHeight: height } = field.value
   if (!width || !height) return
   const scale = Math.min(window.devicePixelRatio || 1, 2, 3200 / width)
-  const lines = width < 640 ? 14 : 26
+  const narrow = width < 680
+  const lines = narrow ? 18 : 34
   field.value.querySelectorAll('canvas').forEach((canvas, layer) => {
     const context = canvas.getContext('2d')
     if (!context) return
     canvas.width = Math.round(width * scale)
     canvas.height = Math.round(height * scale)
-    context.scale(width * scale, height * scale)
-    context.lineWidth = 1 / height
-    // Fade the free ends so the two layers unfold without a visible canvas edge.
-    const color = layer ? '#16b6ae' : '#4386ff'
-    const ink = context.createLinearGradient(0, 0, 1, 0)
+    // Draw at CSS pixel resolution: a stroke keeps its weight on both portrait and wide screens.
+    context.scale(scale, scale)
+    if (layer) context.transform(-1, 0, 0, 1, width, 0)
+    const color = layer ? '#19b5b1' : '#397eff'
+    const ink = context.createLinearGradient(0, 0, width, 0)
     ink.addColorStop(0, color + '00')
-    ink.addColorStop(0.12, color)
-    ink.addColorStop(0.88, color)
+    ink.addColorStop(0.1, color)
+    ink.addColorStop(0.48, layer ? '#74e4de' : '#8abaff')
+    ink.addColorStop(0.9, color)
     ink.addColorStop(1, color + '00')
     context.strokeStyle = ink
-    if (layer) context.transform(-1, 0, 0, 1, 1, 0)
+    // Fan two ribbons out from the antenna. Compress the near edge to catch the light.
+    const reach = narrow ? 0.68 : 1
     for (let i = 0; i < lines; i++) {
-      const t = i / (lines - 1)
-      context.globalAlpha = (layer ? 0.23 : 0.31) * (1 - 0.76 * t)
+      const t = 1 - Math.cos((i / (lines - 1)) * Math.PI * 0.5)
+      context.lineWidth = i === 0 ? 1.5 : 0.85
+      context.globalAlpha = (layer ? 0.38 : 0.48) * (1 - 0.87 * t)
+      const y = (value: number) => (0.5 + (value - 0.5) * reach) * height
       context.beginPath()
-      context.moveTo(0, 0.64 + t * 0.25)
-      context.bezierCurveTo(0.21, 0.98 - t * 0.44, 0.31, 0.82 + t * 0.23, 0.5, 0.47 + t * 0.1)
-      context.bezierCurveTo(0.69, 0.12 - t * 0.03, 0.81, 0.17 + t * 0.61, 1, 0.44 - t * 0.23)
+      context.moveTo(0, y(0.47 + 0.36 * t))
+      context.bezierCurveTo(
+        width * 0.16,
+        y(1.18 - 0.56 * t),
+        width * 0.32,
+        y(0.86 + 0.22 * t),
+        width * 0.5,
+        y(0.46 + 0.07 * t)
+      )
+      context.bezierCurveTo(
+        width * 0.68,
+        y(0.06 - 0.08 * t),
+        width * 0.82,
+        y(0.09 + 0.71 * t),
+        width,
+        y(0.59 - 0.44 * t)
+      )
       context.stroke()
     }
   })

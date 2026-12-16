@@ -267,6 +267,18 @@
   text-align: end;
   font-weight: 525;
 }
+.sp-hotspots li[aria-hidden='true'] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(5px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sp-hotspots li:not([aria-hidden='true']) {
+    transition:
+      opacity 180ms ease-out,
+      transform 240ms var(--motion-settle);
+  }
+}
 
 @container spectrum (min-height: 410px) {
   .spectrum-scene .pm-speed-card {

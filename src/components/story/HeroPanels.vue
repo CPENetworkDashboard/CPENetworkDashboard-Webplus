@@ -23,6 +23,11 @@ const gauge = { '--gauge-from': start, '--gauge-to': end }
         <b :key="carrier.values[0]">{{ carrier.values[0] }}</b
         ><span>{{ carrier.values[5] }}</span>
       </div>
+      <div class="carrier-pair" aria-hidden="true">
+        <span v-for="item in radioCarriers" :key="item.type" :data-active="item === carrier">
+          {{ item.type === 'P' ? '主' : '辅' }} {{ item.values[0] }}
+        </span>
+      </div>
       <dl class="hero-metrics">
         <div>
           <dt>ARFCN</dt>

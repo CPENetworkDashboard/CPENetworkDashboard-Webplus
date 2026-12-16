@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 import { sessionTraffic, speedDuration, speedFrame, speedReading } from '@/data/speedTrace'
 import { bands, plotWidth, signalY, wifiPlot } from '@/data/wifiSpectrum'
 import SpeedRealtimeCard, { formatSpeedNumber, SPEED_CHART_SECONDS } from './SpeedRealtimeCard.vue'
@@ -51,7 +51,12 @@ const bandIndex = computed(() =>
 )
 const band = computed(() => bands[bandIndex.value]!)
 const plot = computed(() => wifiPlot(band.value))
-const sweep = computed(() => position.value * bands.length - bandIndex.value)
+// Keep the plotted colours, but list discoveries in the direction of the sweep.
+const scanOrder = computed(() => [...plot.value.networks].sort((a, b) => a.center - b.center))
+const scanId = useId()
+const sweep = computed(() => span(position.value * bands.length - bandIndex.value, 0.02, 0.78))
+const scanX = computed(() => sweep.value * plotWidth)
+const found = computed(() => scanOrder.value.filter((ap) => ap.center <= scanX.value).length)
 const scanOpacity = computed(() =>
   sweep.value > 0 && sweep.value < 1 ? Math.sin(sweep.value * Math.PI) : 0
 )
@@ -93,7 +98,7 @@ const levels = [-40, -60, -80] as const
       :data-band="band"
       :style="{ '--sp-sweep': sweep * 100 + '%', '--scan-opacity': scanOpacity }"
     >
-      <section v-memo="[band]" class="sp-plate sp-spectrum">
+      <section class="sp-plate sp-spectrum">
         <header class="sp-heading">
           <h3>信道占用</h3>
           <ol class="sp-bands" aria-label="扫描频段">
@@ -129,7 +134,10 @@ const levels = [-40, -60, -80] as const
               preserveAspectRatio="none"
               aria-hidden="true"
             >
-              <g class="sp-grid">
+              <defs>
+                <clipPath :id="scanId"><rect :width="scanX" :height="plotHeight" /></clipPath>
+              </defs>
+              <g v-memo="[band]" class="sp-grid">
                 <line
                   v-for="level in levels"
                   :key="level"
@@ -156,14 +164,12 @@ const levels = [-40, -60, -80] as const
                 height="115"
               />
               <path v-if="plot.gap" class="sp-axis-break" :d="plot.gap.marker" />
-              <path
-                v-for="ap in plot.networks"
-                :key="ap.name"
-                class="sp-envelope"
-                :d="ap.path"
-                :fill="ap.color"
-                :stroke="ap.color"
-              />
+              <g v-memo="[band]" :clip-path="`url(#${scanId})`">
+                <g v-for="ap in plot.networks" :key="ap.name" :fill="ap.color">
+                  <path class="sp-envelope" :d="ap.path" :stroke="ap.color" />
+                  <circle :cx="ap.center" :cy="signalY(ap.level)" r="2.5" />
+                </g>
+              </g>
             </svg>
             <i class="sp-sweep" aria-hidden="true"></i>
           </div>
@@ -178,13 +184,17 @@ const levels = [-40, -60, -80] as const
           </div>
         </div>
       </section>
-      <section v-memo="[band]" class="sp-plate sp-hotspots">
+      <section v-memo="[band, found]" class="sp-plate sp-hotspots">
         <header class="sp-heading">
           <h3>附近热点</h3>
-          <span>{{ plot.networks.length }} 个热点</span>
+          <span>{{ found }} 个热点</span>
         </header>
         <ul>
-          <li v-for="ap in plot.networks" :key="ap.name">
+          <li
+            v-for="ap in scanOrder"
+            :key="band + ap.name"
+            :aria-hidden="ap.center > scanX || undefined"
+          >
             <i aria-hidden="true" :style="{ backgroundColor: ap.color }"></i>
             <b>{{ ap.name }}</b
             ><span>CH {{ ap.channel }}</span
