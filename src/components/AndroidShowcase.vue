@@ -106,6 +106,9 @@ function currentLocation(hash: string) {
                   : '对比主辅载波的信号质量。锁频后回读设备配置，再用测速和 Ping 检查链路。'
               }}
             </p>
+            <p v-if="home" class="showcase-benefit">
+              查看主辅载波的信号，选择合适的频段，<br />再用双向测速验证连接表现。
+            </p>
             <div v-if="home || compact" class="showcase-actions">
               <RouterLink class="showcase-download" to="/download"
                 ><SiteIcon name="download" :size="18" />下载 CPE加加</RouterLink

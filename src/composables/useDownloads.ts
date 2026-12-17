@@ -8,6 +8,7 @@ import { formatBytes } from '@/utils/format'
 
 const downloadStates = ref<Record<string, DownloadState>>({})
 const copiedChecksum = ref('')
+const manualChecksum = ref('')
 const detectedPlatform = ref<Platform>('unknown')
 const selectedDownloadId = ref('')
 
@@ -193,17 +194,20 @@ export function useDownloads() {
   async function copyChecksum(download: Download): Promise<void> {
     try {
       await navigator.clipboard.writeText(download.checksum)
+      manualChecksum.value = ''
       copiedChecksum.value = download.id
       window.setTimeout(() => {
         if (copiedChecksum.value === download.id) copiedChecksum.value = ''
       }, 1800)
     } catch {
+      manualChecksum.value = download.id
       copiedChecksum.value = ''
     }
   }
 
   return {
     copiedChecksum,
+    manualChecksum,
     copyChecksum,
     detectedPlatform,
     downloadButtonText,

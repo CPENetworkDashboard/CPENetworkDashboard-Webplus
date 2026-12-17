@@ -56,8 +56,12 @@ const filing = siteIdentity.filing?.hostname === hostname ? siteIdentity.filing 
         </a>
       </div>
       <div class="site-footer-stats" aria-label="官网统计">
-        <span>访问 {{ valueOrPreview(totalVisits) }}</span
-        ><span>下载 {{ valueOrPreview(totalDownloads) }}</span>
+        <span
+          >访问 <b>{{ valueOrPreview(totalVisits) }}</b></span
+        >
+        <span
+          >下载 <b>{{ valueOrPreview(totalDownloads) }}</b></span
+        >
       </div>
     </div>
   </footer>

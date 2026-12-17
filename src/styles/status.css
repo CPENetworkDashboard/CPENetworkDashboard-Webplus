@@ -64,9 +64,13 @@
   gap: clamp(0.75rem, 2.2vw, 1.375rem);
   margin-top: clamp(1.25rem, 3vw, 2rem);
   padding: var(--site-panel-inset);
-  border: 1px solid color-mix(in srgb, var(--tone) 28%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--tone) 24%, var(--line));
   border-radius: var(--page-panel-radius);
-  background: color-mix(in srgb, var(--tone) 6%, var(--paper));
+  background: linear-gradient(
+    105deg,
+    color-mix(in srgb, var(--tone) 9%, var(--paper)),
+    var(--paper)
+  );
 }
 .st-banner[data-state='operational'] {
   --tone: var(--status-ok);
@@ -83,8 +87,11 @@
   width: 46px;
   height: 46px;
   flex: none;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--tone) 15%, var(--paper));
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--tone) 9%, transparent),
+    inset 0 0 0 1.5px var(--tone);
   color: var(--tone);
 }
 .st-banner h2 {
@@ -114,7 +121,7 @@
   font-weight: 400;
 }
 .st-history {
-  margin-top: clamp(2rem, 6vw, 4rem);
+  margin-top: clamp(1.75rem, 4vw, 3.25rem);
 }
 .st-history-head {
   display: flex;
@@ -260,7 +267,9 @@
   background-color: #e07872;
 }
 .st-days i[data-active] {
-  box-shadow: inset 0 0 0 2px var(--ink);
+  box-shadow:
+    inset 0 0 0 2px var(--ink),
+    0 0 0 1px var(--paper);
   transform: scaleY(1.18);
 }
 .st-axis {
@@ -283,8 +292,9 @@
 }
 .st-day-detail {
   grid-area: 1 / 1 / auto / 3;
-  color: var(--ink);
-  font-weight: 550;
+  color: var(--accent);
+  font-weight: 610;
+  font-variant-numeric: tabular-nums;
 }
 .st-day-detail + span:last-child {
   grid-area: 1 / 3;
@@ -347,8 +357,22 @@
 }
 @media (max-width: 640px) {
   .st-head {
-    align-items: flex-start;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+  .st-head > div {
+    display: contents;
+  }
+  .st-head p {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .st-refresh {
+    grid-area: 1 / 2;
+    min-inline-size: 0;
+    padding-inline: 0.875rem;
   }
   .st-banner {
     display: grid;
@@ -380,6 +404,9 @@
   .st-axis {
     grid-template-columns: 1fr 1fr;
     gap: 2px 8px;
+  }
+  .st-list > li:has(.st-day-detail) .st-pill {
+    font-weight: 650;
   }
   .st-axis time:last-of-type {
     grid-area: 1 / 2;

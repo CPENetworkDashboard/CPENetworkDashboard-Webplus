@@ -12,6 +12,7 @@ const { analyticsState, statForDownload, downloadVersionTotals, totalDownloads, 
   useAnalytics()
 const {
   copiedChecksum,
+  manualChecksum,
   copyChecksum,
   detectedPlatform,
   downloadButtonText,
@@ -67,6 +68,16 @@ const deviceNote = computed(() => {
 })
 const route = useRoute()
 const router = useRouter()
+function updateIntegrity(event: Event, id: string) {
+  if (
+    event.target instanceof HTMLDetailsElement &&
+    !event.target.open &&
+    manualChecksum.value === id
+  ) {
+    manualChecksum.value = ''
+  }
+}
+
 function filterBy(platform: string) {
   if (activeFilter.value === platform) return
   const primary = downloads.find((file) => file.platform === platform && defaultIds.has(file.id))
@@ -195,6 +206,22 @@ const versionRows = computed(() =>
           @chunked="downloadChunkedFile"
           @checksum="copyChecksum"
         />
+        <details
+          class="sp-integrity"
+          :open="manualChecksum === file.id"
+          @toggle="updateIntegrity($event, file.id)"
+        >
+          <summary>
+            <SiteIcon name="chevron" :size="18" class="sp-chevron" />文件名与 SHA-256
+          </summary>
+          <p v-if="manualChecksum === file.id" role="status">
+            无法自动复制，请手动选择下方校验值。
+          </p>
+          <div class="sp-integrity-data">
+            <span>{{ file.fileName }}</span>
+            <code dir="ltr" translate="no">{{ file.checksum }}</code>
+          </div>
+        </details>
       </li>
     </ul>
     <div class="sp-download-note">

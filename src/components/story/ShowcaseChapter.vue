@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, type Ref } from 'vue'
-import type { chapters } from './film'
+import { RouterLink } from 'vue-router'
+import SiteIcon from '../SiteIcon.vue'
+import type { chapters, SceneId } from './film'
 import ShowcaseFrame from './ShowcaseFrame.vue'
 
 const props = defineProps<{
@@ -10,6 +12,12 @@ const props = defineProps<{
   indexed: boolean
   compact?: boolean
 }>()
+const chapterLinks: Partial<Record<SceneId, string>> = {
+  lock: '查看锁频设置',
+  speed: '查看测速界面',
+  'desktop-connect': '查看桌面版功能',
+}
+const chapterLink = computed(() => !props.indexed && chapterLinks[props.item.scene])
 const wideScenes = new Set(['links', 'lock', 'speed'])
 const chapterLayout = computed(() => ({
   'showcase-chapter-wide':
@@ -50,6 +58,16 @@ const chapterLayout = computed(() => ({
       <p class="showcase-chapter-description">
         {{ compact && 'compactCopy' in item ? item.compactCopy : item.copy }}
       </p>
+      <RouterLink
+        v-if="chapterLink"
+        class="showcase-chapter-link"
+        :to="{
+          path: '/product',
+          hash: item.scene === 'desktop-connect' ? '#desktop' : '#film-' + item.scene,
+        }"
+      >
+        {{ chapterLink }}<SiteIcon name="chevron" :size="16" />
+      </RouterLink>
     </div>
     <ShowcaseFrame
       :scene="item.scene"

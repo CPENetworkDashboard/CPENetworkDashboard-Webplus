@@ -15,7 +15,7 @@ const route = useRoute()
 const header = ref<HTMLElement>()
 const menuToggle = ref<HTMLButtonElement>()
 const navigation = ref<HTMLElement>()
-let menuMedia: MediaQueryList | undefined
+let menuObserver: ResizeObserver | undefined
 let themeMedia: MediaQueryList | undefined
 let themeOverridden = false
 
@@ -57,7 +57,8 @@ function updateOverlap() {
   overlapsContent.value = window.scrollY > 12
 }
 function updateCompact() {
-  compact.value = menuMedia?.matches ?? false
+  // CSS decides when the bar fits. Use the same signal for keyboard navigation.
+  compact.value = Boolean(menuToggle.value?.getClientRects().length)
   if (!compact.value) menuOpen.value = false
 }
 watch(menuOpen, (open) => {
@@ -67,7 +68,8 @@ watch(menuOpen, (open) => {
 onUnmounted(() => {
   document.removeEventListener('pointerdown', dismissOutside)
   window.removeEventListener('scroll', updateOverlap)
-  menuMedia?.removeEventListener('change', updateCompact)
+  menuObserver?.disconnect()
+  window.removeEventListener('resize', updateCompact)
   themeMedia?.removeEventListener('change', updateSystemTheme)
 })
 watch(
@@ -103,12 +105,14 @@ function toggleTheme(): void {
 }
 
 onMounted(() => {
-  menuMedia = window.matchMedia('(max-width: 720px)')
   themeMedia = window.matchMedia('(prefers-color-scheme: dark)')
   updateCompact()
   updateOverlap()
   window.addEventListener('scroll', updateOverlap, { passive: true })
-  menuMedia.addEventListener('change', updateCompact)
+  if (typeof ResizeObserver !== 'undefined' && menuToggle.value) {
+    menuObserver = new ResizeObserver(updateCompact)
+    menuObserver.observe(menuToggle.value)
+  } else window.addEventListener('resize', updateCompact)
   themeMedia.addEventListener('change', updateSystemTheme)
   let saved: string | null = null
   try {
