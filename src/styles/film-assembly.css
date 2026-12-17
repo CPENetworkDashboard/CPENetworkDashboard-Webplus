@@ -239,6 +239,16 @@
     flex-wrap: wrap;
   }
 }
+/* Leave the full six-digit SSB-ARFCN intact at large text sizes. */
+@container assembly (width < 29rem) {
+  .hero-panel header {
+    flex-wrap: wrap;
+  }
+  .hero-cell .hero-metrics {
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+}
 @container assembly (max-height: 340px) {
   .hero-panel {
     padding-block: 7px;
@@ -837,10 +847,12 @@
     display: none;
   }
 }
-@container assembly (width < 380px) {
+@container assembly (width < 380px) or (width < 26rem) {
   .film-assembly .rs-lock {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+@container assembly (width < 380px) {
   .film-assembly .rs-appearance {
     grid-template: 'theme' 'wallpaper' 'dock' 'style' / minmax(0, 1fr);
   }

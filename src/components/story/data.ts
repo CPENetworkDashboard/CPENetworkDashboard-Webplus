@@ -81,6 +81,27 @@ export const radioCarriers = [
 
 export type ShowcaseCarrier = (typeof radioCarriers)[number]
 
+// The first three RF fields are the same measurements shown in the NR carrier table.
+// Keep the example and its interpretation on one set of readings, including the units.
+export const carrierReadings = (
+  [
+    ['RSRP', '参考信号接收功率', 'dBm'],
+    ['RSRQ', '参考信号接收质量', 'dB'],
+    ['SINR', '信干噪比', 'dB'],
+  ] as const
+).map(([metric, description, unit], index) => {
+  const values = radioCarriers.map((carrier) => carrier.rf[index]!)
+  const difference = values[0]! - values[1]!
+  return {
+    metric,
+    description,
+    unit,
+    values,
+    delta: Math.abs(difference),
+    higherBand: difference === 0 ? null : radioCarriers[difference > 0 ? 0 : 1].values[0],
+  }
+})
+
 export function showcaseCarrier(progress: number) {
   return radioCarriers[progress < beats.carrierChange ? 0 : 1]
 }

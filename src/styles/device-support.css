@@ -64,6 +64,15 @@
   font-size: var(--site-meta-size);
   font-weight: 520;
 }
+.device-family-info {
+  min-width: 0;
+}
+.device-family-info p {
+  margin: 0 0 0.7rem;
+  font-size: var(--site-body-size);
+  line-height: 1.6;
+  color: var(--muted);
+}
 .device-models {
   display: flex;
   flex-wrap: wrap;

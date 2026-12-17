@@ -77,7 +77,9 @@ const artworkLabel = computed(() => {
           {{ item.rf[0] }}&nbsp;dBm
         </span>
       </span>
-      <span>Android 3.7.2 预览 · 示例数据</span>
+      <span class="showcase-version"
+        >Android <span translate="no">3.7.2-R-Beta</span> 预览 · 示例数据</span
+      >
     </figcaption>
     <figcaption v-else-if="scene === 'lock' && compact" class="lock-caption">
       <span :data-confirmed="frame >= beats.androidReadback">

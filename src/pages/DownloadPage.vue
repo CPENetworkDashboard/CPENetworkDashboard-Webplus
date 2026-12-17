@@ -6,7 +6,7 @@ import SiteIcon from '@/components/SiteIcon.vue'
 import { changelogEntries, downloads } from '@/content'
 import { useAnalytics } from '@/composables/useAnalytics'
 import { useDownloads } from '@/composables/useDownloads'
-import { platformAdviceMap } from '@/utils/platform'
+import { publicPackageIds } from '@/data/publicPackages'
 
 const { analyticsState, statForDownload, downloadVersionTotals, totalDownloads, valueOrPreview } =
   useAnalytics()
@@ -31,18 +31,17 @@ const allFiles = '所有文件'
 const releaseVersions = new Set(changelogEntries.map((entry) => entry.version))
 const filters = [...new Set(downloads.map((file) => file.platform)), allFiles]
 const activeFilter = ref(allFiles)
-const defaultIds = new Set(Object.values(platformAdviceMap).map((advice) => advice.primaryId))
 const packageTypes: Record<string, { name: string; note?: string }> = {
   APK: { name: '安装包' },
   DMG: { name: '桌面版', note: '适用于配备 Apple 芯片的 Mac（arm64）。' },
-  EXE: { name: '常规安装', note: '适用于 64 位 Windows。运行安装程序，按提示完成安装。' },
-  ZIP: { name: '免安装版', note: '适用于 64 位 Windows。完整解压后即可运行。' },
-  MSI: { name: '批量部署', note: '供管理员在多台 64 位 Windows 电脑上统一安装。' },
+  EXE: { name: '常规安装', note: '适用于 Windows x64。运行安装程序，按提示完成安装。' },
+  ZIP: { name: '免安装版', note: '适用于 Windows x64。完整解压后即可运行。' },
+  MSI: { name: '批量部署', note: '供管理员在多台 Windows x64 电脑上统一安装。' },
 }
 const packages = downloads.map((file) => {
   const format = file.fileName.split('.').pop()?.toUpperCase() || ''
   const type = packageTypes[format]
-  const name = file.label.startsWith('旧版') ? '旧版回退包' : type?.name
+  const name = file.label.startsWith('旧版') ? '旧版安装包' : type?.name
   return {
     file,
     format,
@@ -60,8 +59,7 @@ const supportedDevice = computed(() =>
   ['android', 'macos', 'windows'].includes(detectedPlatform.value)
 )
 const deviceNote = computed(() => {
-  if (supportedDevice.value)
-    return `已识别为 ${platformAdvice.value.device}，也可为其他设备下载安装包。`
+  if (supportedDevice.value) return '按系统选择安装包，点击版本号查看更新日志。'
   if (detectedPlatform.value === 'ios') return 'iPhone 和 iPad 暂无安装包。可在下方为其他设备下载。'
   if (detectedPlatform.value === 'linux') return 'Linux 暂无安装包。可在下方为其他设备下载。'
   return '请选择要安装应用的设备系统。'
@@ -80,8 +78,10 @@ function updateIntegrity(event: Event, id: string) {
 
 function filterBy(platform: string) {
   if (activeFilter.value === platform) return
-  const primary = downloads.find((file) => file.platform === platform && defaultIds.has(file.id))
-  void router.replace({ query: { ...route.query, file: primary?.id ?? 'all' }, hash: route.hash })
+  const primary = downloads.find(
+    (file) => file.platform === platform && publicPackageIds.has(file.id)
+  )
+  void router.replace({ query: { ...route.query, file: primary?.id ?? 'all' } })
 }
 
 function applyRequestedDownload() {
@@ -167,9 +167,7 @@ const versionRows = computed(() =>
           <div class="sp-package-title">
             <h3>{{ title }}</h3>
             <small v-if="file.beta">测试版</small>
-            <small v-else-if="supportedDevice && file.id === platformAdvice.primaryId"
-              >当前设备推荐</small
-            >
+            <small v-else-if="publicPackageIds.has(file.id)">当前版本</small>
           </div>
           <p>{{ note }}</p>
           <p v-if="file.beta">测试版可能不稳定，日常使用建议选择正式版。</p>
@@ -230,6 +228,50 @@ const versionRows = computed(() =>
         >查看 SHA-256 校验清单</a
       >
     </div>
+
+    <section class="sp-start-guide" aria-labelledby="first-connection-title">
+      <h2 id="first-connection-title" tabindex="-1">初次使用</h2>
+      <div>
+        <details>
+          <summary>
+            Android 版如何连接 CPE？<SiteIcon class="sp-chevron" name="chevron" :size="18" />
+          </summary>
+          <p>
+            先让手机接入能访问 CPE
+            管理页面的网络。在「登录配置」中选择对应的设备配置，填写管理页面的 URL
+            和设备要求的登录信息。登录后，在「连接」页查看当前小区和射频质量。
+          </p>
+          <RouterLink class="sp-link" :to="{ path: '/product', hash: '#devices' }"
+            >查看设备与功能</RouterLink
+          >
+        </details>
+        <details>
+          <summary>
+            锁频后如何确认设置？<SiteIcon class="sp-chevron" name="chevron" :size="18" />
+          </summary>
+          <p>
+            先读取并记下原有配置。应用新设置后，核对设备回读的频段，再到连接页查看当前小区。可选频段由设备和固件决定，写入配置不代表设备已经接入该频段。
+          </p>
+        </details>
+        <details>
+          <summary>
+            为什么扫描不到附近的 Wi-Fi？<SiteIcon class="sp-chevron" name="chevron" :size="18" />
+          </summary>
+          <p>
+            Android 版使用手机的 Wi-Fi 扫描结果。请检查 Wi-Fi
+            和系统定位是否已开启，并确认已为应用授予精确位置权限。
+          </p>
+        </details>
+        <details>
+          <summary>
+            双向测速会用多少流量？<SiteIcon class="sp-chevron" name="chevron" :size="18" />
+          </summary>
+          <p>
+            用量取决于实际速率和测试时长。双向测速会同时下载和上传，测试时可在页面查看两项流量与总流量。官网演示用的是示例数据。
+          </p>
+        </details>
+      </div>
+    </section>
 
     <details class="sp-counts">
       <summary>

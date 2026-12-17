@@ -5,7 +5,7 @@ import DesktopTiles from './story/DesktopTiles.vue'
 import FilmTrace from './story/FilmTrace.vue'
 import { clamp, span } from './story/quality'
 import { beats } from './story/tour'
-import { handsetLockBands, mobileNetwork } from '@/data/radioPreview'
+import { mobileNetwork } from '@/data/radioPreview'
 import {
   desktopCell,
   desktopRadio,
@@ -32,14 +32,15 @@ const lockStatus = computed<DesktopMetric[]>(() => [
   ['LTE 频段', readback.value ? 'B8' : '不限'],
   ['NR 频段', '不限'],
 ])
-const capabilities = [
-  ['LTE', 'B1 / B3 / B5 / B7 / B8 / B20'],
-  ['NR', 'N1 / N3 / N28 / N41 / N77 / N78'],
-] as const satisfies readonly DesktopMetric[]
+// A single example device supplies both the capability pane and the selectors.
 const bandOptions = {
-  LTE: ['B1', 'B3', 'B5', 'B7', 'B8', 'B20', 'B28', 'B32', 'B38', 'B40', 'B41', 'B42', 'B43'],
-  NR: handsetLockBands.NR,
+  LTE: ['B1', 'B3', 'B5', 'B7', 'B8', 'B20'],
+  NR: ['N1', 'N3', 'N28', 'N41', 'N77', 'N78'],
 }
+const capabilities = Object.entries(bandOptions).map<DesktopMetric>(([rat, bands]) => [
+  rat,
+  bands.join(' / '),
+])
 const sampleGap = (beats.pingLast - beats.pingFirst) / (desktopPings.length - 1)
 const pingPoints = desktopPings.map((ms, i) => ({
   at: i === desktopPings.length - 1 ? beats.pingLast : beats.pingFirst + i * sampleGap,

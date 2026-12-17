@@ -2,6 +2,7 @@ interface DeviceFamily {
   id: string
   brand: string
   mark: string
+  features: string
   models: { name: string; note?: string }[]
 }
 
@@ -12,12 +13,14 @@ export const deviceSupport: DeviceFamily[] = [
     id: 'huawei',
     brand: '华为',
     mark: 'HUAWEI',
+    features: '载波聚合、邻区信息、锁频段、锁频点与锁小区',
     models: [{ name: 'H168-383' }, { name: 'H155-381' }, { name: 'H153-381' }],
   },
   {
     id: 'fiberhome',
     brand: '烽火通信',
     mark: 'FiberHome',
+    features: '射频信息、载波聚合、锁频段与锁小区',
     models: [
       { name: 'LG6851F（Pro）' },
       { name: 'LG6151M（Pro2）' },
@@ -30,6 +33,7 @@ export const deviceSupport: DeviceFamily[] = [
     id: 'nradio',
     brand: '鲲鹏无限',
     mark: 'NRADIO',
+    features: '运行状态、SIM 切换、邻区扫描与短信',
     models: [
       {
         name: 'LuCI NRADIO CPE',
@@ -41,12 +45,14 @@ export const deviceSupport: DeviceFamily[] = [
     id: 'zte',
     brand: '中兴通讯',
     mark: 'ZTE',
+    features: '连接状态、信号信息、载波聚合与网络首选',
     models: [{ name: 'G5 Pro' }, { name: 'U60 Pro' }],
   },
   {
     id: 'tongze',
     brand: '通则',
-    mark: 'ZLT',
+    mark: 'Tongze',
+    features: '连接状态、射频信息与网络首选',
     models: [
       { name: 'X300 Max', note: '可读取设备状态，支持锁频' },
       { name: 'X300 GT', note: '可读取设备状态，锁频未验证' },

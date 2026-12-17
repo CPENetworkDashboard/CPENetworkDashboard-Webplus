@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { desktopCell } from '@/data/desktopPreview'
 import { handsetLockBands, handsetLockNr, mobileNetwork } from '@/data/radioPreview'
 import { bands, wifiPlot } from '@/data/wifiSpectrum'
-import { radioCarriers } from '@/components/story/data'
+import { carrierReadings, radioCarriers } from '@/components/story/data'
 
 describe('radio examples for mainland China', () => {
   it('uses licensed China Mobile frequencies and valid SS raster entries for both demo carriers', () => {
@@ -58,4 +58,14 @@ describe('radio examples for mainland China', () => {
       expect(ap.right < gap.left || ap.left > gap.left + gap.width).toBe(true)
     }
   })
+})
+
+it('keeps the carrier comparison consistent with the two NR readouts, including the sign and unit of each difference', () => {
+  expect(
+    carrierReadings.map(({ metric, unit, higherBand, delta }) => [metric, unit, higherBand, delta])
+  ).toEqual([
+    ['RSRP', 'dBm', 'N41', 12],
+    ['RSRQ', 'dB', 'N41', 2],
+    ['SINR', 'dB', 'N79', 5],
+  ])
 })

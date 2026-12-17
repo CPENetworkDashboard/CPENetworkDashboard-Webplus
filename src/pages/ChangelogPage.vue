@@ -3,9 +3,8 @@ import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import SiteIcon from '@/components/SiteIcon.vue'
 import { changelogEntries, downloads } from '@/content'
-import { platformAdviceMap } from '@/utils/platform'
+import { publicPackageIds } from '@/data/publicPackages'
 
-const primaryIds = new Set(Object.values(platformAdviceMap).map((advice) => advice.primaryId))
 const route = useRoute()
 const requested = computed(
   () =>
@@ -15,7 +14,7 @@ const requested = computed(
 const releases = changelogEntries.map((entry) => {
   const files = downloads.filter((file) => file.version === entry.version)
   const currentPlatforms = files
-    .filter((file) => primaryIds.has(file.id))
+    .filter((file) => publicPackageIds.has(file.id))
     .map((file) => file.platform)
   return { entry, files, currentPlatforms }
 })

@@ -157,7 +157,7 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
             <span>{{ carriers.length }}CC</span>
           </div>
         </header>
-        <AndroidCarrierTable :selected="carrier.label" />
+        <AndroidCarrierTable :selected="carriers[0].label" />
       </section>
       <section class="android-card rs-power">
         <header class="android-card-heading"><h3>当前功率（NR PCC）</h3></header>
@@ -201,7 +201,7 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
       >
         <header>
           <strong>LTE {{ radioNeighbors[0]!.band }}</strong>
-          <span>ARFCN {{ radioNeighbors[0]!.arfcn }}</span>
+          <span>EARFCN {{ radioNeighbors[0]!.arfcn }}</span>
         </header>
         <div class="comparison-labels">
           <span>小区 PCI</span>
@@ -231,7 +231,7 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
         <p class="comparison-result" :style="{ '--result': comparison }">
           <SiteIcon name="signal" :size="20" />
           <span
-            >PCI {{ radioNeighbors[best]!.pci }} 信号最强，比最弱的高 <b>{{ spread }} dB</b></span
+            >PCI {{ radioNeighbors[best]!.pci }} 的 RSRP 最高，强弱相差 <b>{{ spread }} dB</b></span
           >
         </p>
       </section>

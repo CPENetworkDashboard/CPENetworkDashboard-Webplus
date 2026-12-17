@@ -2,9 +2,11 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { downloads } from '@/content'
+import { downloads, changelogEntries } from '@/content'
+import { publicPackages } from '@/data/publicPackages'
 import { platformAdviceMap } from '@/utils/platform'
 
+const { Request, URL } = globalThis
 const origin = 'https://cpe.plus'
 const edgeSource = readFileSync(resolve('edge/index.js'), 'utf8')
 
@@ -142,4 +144,28 @@ describe('Android 3.7.1 release delivery', () => {
       expect(existsSync(resolve('dist/downloads', fileName))).toBe(false)
     }
   })
+})
+
+it('links every public platform to its stable installer, version history and verified checksum', async () => {
+  const response = await edgeWithStoredRelease().fetch(new Request(origin + '/api/updates/latest'))
+  const { releases } = await response.json()
+  const manifest = readFileSync(resolve('public/downloads/checksums.txt'), 'utf8').split(/\r?\n/)
+  expect(publicPackages.map(({ key }) => key).sort()).toEqual(['android', 'macos', 'windows'])
+  for (const { key, file } of publicPackages) {
+    const { version, download, alternatives } = releases[key].stable
+    expect(file.platform.toLowerCase()).toBe(key)
+    expect(file.id).toBe(download.fileId)
+    expect(file.version).toBe(version)
+    expect(changelogEntries.some((entry) => entry.version === version)).toBe(true)
+    for (const pack of [download, ...alternatives]) {
+      const listed = downloads.find((item) => item.id === pack.fileId)
+      expect(listed).toMatchObject({
+        platform: file.platform,
+        version,
+        fileName: pack.fileName,
+        checksum: pack.checksum,
+      })
+      expect(manifest).toContain(pack.checksum + '  ' + pack.fileName)
+    }
+  }
 })

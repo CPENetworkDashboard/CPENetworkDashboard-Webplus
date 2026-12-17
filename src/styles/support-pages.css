@@ -414,6 +414,52 @@
   font-size: 16px;
   font-weight: 550;
 }
+.sp-project-facts .sp-link {
+  min-height: 2rem;
+  font-size: 1.125rem;
+  font-weight: 620;
+}
+.sp-start-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.75fr);
+  gap: 0.75rem 2rem;
+  margin-top: clamp(2rem, 5vw, 4rem);
+}
+.sp-start-guide h2 {
+  font-size: var(--site-heading-size);
+  line-height: var(--site-heading-line);
+  font-weight: var(--site-heading-weight);
+}
+.sp-start-guide summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding-block: 0.75rem;
+  font-size: var(--site-lead-size);
+  font-weight: 590;
+}
+.sp-start-guide details + details {
+  border-block-start: 1px solid var(--line);
+}
+.sp-start-guide details[open] {
+  padding-bottom: 1rem;
+}
+.sp-start-guide summary:hover,
+.sp-start-guide details[open] summary {
+  color: var(--accent);
+}
+.sp-start-guide p {
+  max-inline-size: 43em;
+  line-height: 1.8;
+  color: var(--muted);
+}
+@media (max-width: 48rem) {
+  .sp-start-guide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .sp-section {
   display: grid;
   grid-template-columns: minmax(160px, 1fr) minmax(0, 3fr);

@@ -163,7 +163,7 @@ export const downloads: Download[] = [
     size: '30.3 MiB',
     checksum: 'ee0cb8b3ea23ee69d7f2d42f014c089c961c5687c1966ee3fff1ef1bb904bbf5',
     label: '最新正式版',
-    copy: 'Android 3.7.1 正式版（CPE数据看板），支持 Android 8.0 及以上。',
+    copy: '安装后显示为「CPE数据看板」。适用于 Android 8.0 及以上。',
   },
   {
     id: 'android-3.6.5',
@@ -175,7 +175,7 @@ export const downloads: Download[] = [
     size: '16.1 MiB',
     checksum: 'd7f0a351de5809b8095e45adbb74b5dff62f95768525c7832ce1ae66db085e72',
     label: '旧版 Android 3.6.5',
-    copy: '保留给需要回退的 Android 用户。此版本应用名为 CPE网络看板，新用户建议下载 3.7.1。',
+    copy: '安装后显示为「CPE网络看板」。仅供需要旧版本的用户下载。',
   },
   {
     id: 'macos-3.5.3',
@@ -608,7 +608,6 @@ export const changelogEntries: ChangelogEntry[] = [
 export const aboutInfo: AboutInfo = {
   chineseName: 'CPE加加',
   englishName: 'CPE++',
-  versionName: 'Android 3.7.1 · Desktop 3.5.3',
   userGroup: '955206409',
   description:
     '面向 4G/5G CPE 的管理工具。CPE加加覆盖连接状态、射频指标、SIM/AMBR、锁频锁小区、邻区扫描、测速、Ping 与路由测试。',

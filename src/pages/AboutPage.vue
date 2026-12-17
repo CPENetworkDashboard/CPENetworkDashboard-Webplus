@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import LazyImage from '@/components/LazyImage.vue'
 import { aboutInfo, appIcon } from '@/content'
+import { RouterLink } from 'vue-router'
+import { publicPackages } from '@/data/publicPackages'
 </script>
 
 <template>
@@ -15,9 +17,13 @@ import { aboutInfo, appIcon } from '@/content'
       </div>
       <p>{{ aboutInfo.description }}</p>
       <dl class="sp-project-facts">
-        <div>
-          <dt>当前版本</dt>
-          <dd>{{ aboutInfo.versionName.replace('Desktop', '桌面端') }}</dd>
+        <div v-for="{ file } in publicPackages" :key="file.id">
+          <dt>{{ file.platform }} 正式版</dt>
+          <dd>
+            <RouterLink class="sp-link" :to="{ path: '/download', query: { file: file.id } }"
+              >v{{ file.version }} <span class="sr-only">下载 {{ file.platform }}</span></RouterLink
+            >
+          </dd>
         </div>
         <div>
           <dt>用户交流群（QQ）</dt>

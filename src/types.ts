@@ -77,7 +77,6 @@ export interface SponsorQr {
 export interface AboutInfo {
   chineseName: string
   englishName: string
-  versionName: string
   userGroup: string
   description: string
   note: string

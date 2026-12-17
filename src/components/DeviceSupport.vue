@@ -15,24 +15,30 @@ import { deviceSupport } from '@/data/device-support'
     >
       <header class="device-support-heading">
         <h2 id="devices-title">支持的设备</h2>
-        <p>以下是 Android 版的适配范围。锁频段、锁小区等功能以具体型号和固件为准。</p>
+        <p>
+          按品牌查看 Android
+          版的机型与接口功能示例。不同型号和固件开放的功能不同，请以设备实际返回的选项为准。
+        </p>
       </header>
       <ul class="device-support-list" aria-label="按品牌列出的设备" role="list">
         <li v-for="family in deviceSupport" :key="family.id" class="device-family">
           <h3>
             {{ family.brand }} <span>{{ family.mark }}</span>
           </h3>
-          <ul class="device-models" :aria-label="family.brand + ' · 机型'" role="list">
-            <li
-              v-for="model in family.models"
-              :key="model.name"
-              class="device-model"
-              :class="{ 'device-model-noted': model.note }"
-            >
-              <strong>{{ model.name }}</strong>
-              <span v-if="model.note">{{ model.note }}</span>
-            </li>
-          </ul>
+          <div class="device-family-info">
+            <p>{{ family.features }}</p>
+            <ul class="device-models" :aria-label="family.brand + ' · 机型'" role="list">
+              <li
+                v-for="model in family.models"
+                :key="model.name"
+                class="device-model"
+                :class="{ 'device-model-noted': model.note }"
+              >
+                <strong>{{ model.name }}</strong>
+                <span v-if="model.note">{{ model.note }}</span>
+              </li>
+            </ul>
+          </div>
         </li>
       </ul>
       <footer class="device-support-footer">
