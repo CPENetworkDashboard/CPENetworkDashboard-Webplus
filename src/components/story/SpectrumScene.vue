@@ -167,7 +167,11 @@ const levels = [-40, -60, -80] as const
               <g v-memo="[band]" :clip-path="`url(#${scanId})`">
                 <g v-for="ap in plot.networks" :key="ap.name" :fill="ap.color">
                   <path class="sp-envelope" :d="ap.path" :stroke="ap.color" />
-                  <circle :cx="ap.center" :cy="signalY(ap.level)" r="2.5" />
+                  <path
+                    class="sp-peak"
+                    :stroke="ap.color"
+                    :d="`M${ap.center} ${signalY(ap.level)}h0.01`"
+                  />
                 </g>
               </g>
             </svg>
@@ -196,9 +200,10 @@ const levels = [-40, -60, -80] as const
             :aria-hidden="ap.center > scanX || undefined"
           >
             <i aria-hidden="true" :style="{ backgroundColor: ap.color }"></i>
-            <b>{{ ap.name }}</b
-            ><span>CH {{ ap.channel }}</span
-            ><strong>{{ ap.level }} dBm</strong>
+            <b>{{ ap.name }}</b>
+            <span class="ap-channel">CH {{ ap.channel }}</span>
+            <span class="ap-width">{{ ap.widthMHz }} MHz</span>
+            <strong>{{ ap.level }} dBm</strong>
           </li>
         </ul>
       </section>

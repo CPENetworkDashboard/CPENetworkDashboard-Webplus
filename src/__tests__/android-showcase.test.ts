@@ -125,8 +125,8 @@ const openingFrames = (fraction: number) =>
 describe('product presentation', () => {
   it('reveals hotspots in scan order, pauses offscreen and discards the old band before resuming', async () => {
     const wifi = render(true).get('[data-preview=wifi]')
-    const results = () =>
-      wifi.findAll('.sp-hotspots li:not([aria-hidden=true]) b').map((row) => row.text())
+    const results = (field = 'b') =>
+      wifi.findAll(`.sp-hotspots li:not([aria-hidden=true]) ${field}`).map((row) => row.text())
     expect(results()).toEqual([])
     visibility(wifi.element, 1)
     await tick(17)
@@ -138,11 +138,13 @@ describe('product presentation', () => {
     visibility(wifi.element, 1)
     await tick(33)
     expect(results()).toEqual(['CMCC-A8F2', 'ChinaNet-7K', 'TP-LINK_3B'])
+    expect(results('.ap-width')).toEqual(['20 MHz', '20 MHz', '20 MHz'])
     await tick(5)
     expect(wifi.get('.sp-bands [aria-current=step]').text()).toBe('5 GHz')
     expect(results()).toEqual([])
     await tick(54)
     expect(results()).toEqual(['HUAWEI-H168', 'ChinaNet-7K', 'CMCC-5G-A8F2'])
+    expect(results('.ap-width')).toEqual(['80 MHz', '80 MHz', '80 MHz'])
     expect(wifi.get('.sp-hotspots header span').text()).toBe('3 个热点')
     expect(wifi.attributes('data-held')).toBe('true')
     expect(frames.size).toBe(0)
@@ -417,7 +419,11 @@ describe('product presentation', () => {
     expect(mid.every((width) => width > 5 && width < 295)).toBe(true)
     expect(mid.slice(0, 2)).toEqual(mid.slice(2))
     expect(
-      speed.findAll('.speed-trace-head').map((point) => Number(point.attributes('cx')))
+      speed.findAll('.speed-trace-head').map((point) => {
+        const x = point.attributes('cx')!
+        expect(x.endsWith('%')).toBe(true)
+        return parseFloat(x) * 3
+      })
     ).toEqual(mid.map((width) => expect.closeTo(width, 4)))
     expect(speed.findAll('.pm-speed-axis').map((axis) => axis.text())).toEqual(scale)
     expect(speed.findAll('.speed-curve').map((curve) => curve.attributes('d'))).toEqual(curves)

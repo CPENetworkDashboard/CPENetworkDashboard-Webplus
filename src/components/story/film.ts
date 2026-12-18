@@ -55,7 +55,7 @@ export const chapters = [
     platform: 'Android',
     label: 'Wi-Fi',
     heading: '附近的 Wi-Fi 信道',
-    copy: '查看手机附近的 2.4 GHz 和 5 GHz 热点。列表给出主信道和信号强度，曲线的宽度对应信道带宽。',
+    copy: '分别查看 2.4 GHz 和 5 GHz 热点。曲线高度表示信号强度，宽度对应信道带宽。',
     compactCopy: '对照附近热点的主信道、带宽和信号强度。',
     caption: 'Android · Wi-Fi 信道扫描',
   },

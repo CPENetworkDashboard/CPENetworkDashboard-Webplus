@@ -24,7 +24,11 @@ const gauge = { '--gauge-from': start, '--gauge-to': end }
         ><span>{{ carrier.values[5] }}</span>
       </div>
       <div class="carrier-pair" aria-hidden="true">
-        <span v-for="item in radioCarriers" :key="item.type" :data-active="item === carrier">
+        <span
+          v-for="item in radioCarriers"
+          :key="item.type"
+          :data-active="item.type === carrier.type"
+        >
           {{ item.type === 'P' ? '主' : '辅' }} {{ item.values[0] }}
         </span>
       </div>
@@ -44,7 +48,7 @@ const gauge = { '--gauge-from': start, '--gauge-to': end }
       <FilmTrace />
       <header>
         <h3>射频质量</h3>
-        <span>{{ words[strength] }}</span>
+        <span class="hero-grade">{{ words[strength] }}</span>
       </header>
       <div class="hero-reading">
         <b :key="carrier.rf[0]">{{ carrier.rf[0] }}</b

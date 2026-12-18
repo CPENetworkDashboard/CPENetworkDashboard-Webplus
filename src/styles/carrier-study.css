@@ -4,7 +4,9 @@
   --secondary: #80e2d0;
   --quiet: #b5c9dc;
   --hairline: #b9dfff33;
-  background: #101e31;
+  background:
+    radial-gradient(ellipse 36% 48% at 26% 80%, #23517b40, transparent),
+    linear-gradient(115deg, #0e1b2e, #11243b 52%, #0d1b2d);
   color: #f5f9ff;
   overflow: clip;
   margin-top: clamp(1.5rem, 3.6vw, 3.5rem);
@@ -29,19 +31,57 @@
   font-size: var(--site-lead-size);
   line-height: 1.8;
   color: var(--quiet);
-  text-wrap: pretty;
+  text-wrap: balance;
+}
+.study-intro p span {
+  white-space: nowrap;
 }
 .study-intro b {
   color: #fff;
   font-weight: 610;
   white-space: nowrap;
 }
+.study-plot {
+  position: relative;
+  --stem: clamp(0.625rem, 2.4vw, 1.75rem);
+  width: min(100%, 38rem);
+  margin: clamp(2.75rem, 5vw, 4.5rem) auto -0.875rem;
+}
 .study-surface {
   display: block;
-  width: 110%;
-  margin: 1.625rem 0 -1.875rem -8%;
+  width: 100%;
   overflow: visible;
   pointer-events: none;
+}
+.study-marker {
+  position: absolute;
+  bottom: 100%;
+  transform: translateX(-50%);
+  font-size: var(--site-body-size);
+  font-weight: 620;
+  color: var(--primary);
+}
+.study-marker:last-child {
+  color: var(--secondary);
+}
+.study-marker::before,
+.study-marker::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1px;
+  height: var(--stem);
+  background: currentColor;
+  opacity: 0.65;
+}
+.study-marker::after {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  opacity: 1;
+  transform: translate(-50%, var(--stem));
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 18%, transparent);
 }
 .study-grid {
   width: 100%;
@@ -64,7 +104,12 @@
 }
 .study-grid th:first-child {
   text-align: start;
-  width: 41%;
+  width: 34%;
+}
+.study-difference {
+  color: var(--quiet);
+  font-size: var(--site-body-size);
+  white-space: nowrap;
 }
 .study-grid thead th {
   color: var(--quiet);
@@ -110,10 +155,17 @@
   .study-intro p {
     max-width: 32em;
   }
-  .study-surface {
-    width: 92%;
-    max-height: 9rem;
-    margin: 1.25rem auto -1.25rem;
+  .study-plot {
+    width: min(92%, 26rem);
+    margin: 2.5rem auto -1rem;
+  }
+}
+@container study (width < 32rem) or (55rem <= width < 68rem) {
+  .study-difference {
+    display: none;
+  }
+  .study-grid th:first-child {
+    width: 41%;
   }
 }
 @container study (width < 29rem) {
@@ -140,14 +192,58 @@
       transform-origin: center bottom;
       animation: unfold-signal linear both;
       animation-timeline: --carrier-arrival;
-      animation-range: entry 0% entry 90%;
+      animation-range: entry 0% entry 72%;
     }
+    /* Keep the text face-on while the two ridges rise into view. */
+    .study-marker {
+      animation: study-label linear both;
+      animation-timeline: --carrier-arrival;
+      animation-range: entry 34% entry 65%;
+    }
+    .study-marker:last-child {
+      animation-range: entry 40% entry 71%;
+    }
+    .study-grid tbody tr {
+      animation: study-readout linear both;
+      animation-timeline: --carrier-arrival;
+      animation-range: entry 18% entry 62%;
+    }
+    .study-grid tbody tr:nth-child(2) {
+      animation-range: entry 30% entry 74%;
+    }
+    .study-grid tbody tr:nth-child(3) {
+      animation-range: entry 42% entry 86%;
+    }
+  }
+}
+@keyframes study-label {
+  from {
+    opacity: 0;
+    translate: 0 0.875rem;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+@keyframes study-readout {
+  from {
+    opacity: 0.56;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 @keyframes unfold-signal {
   from {
     transform: perspective(900px) rotateX(55deg) scaleY(0.48);
     opacity: 0.36;
+  }
+  70% {
+    transform: perspective(900px) rotateX(8deg) scaleY(0.96);
+    opacity: 0.96;
   }
   to {
     transform: none;

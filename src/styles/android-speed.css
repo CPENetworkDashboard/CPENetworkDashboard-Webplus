@@ -211,6 +211,11 @@
   stroke: var(--speed-surface);
   stroke-width: 1.5;
 }
+.pm-speed-plot .speed-cursor-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
 .pm-speed-plot > span {
   position: absolute;
   inset: 0;

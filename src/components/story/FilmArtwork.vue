@@ -54,6 +54,7 @@ const camera = computed(() => assemblyFrame(props.scene, props.progress))
     v-if="scene === 'connect'"
     class="hero-assembly"
     :style="camera"
+    :data-source="carrier.type"
     :data-building="progress < beats.carrierMenu"
   >
     <SignalField />

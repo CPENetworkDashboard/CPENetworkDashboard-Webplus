@@ -1,5 +1,7 @@
 /* The stage has a fixed size. Only the objects inside it move. */
 .showcase {
+  --carrier-primary: #205fc0;
+  --carrier-secondary: #087869;
   --story-canvas: #f8fafc;
   --story-light: #e5edf6;
   --story-ink: #182536;
@@ -13,6 +15,8 @@
   --hero-stage-top: #fcfdff;
 }
 :root[data-theme='dark'] .showcase {
+  --carrier-primary: #a2c9ff;
+  --carrier-secondary: #80e2d0;
   --story-canvas: #141c27;
   --story-light: #27394f;
   --story-ink: #eef4fd;
@@ -192,7 +196,7 @@
 .showcase-version {
   text-wrap: balance;
 }
-.showcase-version [translate='no'] {
+.showcase-version span {
   white-space: nowrap;
 }
 @container opening (width < 17rem) {
@@ -214,10 +218,36 @@
   white-space: nowrap;
 }
 .showcase-carrier-caption [data-active='true'] {
-  color: var(--story-accent);
+  color: var(--carrier-primary);
+}
+.showcase-carrier-caption [data-source='S'][data-active='true'] {
+  color: var(--carrier-secondary);
 }
 .showcase-carrier-caption b {
+  position: relative;
   font-weight: 630;
+}
+.showcase-carrier-caption b::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -0.1em;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+}
+.showcase-carrier-caption [data-active='true'] b::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .showcase-carrier-caption b::after {
+    transition: transform 240ms var(--motion-settle);
+  }
+  .showcase-carrier-caption > span {
+    transition: color 180ms ease-out;
+  }
 }
 @container opening (width < 17rem) {
   .showcase-carrier-caption {
@@ -715,7 +745,7 @@
   }
   .showcase-benefit {
     display: block;
-    text-wrap: pretty;
+    text-wrap: balance;
     max-width: 20em;
     margin: 1.5rem 0 0;
     color: var(--story-muted);

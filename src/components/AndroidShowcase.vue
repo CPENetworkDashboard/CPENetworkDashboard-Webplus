@@ -107,7 +107,7 @@ function currentLocation(hash: string) {
               }}
             </p>
             <p v-if="home" class="showcase-benefit">
-              对照主辅载波的信号，查看附近小区。调整设备位置后，用双向测速和 Ping 比较连接变化。
+              查看当前小区、频段和信号质量。调整设备位置，对比网速和时延。
             </p>
             <div v-if="home || compact" class="showcase-actions">
               <RouterLink class="showcase-download" to="/download"

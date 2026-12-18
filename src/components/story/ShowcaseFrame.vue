@@ -67,6 +67,7 @@ const artworkLabel = computed(() => {
         <span
           v-for="item in radioCarriers"
           :key="item.type"
+          :data-source="item.type"
           :data-active="item.type === carrier.type"
         >
           <b
@@ -78,7 +79,7 @@ const artworkLabel = computed(() => {
         </span>
       </span>
       <span class="showcase-version"
-        >Android <span translate="no">3.7.2-R-Beta</span> 预览 · 示例数据</span
+        >Android <span translate="no">3.7.2-R-Beta</span> <span>预览 · 示例数据</span></span
       >
     </figcaption>
     <figcaption v-else-if="scene === 'lock' && compact" class="lock-caption">

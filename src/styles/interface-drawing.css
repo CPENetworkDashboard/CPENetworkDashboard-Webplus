@@ -17,11 +17,13 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  opacity: calc(1 - 0.48 * var(--carrier-mix));
   transform: translateY(calc((1 - var(--first)) * 7% - var(--camera) * 6%))
     scale(var(--spread), calc(0.76 + 0.24 * var(--carrier-mix)));
 }
 .hero-field canvas + canvas {
   --spread: calc(0.87 + 0.13 * var(--second));
+  opacity: calc(0.52 + 0.48 * var(--carrier-mix));
   transform: translateY(calc(var(--camera) * 7% - (1 - var(--second)) * 6%))
     scale(var(--spread), calc(1 - 0.21 * var(--carrier-mix)));
 }
@@ -80,7 +82,7 @@
 }
 .hero-wire-pulse {
   stroke: var(--panel-accent);
-  stroke-width: 1.65;
+  stroke-width: 2;
   stroke-dasharray: 0.23 1;
   stroke-dashoffset: calc(0.23 - 1.23 * var(--wire-run));
   opacity: var(--wire-ink);

@@ -149,12 +149,14 @@ const axis = (value: number) => {
             class="speed-cursor"
             :d="`M${traceHead.x} ${traceHead.y} V92`"
           />
+        </svg>
+        <!-- Plot coordinates scale independently. Keep the end marker in CSS pixels. -->
+        <svg v-if="traceHead" class="speed-cursor-layer" aria-hidden="true">
           <circle
-            v-if="traceHead"
             class="speed-trace-head"
-            :cx="traceHead.x"
-            :cy="traceHead.y"
-            r="2.7"
+            :cx="`${traceHead.x / 3}%`"
+            :cy="`${traceHead.y}%`"
+            :r="handset ? 2.4 : 3.6"
           />
         </svg>
         <span v-if="!latest">等待速率数据</span>

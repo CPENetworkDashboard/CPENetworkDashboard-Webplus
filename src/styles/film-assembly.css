@@ -18,7 +18,7 @@
   --panel-muted: #4a5d73;
   --panel-face: #fff;
   --panel-line: #d3deeb;
-  --panel-accent: #1557b8;
+  --panel-accent: var(--carrier-primary);
   --panel-leader: #8da5bf;
   --panel-shadow: 0 16px 40px -21px #243c5d55, 0 3px 9px -5px #243c5d1f;
 }
@@ -27,7 +27,6 @@
   --panel-muted: #b4c4d7;
   --panel-face: #202e40;
   --panel-line: #40536a;
-  --panel-accent: #a8ccfa;
   --panel-leader: #7794b5;
   --panel-shadow: 0 17px 31px -21px #03070cd9;
 }
@@ -52,7 +51,8 @@
 .hero-panels {
   --spacing: min(24cqw, 21.15cqh + 7cqw, 242px);
   /* Half the fitted screen: 36% of the stage, 94% high at 9:20, capped at 297px. */
-  --hinge: calc(min(18cqw, 21.15cqh, 148.5px) + 6px);
+  --half-phone: min(18cqw, 21.15cqh, 148.5px);
+  --hinge: calc(var(--half-phone) + 6px);
   position: absolute;
   z-index: 1;
   inset: 0;
@@ -88,17 +88,18 @@
   top: 33%;
   right: calc(50% + var(--spacing));
 }
+.hero-assembly[data-source='S'] {
+  --panel-accent: var(--carrier-secondary);
+}
 .hero-rf {
+  /* The shell is still turning toward this side while the panel unfolds behind it. */
+  --hinge: calc(var(--half-phone) * 1.2 + 3px);
   --lift: var(--second);
   transform-origin: 0 50%;
   --direction: 1;
   --drift: 13px;
-  --panel-accent: #087565;
   top: 65%;
   left: calc(50% + var(--spacing));
-}
-:root[data-theme='dark'] .hero-rf {
-  --panel-accent: #77decb;
 }
 .hero-panel header,
 .hero-reading {
@@ -133,8 +134,12 @@
   line-height: 1;
   letter-spacing: 0;
 }
-.hero-cell .hero-reading b {
+.hero-panel .hero-reading b {
   color: var(--panel-accent);
+}
+.hero-panel .hero-grade {
+  color: var(--panel-accent);
+  font-weight: 610;
 }
 .carrier-pair {
   display: grid;
@@ -147,8 +152,12 @@
   line-height: 1.4;
   white-space: nowrap;
 }
+.carrier-pair span:first-child {
+  --panel-accent: var(--carrier-primary);
+}
 .carrier-pair span:last-child {
   text-align: end;
+  --panel-accent: var(--carrier-secondary);
 }
 .carrier-pair [data-active='true'] {
   color: var(--panel-accent);
@@ -756,12 +765,36 @@
   font-size: var(--diagram-label);
 }
 .film-assembly .sp-bands {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  position: relative;
+  isolation: isolate;
+  text-align: center;
   color: var(--story-muted);
   background: var(--story-panel);
 }
+.film-assembly .sp-bands::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 2px 50% 2px 2px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--story-accent) 14%, var(--story-card));
+}
+.film-assembly .sp-wifi[data-band='5'] .sp-bands::before {
+  transform: translateX(100%);
+}
 .film-assembly .sp-bands [aria-current='step'] {
   color: var(--story-accent);
-  background: color-mix(in srgb, var(--story-accent) 14%, var(--story-card));
+  background: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .film-assembly .sp-bands::before {
+    transition: transform 260ms var(--motion-settle);
+  }
+  .film-assembly .sp-bands li {
+    transition: color 160ms ease-out;
+  }
 }
 .film-assembly .sp-graph {
   height: clamp(182px, 37cqw, 244px);
@@ -770,13 +803,20 @@
 .film-assembly .sp-grid line {
   stroke: #607d94;
 }
+.film-assembly .sp-field {
+  /* The plot stays dark in both themes, including the break between 5 GHz segments. */
+  --sp-muted: #bdd2e5;
+}
 .film-assembly .sp-sweep {
   opacity: var(--scan-opacity, 0);
 }
 .film-assembly .sp-hotspots li {
-  min-height: 36px;
-  gap: 6px;
-  grid-template-columns: 7px minmax(0, 1fr) auto auto;
+  min-height: 2.625rem;
+  gap: clamp(0.375rem, 2cqw, 1rem);
+  grid-template-columns: 7px minmax(0, 1fr) 6.5ch 7.5ch 8ch;
+}
+.film-assembly .sp-hotspots li span {
+  text-align: end;
 }
 .film-assembly .sp-hotspots li b {
   overflow: visible;
@@ -784,17 +824,20 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-/* Reserve the same two lines for every SSID when text is enlarged. */
-@container assembly (width < 17rem) {
+/* Separate the SSID and its measurements when they no longer fit on one line. */
+@container assembly (width < 23rem) {
   .film-assembly .sp-hotspots li {
-    grid-template-columns: 7px minmax(0, 1fr) auto;
-    row-gap: 0.125rem;
-    padding-block: 0.375rem;
+    grid-template-columns: 7px minmax(0, 1fr) 1fr auto;
+    row-gap: 0.25rem;
+    padding-block: 0.625rem;
   }
   .film-assembly .sp-hotspots li b {
     grid-column: 2 / -1;
   }
   .film-assembly .sp-hotspots li span {
+    text-align: start;
+  }
+  .film-assembly .sp-hotspots .ap-channel {
     grid-column: 2;
   }
 }

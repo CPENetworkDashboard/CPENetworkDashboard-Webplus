@@ -230,6 +230,11 @@
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
 }
+.sp-peak {
+  stroke-linecap: round;
+  stroke-width: 6;
+  vector-effect: non-scaling-stroke;
+}
 .sp-sweep {
   position: absolute;
   inset: 0;
@@ -244,7 +249,7 @@
 }
 .sp-hotspots li {
   display: grid;
-  grid-template-columns: 7px minmax(0, 1fr) 5ch 7ch;
+  grid-template-columns: 7px minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: clamp(5px, 1.8cqw, 12px);
   border-top: 1px solid #8ca3b933;
